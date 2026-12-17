@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import useEmail from "../Hooks/useEmail";
+import { useState } from "react";
 import { motion as Motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 import {
@@ -14,6 +15,7 @@ import Textarea from "../Components/UI/Textarea";
 import Select from "../Components/UI/Select";
 
 const Contact = () => {
+  const { send, busy, sent, error } = useEmail();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -24,7 +26,7 @@ const Contact = () => {
   const contactInfo = [{
     icon: FaEnvelope,
     title: "Email Support",
-    details: "support@localchef.com",
+    details: "Use the contact form below",
     description: "Include your order number if you have one.",
     color: "text-green-500",
   }];
@@ -61,12 +63,11 @@ const Contact = () => {
     }));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    const { category, subject, name, email, message } = formData;
-    const title = encodeURIComponent("[" + category + "] " + subject);
-    const body = encodeURIComponent([message, "", name, email].join("\n"));
-    window.location.href = "mailto:" + contactInfo[0].details + "?subject=" + title + "&body=" + body;
+    if (await send("contact", formData)) {
+      setFormData({ name: "", email: "", subject: "", category: "", message: "" });
+    }
   };
 
   return (
@@ -180,10 +181,11 @@ const Contact = () => {
                     </Card.Title>
 
                     <form id="message" onSubmit={handleSubmit} className="space-y-6 scroll-mt-24">
+                      <fieldset disabled={busy} className="min-w-0 space-y-6">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <Input
                           label="Full Name"
-                          name="name"
+                          name="name" maxLength={100}
                           value={formData.name}
                           onChange={handleInputChange}
                           placeholder="Enter your full name"
@@ -192,7 +194,7 @@ const Contact = () => {
                         <Input
                           label="Email Address"
                           type="email"
-                          name="email"
+                          name="email" maxLength={254}
                           value={formData.email}
                           onChange={handleInputChange}
                           placeholder="Enter your email"
@@ -212,7 +214,7 @@ const Contact = () => {
                         />
                         <Input
                           label="Subject"
-                          name="subject"
+                          name="subject" maxLength={150}
                           value={formData.subject}
                           onChange={handleInputChange}
                           placeholder="Brief subject line"
@@ -232,17 +234,17 @@ const Contact = () => {
                         required
                       />
 
-                      <p className="text-sm text-gray-600 dark:text-gray-300">
-                        Review and send the draft in your email app. If it doesn't open, email {contactInfo[0].details} directly.
-                      </p>
+                      </fieldset>
+                      {error && <p role="alert" className="text-red-700 dark:text-red-300">{error}</p>}
+                      {sent && <p role="status" className="text-green-700 dark:text-green-300">Thank you! Your message was accepted for delivery.</p>}
                       <Button
-                        type="submit"
+                        type="submit" loading={busy}
                         variant="primary"
                         size="lg"
                         fullWidth
                         rightIcon={<FaPaperPlane />}
                       >
-                        Open email draft
+                        {busy ? "Sending..." : "Send message"}
                       </Button>
                     </form>
                   </Card>

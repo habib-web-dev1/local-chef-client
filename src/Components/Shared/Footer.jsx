@@ -14,7 +14,6 @@ const Footer = () => {
   // Data for easy content management
   const contact = {
     phone: "+880 17XX XXX XXX",
-    email: "support@localchef.com",
     address: "123 Homecook Plaza, Dhaka, Bangladesh",
   };
 
@@ -178,7 +177,7 @@ const Footer = () => {
               </li>
               <li className="flex items-start gap-3">
                 <FaEnvelope className="text-orange-500 mt-1 shrink-0" />
-                <p className="break-all">{contact.email}</p>
+                <Link className="underline" to="/contact">Email support</Link>
               </li>
               <li className="flex items-start gap-3">
                 <FaMapMarkerAlt className="text-orange-500 mt-1 shrink-0" />
