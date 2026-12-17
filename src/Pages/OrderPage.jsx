@@ -1,7 +1,8 @@
-import React, { useState } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useParams, useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 import {
   FaMapMarkerAlt,
   FaPhoneAlt,
@@ -15,9 +16,8 @@ import useAxiosSecure from "../Hooks/useAxiosSecure";
 import Swal from "sweetalert2";
 
 const OrderPage = () => {
-  const { state } = useLocation();
-  const { meal } = state || {};
-  const { user, dbUser } = useAuth(); // 🎯 Destructure dbUser here
+  const { id } = useParams();
+  const { dbUser } = useAuth(); // 🎯 Destructure dbUser here
   const navigate = useNavigate();
   const axiosSecure = useAxiosSecure();
   const [quantity, setQuantity] = useState(1);
@@ -29,11 +29,20 @@ const OrderPage = () => {
     formState: { errors },
   } = useForm();
 
+  const { data: meal, isPending, refetch } = useQuery({
+    queryKey: ["checkout", id],
+    queryFn: async ({ signal }) => (await axiosSecure.get("/meals/" + id, { signal })).data,
+    retry: 1,
+    refetchOnWindowFocus: false,
+    gcTime: 0,
+  });
+
+  if (isPending) return <p role="status" className="p-12 text-center">Loading your meal...</p>;
   if (!meal) {
     return (
       <div className="flex flex-col items-center justify-center h-screen space-y-4">
         <p className="text-xl font-semibold text-gray-500 italic">
-          No meal selected.
+          Could not load this meal. <button className="underline" onClick={() => refetch()}>Try again</button>
         </p>
         <button
           onClick={() => navigate("/meals")}
@@ -64,9 +73,9 @@ const OrderPage = () => {
     try {
       const res = await axiosSecure.post("/orders", orderInfo);
       if (res.data.order) {
-        Swal.fire({
+        await Swal.fire({
           title: "Order Placed!",
-          text: "Head to your dashboard to track delivery.",
+          text: "Open My Orders to pay and track delivery.",
           icon: "success",
           confirmButtonColor: "#ea580c",
         }).then(() => {
@@ -85,14 +94,14 @@ const OrderPage = () => {
   };
 
   return (
-    <div className="max-w-5xl mx-auto p-4 py-12">
+    <div className="max-w-5xl mx-auto p-4 py-12 dark:text-white">
       <h2 className="text-3xl font-black mb-8 flex items-center gap-3 italic">
         <FaShoppingBag className="text-orange-600" /> Checkout
       </h2>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
         {/* --- Order Summary --- */}
-        <div className="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-xl border border-gray-100 dark:border-gray-700 h-fit">
+        <div className="bg-white dark:bg-gray-800 p-4 sm:p-8 rounded-3xl shadow-xl border border-gray-100 dark:border-gray-700 h-fit">
           <h3 className="text-sm font-black uppercase tracking-widest text-gray-400 mb-6">
             Order Summary
           </h3>
@@ -120,6 +129,7 @@ const OrderPage = () => {
             <div className="flex items-center bg-gray-100 dark:bg-gray-900 rounded-xl p-1">
               <button
                 type="button"
+                aria-label="Decrease quantity" disabled={isSubmitting || quantity === 1}
                 onClick={() => setQuantity(Math.max(1, quantity - 1))}
                 className="w-8 h-8 flex items-center justify-center font-bold hover:text-orange-600"
               >
@@ -128,6 +138,7 @@ const OrderPage = () => {
               <span className="w-10 text-center font-black">{quantity}</span>
               <button
                 type="button"
+                aria-label="Increase quantity" disabled={isSubmitting}
                 onClick={() => setQuantity(quantity + 1)}
                 className="w-8 h-8 flex items-center justify-center font-bold hover:text-orange-600"
               >
@@ -138,7 +149,7 @@ const OrderPage = () => {
 
           <div className="flex justify-between items-center pt-6">
             <span className="text-lg font-bold">Grand Total</span>
-            <span className="text-3xl font-black text-orange-600">
+            <span aria-live="polite" className="text-3xl font-black text-orange-600">
               ${totalPrice}
             </span>
           </div>
@@ -147,46 +158,47 @@ const OrderPage = () => {
         {/* --- Shipping Form --- */}
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-xl border border-gray-100 dark:border-gray-700 space-y-6"
+          className="bg-white dark:bg-gray-800 p-4 sm:p-8 rounded-3xl shadow-xl border border-gray-100 dark:border-gray-700 space-y-6"
         >
           <h3 className="text-sm font-black uppercase tracking-widest text-gray-400 mb-2">
             Delivery Details
           </h3>
 
           <div>
-            <label className="block text-xs font-black uppercase text-gray-500 mb-2">
+            <label htmlFor="address" className="block text-xs font-black uppercase text-gray-500 mb-2">
               Full Address
             </label>
             <div className="relative">
               <FaMapMarkerAlt className="absolute left-4 top-4 text-gray-400" />
-              <textarea
-                {...register("address", { required: "Address is required" })}
+              <textarea id="address" autoComplete="street-address"
+                {...register("address", { required: "Address is required", validate: value => !!value.trim() || "Enter a delivery address" })}
                 placeholder="Street, House No, Area..."
                 className="w-full pl-12 p-4 rounded-2xl border border-gray-100 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-orange-500 outline-none h-28 transition-all"
               />
             </div>
             {errors.address && (
-              <p className="text-red-500 text-xs mt-1 font-bold">
+              <p role="alert" className="text-red-500 text-xs mt-1 font-bold">
                 {errors.address.message}
               </p>
             )}
           </div>
 
           <div>
-            <label className="block text-xs font-black uppercase text-gray-500 mb-2">
+            <label htmlFor="phone" className="block text-xs font-black uppercase text-gray-500 mb-2">
               Contact Phone
             </label>
             <div className="relative">
               <FaPhoneAlt className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
-                {...register("phone", { required: "Phone is required" })}
-                type="tel"
+                {...register("phone", { required: "Phone is required",
+                  validate: value => /^\+?\d{7,15}$/.test(value.replace(/[\s()-]/g, "")) || "Enter a valid contact number" })}
+                type="tel" id="phone" autoComplete="tel"
                 placeholder="+880 1XXX XXXXXX"
                 className="w-full pl-12 p-4 rounded-2xl border border-gray-100 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-orange-500 outline-none transition-all"
               />
             </div>
             {errors.phone && (
-              <p className="text-red-500 text-xs mt-1 font-bold">
+              <p role="alert" className="text-red-500 text-xs mt-1 font-bold">
                 {errors.phone.message}
               </p>
             )}
@@ -194,7 +206,7 @@ const OrderPage = () => {
 
           {/* 🎯 FRAUD STATUS CONDITIONAL BUTTON SECTION */}
           {dbUser?.status === "fraud" ? (
-            <motion.div
+            <Motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 rounded-2xl flex items-center gap-3"
@@ -204,7 +216,7 @@ const OrderPage = () => {
                 Your purchasing privileges are suspended due to account
                 restrictions.
               </p>
-            </motion.div>
+            </Motion.div>
           ) : (
             <button
               type="submit"
