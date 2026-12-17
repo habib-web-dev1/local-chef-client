@@ -121,9 +121,9 @@ const ManageUsers = () => {
       className="max-w-7xl mx-auto"
     >
       {/* Header Section */}
-      <div className="bg-white dark:bg-gray-800 p-8 rounded-t-[2rem] border-b border-gray-100 dark:border-gray-700 flex flex-col md:flex-row justify-between items-center gap-4 shadow-sm">
+      <div className="bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-t-[2rem] border-b border-gray-100 dark:border-gray-700 flex flex-col md:flex-row justify-between items-center gap-4 shadow-sm">
         <div>
-          <h2 className="text-3xl font-black text-gray-900 dark:text-white flex items-center">
+          <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white flex items-center">
             <FaUsersCog className="mr-4 text-orange-600" /> User Directory
           </h2>
           <p className="text-gray-500 dark:text-gray-400 mt-1">
@@ -143,19 +143,19 @@ const ManageUsers = () => {
       {/* Table Section */}
       <div className="bg-white dark:bg-gray-800 rounded-b-[2rem] shadow-xl overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="account-table w-full text-left border-collapse">
             <thead>
               <tr className="bg-gray-50 dark:bg-gray-700/50">
-                <th className="px-8 py-5 text-xs font-black text-gray-400 uppercase tracking-widest">
+                <th className="px-4 py-5 text-xs font-black text-gray-400 uppercase tracking-widest">
                   User Details
                 </th>
-                <th className="px-8 py-5 text-xs font-black text-gray-400 uppercase tracking-widest text-center">
+                <th className="px-4 py-5 text-xs font-black text-gray-400 uppercase tracking-widest text-center">
                   Identity
                 </th>
-                <th className="px-8 py-5 text-xs font-black text-gray-400 uppercase tracking-widest text-center">
+                <th className="px-4 py-5 text-xs font-black text-gray-400 uppercase tracking-widest text-center">
                   Status
                 </th>
-                <th className="px-8 py-5 text-xs font-black text-gray-400 uppercase tracking-widest text-right">
+                <th className="px-4 py-5 text-xs font-black text-gray-400 uppercase tracking-widest text-right">
                   Administrative Actions
                 </th>
               </tr>
@@ -172,7 +172,7 @@ const ManageUsers = () => {
                     className="hover:bg-gray-50/80 dark:hover:bg-gray-700/30 transition-colors group"
                   >
                     {/* User Info */}
-                    <td className="px-8 py-6">
+                    <td className="px-4 py-6">
                       <div className="flex items-center gap-4">
                         <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-orange-100 to-orange-200 flex items-center justify-center font-black text-orange-700 text-xl border-2 border-white dark:border-gray-600 shadow-sm">
                           {user.displayName?.charAt(0) || "A"}
@@ -190,14 +190,14 @@ const ManageUsers = () => {
                     </td>
 
                     {/* Role */}
-                    <td className="px-8 py-6 text-center">
+                    <td className="px-4 py-6 text-center">
                       <div className="flex justify-center">
                         {getRoleBadge(user.role)}
                       </div>
                     </td>
 
                     {/* Status */}
-                    <td className="px-8 py-6 text-center">
+                    <td className="px-4 py-6 text-center">
                       {user.status === "fraud" ? (
                         <span className="inline-flex items-center gap-1.5 text-red-500 font-bold text-xs uppercase tracking-tight">
                           <FaTimesCircle className="text-sm" /> Suspended
@@ -210,8 +210,8 @@ const ManageUsers = () => {
                     </td>
 
                     {/* Actions */}
-                    <td className="px-8 py-6">
-                      <div className="flex justify-end gap-2">
+                    <td className="px-4 py-6">
+                      <div className="flex flex-wrap justify-end gap-2">
                         {user.role !== "admin" && (
                           <>
                             <ActionButton
@@ -287,10 +287,11 @@ const ActionButton = ({ icon, onClick, disabled, variant, label }) => {
       onClick={onClick}
       disabled={disabled}
       className={`p-2.5 rounded-xl transition-all duration-300 flex items-center gap-2 text-sm disabled:opacity-20 disabled:cursor-not-allowed ${variants[variant]}`}
+      aria-label={label}
       title={label}
     >
       {icon}
-      <span className="hidden xl:inline font-bold text-[10px] uppercase">
+      <span className="font-bold text-xs uppercase">
         {label}
       </span>
     </button>

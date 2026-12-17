@@ -116,9 +116,9 @@ const ManageRequests = () => {
       className="max-w-7xl mx-auto"
     >
       {/* Header */}
-      <div className="bg-white dark:bg-gray-800 p-8 rounded-t-[2rem] border-b border-gray-100 dark:border-gray-700 flex flex-col md:flex-row justify-between items-center shadow-sm">
+      <div className="bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-t-[2rem] border-b border-gray-100 dark:border-gray-700 flex flex-col md:flex-row justify-between items-center shadow-sm">
         <div>
-          <h2 className="text-3xl font-black text-gray-900 dark:text-white flex items-center">
+          <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white flex items-center">
             <FaClipboardCheck className="mr-4 text-red-600" /> Role Requests
           </h2>
           <p className="text-gray-500 dark:text-gray-400">
@@ -151,19 +151,19 @@ const ManageRequests = () => {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left">
+            <table className="account-table w-full text-left">
               <thead>
                 <tr className="bg-gray-50 dark:bg-gray-700/50">
-                  <th className="px-8 py-5 text-xs font-black text-gray-400 uppercase tracking-widest">
+                  <th className="px-4 py-5 text-xs font-black text-gray-400 uppercase tracking-widest">
                     Applicant
                   </th>
-                  <th className="px-8 py-5 text-xs font-black text-gray-400 uppercase tracking-widest text-center">
+                  <th className="px-4 py-5 text-xs font-black text-gray-400 uppercase tracking-widest text-center">
                     Requested Role
                   </th>
-                  <th className="px-8 py-5 text-xs font-black text-gray-400 uppercase tracking-widest text-center">
+                  <th className="px-4 py-5 text-xs font-black text-gray-400 uppercase tracking-widest text-center">
                     Current Status
                   </th>
-                  <th className="px-8 py-5 text-xs font-black text-gray-400 uppercase tracking-widest text-right">
+                  <th className="px-4 py-5 text-xs font-black text-gray-400 uppercase tracking-widest text-right">
                     Decision
                   </th>
                 </tr>
@@ -179,7 +179,7 @@ const ManageRequests = () => {
                       className="hover:bg-gray-50/80 dark:hover:bg-gray-700/30 transition-colors group"
                     >
                       {/* User Info */}
-                      <td className="px-8 py-6">
+                      <td className="px-4 py-6">
                         <div className="flex items-center gap-4">
                           <div className="h-12 w-12 rounded-full bg-slate-100 dark:bg-gray-700 flex items-center justify-center">
                             <FaUser className="text-gray-400" />
@@ -197,7 +197,7 @@ const ManageRequests = () => {
                       </td>
 
                       {/* Type */}
-                      <td className="px-8 py-6 text-center">
+                      <td className="px-4 py-6 text-center">
                         <span
                           className={`inline-flex items-center gap-1 font-bold text-sm ${
                             request.requestType?.includes("admin")
@@ -211,13 +211,13 @@ const ManageRequests = () => {
                       </td>
 
                       {/* Status */}
-                      <td className="px-8 py-6 text-center">
+                      <td className="px-4 py-6 text-center">
                         {getStatusBadge(request.status)}
                       </td>
 
                       {/* Actions */}
-                      <td className="px-8 py-6">
-                        <div className="flex justify-end gap-3">
+                      <td className="px-4 py-6">
+                        <div className="flex flex-wrap justify-end gap-3">
                           {request.status === "pending" ? (
                             <>
                               <button

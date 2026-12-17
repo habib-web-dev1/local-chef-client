@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router";
 import {
   FaUser,
@@ -24,6 +24,29 @@ const DashboardLayout = () => {
   const { dbUser, logOut, loading } = useAuth();
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const navigate = useNavigate();
+  const opener = useRef(null);
+  const closeButton = useRef(null);
+
+  useEffect(() => {
+    if (!isSidebarOpen) return;
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const close = () => setSidebarOpen(false);
+    const onKey = event => {
+      if (event.key === "Escape") close();
+    };
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const trigger = opener.current;
+    closeButton.current?.focus();
+    desktop.addEventListener("change", close);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      desktop.removeEventListener("change", close);
+      document.removeEventListener("keydown", onKey);
+      trigger?.focus();
+    };
+  }, [isSidebarOpen]);
 
   const role = dbUser?.role?.toLowerCase() || "user";
 
@@ -56,31 +79,32 @@ const DashboardLayout = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSidebarOpen(false)}
-            className="fixed inset-0 bg-black/60 z-40 md:hidden backdrop-blur-sm"
+            className="fixed inset-0 bg-black/60 z-40 lg:hidden backdrop-blur-sm"
           />
         )}
       </AnimatePresence>
 
       {/* --- Sidebar --- */}
-      <aside
-        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-full overflow-y-auto bg-gray-900 text-white transform transition-transform duration-300 ease-in-out md:translate-x-0 ${
-          isSidebarOpen ? "translate-x-0" : "-translate-x-full"
+      <aside id="dashboard-nav" aria-label="Dashboard navigation"
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col w-72 max-w-full bg-gray-900 text-white transform transition-[transform,visibility] duration-200 ease-in-out lg:translate-x-0 lg:visible ${
+          isSidebarOpen ? "translate-x-0" : "-translate-x-full invisible"
         }`}
       >
-        <div className="p-8 flex items-center justify-between border-b border-white/5">
+        <div className="px-6 py-5 flex items-center justify-between border-b border-white/5">
           <h1 className="text-2xl font-black text-orange-500 tracking-tighter italic">
             LOCAL<span className="text-white">CHEF</span>
           </h1>
           <button
             onClick={() => setSidebarOpen(false)}
+            ref={closeButton}
             aria-label="Close navigation"
-            className="md:hidden text-gray-400 hover:text-white"
+            className="lg:hidden text-gray-400 hover:text-white"
           >
             <FaTimes size={24} />
           </button>
         </div>
 
-        <nav className="px-4 py-6 space-y-2 overflow-y-auto h-[calc(100vh-180px)] custom-scrollbar">
+        <nav className="px-4 py-6 space-y-2 overflow-y-auto flex-1 min-h-0 overscroll-contain custom-scrollbar">
           <NavLink end to="/dashboard" className={linkClass} onClick={() => setSidebarOpen(false)}>
             <FaChartPie /> Overview
           </NavLink>
@@ -197,7 +221,7 @@ const DashboardLayout = () => {
         </nav>
 
         {/* --- Sidebar Bottom Area --- */}
-        <div className="absolute bottom-0 w-full p-4 bg-gray-900 border-t border-white/5">
+        <div className="w-full p-4 bg-gray-900 border-t border-white/5">
           <button
             onClick={handleLogout}
             className="flex items-center gap-3 w-full px-4 py-3 text-red-400 hover:bg-red-500/10 rounded-xl transition-all font-bold group"
@@ -209,19 +233,21 @@ const DashboardLayout = () => {
       </aside>
 
       {/* --- Main Content Area --- */}
-      <div className="flex-1 md:ml-72 flex flex-col min-w-0">
+      <div inert={isSidebarOpen} className="flex-1 lg:ml-72 flex flex-col min-w-0">
         {/* Dashboard Top Header */}
-        <header className="h-20 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b dark:border-gray-800 flex items-center justify-between px-4 md:px-8 sticky top-0 z-30 transition-colors duration-300">
+        <header className="h-16 sm:h-20 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b dark:border-gray-800 flex items-center justify-between px-4 md:px-8 sticky top-0 z-30 transition-colors duration-300">
           <div className="flex items-center gap-4">
             <button
+              ref={opener}
+              aria-controls="dashboard-nav"
               aria-label="Open navigation"
               aria-expanded={isSidebarOpen}
               onClick={() => setSidebarOpen(true)}
-              className="md:hidden p-2 text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-lg"
+              className="lg:hidden p-2 text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-lg"
             >
               <FaBars size={20} />
             </button>
-            <div className="hidden sm:block">
+            <div className="hidden md:block">
               <h2 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-widest">
                 Dashboard / <span className="text-orange-600">{role}</span>
               </h2>
@@ -250,7 +276,7 @@ const DashboardLayout = () => {
         </header>
 
         {/* Page Content Rendered Here */}
-        <main className="p-4 md:p-8 flex-1">
+        <main className="dashboard-content p-3 sm:p-6 xl:p-8 flex-1">
           <Motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}

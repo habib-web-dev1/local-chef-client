@@ -461,3 +461,42 @@ h6 {
   font: bold clamp(2.3rem, 5.3vw, 4.5rem)/1.03 Georgia, serif;
   letter-spacing: -0.055em;
 }
+
+.dashboard-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dashboard-content :where(input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+.dashboard-content :where(h1,h2,h3,button,a) svg { flex-shrink: 0; }
+.account-table td:first-child > div > :first-child { flex-shrink: 0; }
+.account-table td:first-child > div > :last-child { min-width: 0; }
+.account-table button { min-height: 44px; }
+
+/* Keep actions next to each account when four columns no longer fit. */
+@media (max-width: 79.999rem) {
+  .account-table, .account-table tbody { display: block; }
+  .account-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .account-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 1rem;
+    gap: .875rem;
+  }
+  .account-table tbody td { padding: 0; min-width: 0; }
+  .account-table tbody td:is(:first-child,:last-child) { grid-column: 1 / -1; }
+  .account-table td:last-child > div { justify-content: center; }
+  .account-table td:first-child p { white-space: normal; }
+}
+@media (max-width: 40rem) {
+  .dashboard-content :where(h1,h2) { font-size: clamp(1.375rem, 6.5vw, 1.875rem); }
+  .dashboard-content > div { padding-inline: .75rem; }
+}

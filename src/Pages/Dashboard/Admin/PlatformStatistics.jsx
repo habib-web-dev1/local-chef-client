@@ -86,7 +86,7 @@ const PlatformStatistics = () => {
       </div>
 
       {/* ---  Stat Cards --- */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-6">
         <StatCard
           title="Total Revenue"
           value={stats?.revenue}
@@ -115,12 +115,12 @@ const PlatformStatistics = () => {
       </div>
 
       {/* ---  Charts Section --- */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         {/* Revenue Bar Chart */}
         <ChartContainer
           title="Revenue Growth"
           Icon={FaChartBar}
-          className="lg:col-span-2"
+          className="xl:col-span-2"
         >
           {stats?.monthlyRevenue ? (
             <ResponsiveContainer width="100%" height="100%">
@@ -203,12 +203,12 @@ const PlatformStatistics = () => {
 const StatCard = ({ title, value, Icon, color, isCurrency }) => (
   <motion.div
     whileHover={{ y: -5 }}
-    className="relative overflow-hidden bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700"
+    className="relative overflow-hidden bg-white dark:bg-gray-800 min-w-0 p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700"
   >
     <div
       className={`absolute top-0 right-0 w-24 h-24 -mr-8 -mt-8 rounded-full opacity-10 bg-gradient-to-br ${color}`}
     />
-    <div className="flex items-center gap-4">
+    <div className="flex flex-wrap items-center gap-3">
       <div
         className={`p-3 rounded-xl bg-gradient-to-br ${color} text-white shadow-lg`}
       >
@@ -230,7 +230,7 @@ const StatCard = ({ title, value, Icon, color, isCurrency }) => (
 
 const ChartContainer = ({ title, Icon, children, className }) => (
   <div
-    className={`bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 h-[450px] flex flex-col ${className}`}
+    className={`bg-white dark:bg-gray-800 min-w-0 p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 h-[450px] flex flex-col ${className}`}
   >
     <div className="flex items-center gap-2 mb-8 shrink-0">
       <div className="p-2 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
