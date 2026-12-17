@@ -4,7 +4,6 @@ import Swal from "sweetalert2";
 import { useAuth } from "../../Providers/AuthProvider";
 import useAxiosSecure from "../../Hooks/useAxiosSecure";
 import Card from "../UI/Card";
-import Button from "../UI/Button";
 import { useDesignSystem } from "../../context/DesignSystemContext";
 
 const MealCard = ({ meal }) => {
@@ -46,6 +45,7 @@ const MealCard = ({ meal }) => {
     <div className="meal-card group">
       <div className="meal-card-image">
         <img
+          loading="lazy"
           src={meal.foodImage}
           alt={meal.foodName}
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
@@ -89,28 +89,21 @@ const MealCard = ({ meal }) => {
           <div className="flex items-center gap-1">
             <FaClock className="text-orange-400" />
             <span className={patterns.textSecondary}>
-              {meal.estimatedDeliveryTime || "30m"}
+              {meal.estimatedDeliveryTime || "Time varies"}
             </span>
           </div>
         </div>
 
-        {meal.chefName && (
+        {(meal.chef?.name || meal.chefName) && (
           <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-            by {meal.chefName}
+            by {(meal.chef?.name || meal.chefName)}
           </div>
         )}
       </div>
 
       <div className="meal-card-actions">
-        <Link to={`/meal/${meal._id}`} className="block">
-          <Button
-            variant="outline"
-            fullWidth
-            size="md"
-            className="hover:bg-orange-600 hover:text-white hover:border-orange-600"
-          >
-            View Details
-          </Button>
+        <Link to={`/meal/${meal._id}`} className="block rounded-xl bg-orange-700 hover:bg-orange-800 text-white font-semibold text-center py-3">
+          View details
         </Link>
       </div>
     </div>

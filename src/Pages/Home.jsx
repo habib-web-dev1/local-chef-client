@@ -25,34 +25,23 @@ const Home = () => {
       </Helmet>
 
       <main className="min-h-screen">
-        {/* 1. Enhanced Hero Section with Slider */}
         <HeroSection />
-
-        {/* 2. Features Section - Why Choose LocalChef */}
-        <FeaturesSection />
-
-        {/* 3. How It Works Section */}
-        <HowItWorks />
-
-        {/* 4. Featured Daily Meals Section */}
         <DailyMeals />
 
-        {/* 5. Statistics Section - Our Impact */}
+        <FeaturesSection />
+
+        <HowItWorks />
+
         <StatisticsSection />
 
-        {/* 6. Customer Reviews & Testimonials */}
         <CustomerReviews />
 
-        {/* 7. Top Chefs Showcase */}
         <TopChefs />
 
-        {/* 8. FAQ Section */}
         <FAQSection />
 
-        {/* 9. Newsletter Signup */}
         <NewsletterSection />
 
-        {/* 10. Final Call to Action */}
         <CTASection />
       </main>
     </>
