@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { sendPasswordResetEmail } from "firebase/auth";
+import auth from "../../Firebase/firebase.config";
+import { createElement, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router";
 import { useForm } from "react-hook-form";
 import {
@@ -19,7 +21,7 @@ import useAuth from "../../Hooks/useAuth";
 const InputWrapper = ({ icon: Icon, children }) => (
   <div className="relative flex items-center group">
     <div className="absolute left-4 text-gray-400 group-focus-within:text-orange-500 transition-colors">
-      <Icon />
+      {createElement(Icon)}
     </div>
     {children}
   </div>
@@ -29,7 +31,7 @@ const Login = () => {
   useTitle("Login");
   const [showPassword, setShowPassword] = useState(false);
   const {
-    register,
+    register, getValues,
     handleSubmit,
     formState: { errors },
   } = useForm();
@@ -37,7 +39,29 @@ const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const from = location.state?.from?.pathname || "/";
+  const from = location.state?.from || "/";
+
+  const resetPassword = async () => {
+    const { value } = await Swal.fire({
+      title: "Reset password",
+      input: "email",
+      inputLabel: "Account email",
+      inputValue: getValues("email"),
+      showCancelButton: true,
+      confirmButtonText: "Send reset link",
+      showLoaderOnConfirm: true,
+      preConfirm: async email => {
+        try {
+          await sendPasswordResetEmail(auth, email.trim());
+          return true;
+        } catch {
+          Swal.showValidationMessage("Could not send a link. Check your email and try again.");
+          return false;
+        }
+      },
+    });
+    if (value) Swal.fire("Check your inbox", "If an account exists, look for a password reset link.", "success");
+  };
 
   const onSubmit = (data) => {
     signIn(data.email, data.password)
@@ -101,7 +125,7 @@ const Login = () => {
           >
             <InputWrapper icon={FaEnvelope}>
               <input
-                type="email"
+                type="email" autoComplete="email" aria-label="Email address"
                 {...register("email", { required: true })}
                 className="w-full pl-10 sm:pl-12 pr-4 py-3 sm:py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-xl sm:rounded-2xl outline-none focus:ring-2 focus:ring-orange-500/50 dark:text-white transition-all text-sm sm:text-base"
                 placeholder="Email Address"
@@ -111,6 +135,7 @@ const Login = () => {
             <div className="space-y-2">
               <InputWrapper icon={FaLock}>
                 <input
+                  autoComplete="current-password" aria-label="Password"
                   type={showPassword ? "text" : "password"}
                   {...register("password", { required: true })}
                   className="w-full pl-10 sm:pl-12 pr-10 sm:pr-12 py-3 sm:py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-xl sm:rounded-2xl outline-none focus:ring-2 focus:ring-orange-500/50 dark:text-white transition-all text-sm sm:text-base"
@@ -118,15 +143,18 @@ const Login = () => {
                 />
                 <button
                   type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 sm:right-4 text-gray-400 hover:text-orange-600 transition-colors p-1"
                 >
                   {showPassword ? <FaEyeSlash /> : <FaEye />}
                 </button>
               </InputWrapper>
+              {(errors.email || errors.password) && <p role="alert" className="text-red-600">Enter both your email and password.</p>}
               <div className="text-right">
                 <button
                   type="button"
+                  onClick={resetPassword}
                   className="text-xs font-semibold text-orange-600 hover:underline"
                 >
                   Forgot Password?
@@ -152,6 +180,7 @@ const Login = () => {
             {/* Demo Login Button */}
             <button
               type="button"
+              disabled={loading}
               onClick={() => {
                 // Auto-fill demo credentials
                 const demoEmail = "jamir@gmail.com";
@@ -169,7 +198,7 @@ const Login = () => {
                     });
                     navigate(from, { replace: true });
                   })
-                  .catch((error) => {
+                  .catch(() => {
                     Swal.fire(
                       "Demo Login Failed",
                       "Demo account not available",
@@ -194,7 +223,10 @@ const Login = () => {
           </div>
 
           <button
-            onClick={signInWithGoogle}
+            disabled={loading}
+            onClick={() => signInWithGoogle()
+              .then(() => navigate(from, { replace: true }))
+              .catch(() => Swal.fire("Google login failed", "Please try again.", "error"))}
             className="w-full flex items-center justify-center gap-3 py-3 sm:py-4 border border-gray-100 dark:border-gray-800 rounded-xl sm:rounded-2xl hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-all font-bold text-gray-700 dark:text-gray-200 text-sm sm:text-base min-h-[48px]"
           >
             <FaGoogle className="text-red-500" /> Google Account
