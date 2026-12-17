@@ -71,7 +71,7 @@ const OrderRequests = () => {
       className="max-w-7xl mx-auto p-4"
     >
       <div className="flex flex-wrap gap-3 justify-between items-center mb-8">
-        <h2 className="text-3xl font-black flex items-center gap-3">
+        <h2 className="text-2xl sm:text-3xl text-gray-900 dark:text-white font-black flex items-center gap-3">
           <FaClipboardList className="text-orange-600" /> Order Requests
         </h2>
         <div className="bg-orange-100 text-orange-700 px-4 py-2 rounded-2xl font-bold text-sm">

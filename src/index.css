@@ -119,8 +119,9 @@ body {
 /* Dark theme body styles */
 [data-theme="dark"] body,
 .dark body {
-  background-color: rgb(var(--color-neutral-950));
-  color: rgb(var(--color-neutral-50));
+  background-color: #030712;
+  color: #f9fafb;
+  color-scheme: dark;
 }
 
 /* Typography Base Styles */

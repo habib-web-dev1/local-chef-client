@@ -162,11 +162,11 @@ const MealDetails = () => {
               alt={meal.foodName}
               className="w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 p-10 flex flex-col justify-end">
+            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 p-4 sm:p-10 flex flex-col justify-end">
               <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-white mb-4 italic tracking-tighter uppercase">
                 {meal.foodName}
               </h1>
-              <div className="flex items-center text-white gap-6">
+              <div className="flex flex-wrap items-center text-white gap-3 sm:gap-6">
                 <span className="text-3xl font-black text-orange-500">
                   ${meal.price.toFixed(2)}
                 </span>
@@ -190,6 +190,8 @@ const MealDetails = () => {
                 </p>
               </div>
               <button
+                aria-label="Favorite meal"
+                aria-pressed={isFavorite}
                 onClick={handleToggleFavorite}
                 className={`p-4 rounded-2xl transition-all ${
                   isFavorite

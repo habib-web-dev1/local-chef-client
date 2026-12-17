@@ -37,7 +37,7 @@ export default function Help() {
             </button>
           ))}
         </div>
-        <p className="my-5" role="status">{results.length ? results.length + " results" : "No matches. Choose All or try a different search."}</p>
+        <p className="my-5" role="status">{results.length ? results.length === 1 ? "1 result" : results.length + " results" : "No matches. Choose All or try a different search."}</p>
         {results.map(([, title, body, path, action]) => (
           <details key={title} className="mb-3 rounded-xl bg-white dark:bg-gray-800 shadow-sm px-5">
             <summary className="cursor-pointer font-semibold py-5">{title}</summary>

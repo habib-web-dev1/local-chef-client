@@ -36,7 +36,7 @@ const ReviewCard = ({ review }) => {
       </p>
 
       <div className="flex items-center space-x-4 border-t border-gray-50 dark:border-gray-700 pt-6 mt-auto">
-        <div className="relative">
+        <div className="relative shrink-0">
           <img
             src={
               review.reviewerImage ||
