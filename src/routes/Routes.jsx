@@ -2,6 +2,7 @@ import { lazy } from "react";
 import { createBrowserRouter } from "react-router";
 
 import ErrorPage from "../Pages/Shared/ErrorPage";
+import NewsletterSection from "../Components/Shared/NewsletterSection";
 import Home from "../Pages/Home";
 import AdminRoute from "./AdminRoute";
 import ChefRoute from "./ChefRoute";
@@ -41,6 +42,7 @@ const router = createBrowserRouter([
     children: [
       { path: "/", element: <Home /> },
       { path: "/about", element: <About /> },
+      { path: "/newsletter/confirm", element: <NewsletterSection confirm /> },
       { path: "/contact", element: <Contact /> },
       { path: "/help", element: <Help /> },
       { path: "/privacy", element: <PrivacyPolicy /> },

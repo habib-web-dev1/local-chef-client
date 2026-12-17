@@ -8,6 +8,7 @@ import StatisticsSection from "../Components/Shared/StatisticsSection";
 import CustomerReviews from "../Components/Shared/CustomerReviews";
 import TopChefs from "../Components/Shared/TopChefs";
 import FAQSection from "../Components/Shared/FAQSection";
+import NewsletterSection from "../Components/Shared/NewsletterSection";
 import CTASection from "../Components/Shared/CTASection";
 import { Helmet } from "react-helmet-async";
 
@@ -38,8 +39,7 @@ const Home = () => {
         <TopChefs />
 
         <FAQSection />
-
-
+        <NewsletterSection />
         <CTASection />
       </main>
     </>
