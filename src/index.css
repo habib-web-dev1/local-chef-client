@@ -500,3 +500,17 @@ h6 {
   .dashboard-content :where(h1,h2) { font-size: clamp(1.375rem, 6.5vw, 1.875rem); }
   .dashboard-content > div { padding-inline: .75rem; }
 }
+
+/* Keep focus visible below sticky navigation and prevent mobile input zoom. */
+:where(a, button, input, textarea, select, summary):focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 3px;
+  scroll-margin-block: 6rem;
+}
+@media (max-width: 48rem) {
+  input:not([type="checkbox"], [type="radio"]), textarea, select { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
+}

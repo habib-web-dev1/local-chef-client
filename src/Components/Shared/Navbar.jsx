@@ -71,20 +71,20 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="sticky top-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-100 dark:border-gray-800">
+    <nav onKeyDown={event => { if (event.key === "Escape") { setIsOpen(false); setIsProfileDropdownOpen(false); } }} className="[overflow-wrap:anywhere] sticky top-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-100 dark:border-gray-800">
       <div className="max-w-7xl mx-auto px-4 h-20 flex justify-between items-center">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2 group">
           <div className="bg-orange-600 p-2 rounded-lg group-hover:rotate-12 transition-transform">
             <FaUtensils className="text-white text-xl" />
           </div>
-          <span className="text-2xl font-black tracking-tighter dark:text-white">
+          <span className="text-xl sm:text-2xl font-black tracking-tighter dark:text-white">
             LOCAL<span className="text-orange-600">CHEF</span>
           </span>
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden lg:flex items-center gap-2">
+        <div className="hidden xl:flex items-center gap-2">
           {navLinks.map((link) => (
             <NavLink key={link.path} to={link.path} className={linkClasses}>
               <link.icon className="mr-2" /> {link.name}
@@ -100,6 +100,7 @@ const Navbar = () => {
             /* Advanced Profile Dropdown Menu */
             <div className="hidden md:block relative" ref={dropdownRef}>
               <button
+                aria-label="Account menu" aria-expanded={isProfileDropdownOpen}
                 onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
                 className={`flex items-center gap-3 px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 ${patterns.transition} ${patterns.focusRing}`}
               >
@@ -108,7 +109,7 @@ const Navbar = () => {
                   className="h-8 w-8 rounded-full ring-2 ring-orange-500 object-cover"
                   alt="profile"
                 />
-                <div className="text-left hidden lg:block">
+                <div className="text-left hidden 2xl:block max-w-36 truncate">
                   <p className="text-sm font-semibold text-gray-900 dark:text-white leading-none">
                     {user.displayName || "User"}
                   </p>
@@ -198,7 +199,7 @@ const Navbar = () => {
             </div>
           ) : (
             /* Login Button for Guests */
-            <div className="hidden lg:flex items-center gap-2">
+            <div className="hidden xl:flex items-center gap-2">
               <Link to="/register">
                 <Button variant="ghost" size="md">
                   Sign Up
@@ -214,8 +215,9 @@ const Navbar = () => {
 
           {/* Mobile Toggle */}
           <button
+            aria-label={isOpen ? "Close navigation" : "Open navigation"} aria-expanded={isOpen}
             onClick={() => setIsOpen(!isOpen)}
-            className={`lg:hidden p-3 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg ${patterns.transition} ${patterns.focusRing}`}
+            className={`xl:hidden p-3 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg ${patterns.transition} ${patterns.focusRing}`}
           >
             {isOpen ? <FaTimes size={20} /> : <FaBars size={20} />}
           </button>
@@ -229,16 +231,16 @@ const Navbar = () => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden bg-white dark:bg-gray-900 border-b dark:border-gray-800 overflow-hidden"
+            className="xl:hidden bg-white dark:bg-gray-900 border-b dark:border-gray-800 absolute inset-x-0 top-full max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain shadow-lg"
           >
-            <div className="p-4 sm:p-6 space-y-4">
+            <div className="p-3 space-y-2">
               {/* Navigation Links */}
               {navLinks.map((link) => (
                 <Link
                   key={link.path}
                   to={link.path}
                   onClick={() => setIsOpen(false)}
-                  className="flex items-center gap-3 p-4 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white font-semibold hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors min-h-[48px]"
+                  className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white font-semibold hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors min-h-[48px]"
                 >
                   <link.icon className="text-orange-500 text-lg" /> {link.name}
                 </Link>
@@ -253,7 +255,7 @@ const Navbar = () => {
                       className="h-10 w-10 rounded-full ring-2 ring-orange-500 object-cover"
                       alt="profile"
                     />
-                    <div>
+                    <div className="min-w-0">
                       <p className="font-semibold text-gray-900 dark:text-white">
                         {user.displayName || "User"}
                       </p>

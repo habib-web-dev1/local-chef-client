@@ -49,9 +49,9 @@ const Footer = () => {
       transition={{ duration: 0.5, delay: 0.2 }}
     >
       <div className="container mx-auto px-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 sm:gap-8 border-b border-gray-700 pb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-6 sm:gap-8 border-b border-gray-700 pb-8">
           {/* 1. About/Logo Section */}
-          <div className="sm:col-span-2 lg:col-span-1 space-y-4">
+          <div className="sm:col-span-2 xl:col-span-1 space-y-4">
             <Link
               to="/"
               className="flex items-center space-x-2 text-xl sm:text-2xl font-bold text-orange-500 hover:text-orange-400 transition-colors"
@@ -77,6 +77,7 @@ const Footer = () => {
                 return (
                   <motion.a
                     key={index}
+                    aria-label={new URL(link.url).hostname.split(".")[0]}
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"

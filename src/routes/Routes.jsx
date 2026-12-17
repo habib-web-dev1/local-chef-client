@@ -70,6 +70,7 @@ const router = createBrowserRouter([
   // --- DASHBOARD LAYOUT & PROTECTED ROUTES ---
   {
     path: "/dashboard",
+    errorElement: <ErrorPage />,
     element: (
       <PrivateRoute>
         <DashboardLayout />

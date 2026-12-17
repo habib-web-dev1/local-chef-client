@@ -157,7 +157,7 @@ const Register = () => {
                 </div>
                 <input
                   type="file"
-                  {...register("photoURL", { required: "Photo is required" })}
+                  aria-label="Profile picture" {...register("photoURL", { required: "Photo is required" })}
                   onChange={handleImageChange}
                   className="absolute inset-0 opacity-0 cursor-pointer z-10"
                   accept="image/*"
@@ -171,7 +171,7 @@ const Register = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <InputWrapper icon={FaUser}>
                 <input
-                  {...register("name", { required: true })}
+                  aria-label="Full name" autoComplete="name" {...register("name", { required: true })}
                   className="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl outline-none focus:ring-2 focus:ring-orange-500/50 dark:text-white transition-all"
                   placeholder="Full Name"
                 />
@@ -179,7 +179,7 @@ const Register = () => {
 
               <InputWrapper icon={FaEnvelope}>
                 <input
-                  {...register("email", { required: true })}
+                  aria-label="Email address" autoComplete="email" type="email" {...register("email", { required: true })}
                   className="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl outline-none focus:ring-2 focus:ring-orange-500/50 dark:text-white transition-all"
                   placeholder="Email Address"
                 />
@@ -189,12 +189,12 @@ const Register = () => {
             <InputWrapper icon={FaLock}>
               <input
                 type={showPassword ? "text" : "password"}
-                {...register("password", { required: true, minLength: 6 })}
+                aria-label="Password" autoComplete="new-password" {...register("password", { required: true, minLength: 6 })}
                 className="w-full pl-12 pr-12 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl outline-none focus:ring-2 focus:ring-orange-500/50 dark:text-white transition-all"
                 placeholder="Secure Password"
               />
               <button
-                type="button"
+                type="button" aria-label={showPassword ? "Hide password" : "Show password"}
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-4 text-gray-400 hover:text-orange-600 transition-colors"
               >
@@ -204,12 +204,13 @@ const Register = () => {
 
             <InputWrapper icon={FaMapMarkerAlt}>
               <input
-                {...register("address", { required: true })}
+                aria-label="Address" autoComplete="street-address" {...register("address", { required: true })}
                 className="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl outline-none focus:ring-2 focus:ring-orange-500/50 dark:text-white transition-all"
                 placeholder="Address"
               />
             </InputWrapper>
 
+            {Object.keys(errors).length > 0 && <p role="alert" className="text-red-600 dark:text-red-400">Complete all fields, choose a photo and enter at least six characters for your password.</p>}
             <button
               type="submit"
               disabled={loading || isSubmitting}

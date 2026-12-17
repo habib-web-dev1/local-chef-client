@@ -253,9 +253,8 @@ const CreateMeal = () => {
         {/* Image Upload Area */}
         <div className="border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-3xl p-6 text-center hover:border-orange-500 transition-colors relative overflow-hidden bg-gray-50/50">
           <input
-            type="file" aria-label="Meal photograph" accept="image/*"
-            {...register("foodImage", { required: "Image required" })}
-            onChange={handleImageChange}
+            type="file" aria-label="Meal photograph"
+            {...register("foodImage", { required: "Image required", onChange: handleImageChange })}
             className="absolute inset-0 opacity-0 cursor-pointer z-10"
             accept="image/*"
           />

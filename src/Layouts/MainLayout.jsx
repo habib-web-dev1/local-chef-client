@@ -1,5 +1,5 @@
 import React from "react";
-import { Outlet } from "react-router";
+import { Outlet, ScrollRestoration } from "react-router";
 
 import { ToastContainer } from "react-toastify";
 import Container from "../Components/Shared/Container";
@@ -16,6 +16,7 @@ const MainLayout = () => {
         {/*  Main Content Area */}
 
         <Outlet />
+        <ScrollRestoration />
 
         {/*  Footer */}
         <Footer />
