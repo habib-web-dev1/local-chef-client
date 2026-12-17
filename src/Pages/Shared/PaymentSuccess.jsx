@@ -74,7 +74,7 @@ const PaymentSuccess = () => {
       animate="visible"
     >
       <Motion.div
-        className="p-10 bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-lg"
+        className="p-4 sm:p-8 bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-lg"
         variants={itemVariants}
       >
         <Motion.div
@@ -86,7 +86,7 @@ const PaymentSuccess = () => {
         </Motion.div>
 
         <Motion.h1
-          className="text-4xl font-extrabold text-gray-900 dark:text-white mb-3"
+          className="text-2xl sm:text-4xl font-extrabold text-gray-900 dark:text-white mb-3"
           variants={itemVariants}
         >
           Payment Successful!
@@ -104,11 +104,11 @@ const PaymentSuccess = () => {
           className="bg-green-50 dark:bg-green-900/30 p-4 rounded-lg text-left mb-8 space-y-2 text-gray-800 dark:text-gray-200"
           variants={itemVariants}
         >
-          <p className="flex justify-between">
+          <p className="flex flex-wrap gap-2 justify-between">
             <span>Order ID:</span>
             <span className="font-mono text-sm font-bold">{orderId}</span>
           </p>
-          <p className="flex justify-between text-xs text-gray-500 dark:text-gray-400">
+          <p className="flex flex-wrap gap-2 justify-between text-xs text-gray-500 dark:text-gray-400">
             <span>Session:</span>
             <span className="font-mono">{sessionId?.slice(0, 20)}...</span>
           </p>
@@ -118,21 +118,11 @@ const PaymentSuccess = () => {
           className="flex flex-col sm:flex-row justify-center space-y-3 sm:space-y-0 sm:space-x-4"
           variants={itemVariants}
         >
-          <Link to="/dashboard/my-orders">
-            <Motion.button
-              className="flex items-center px-6 py-3 bg-orange-600 text-white font-bold rounded-lg shadow-md hover:bg-orange-700 transition-colors w-full sm:w-auto"
-              whileHover={{ scale: 1.05 }}
-            >
+          <Link to="/dashboard/my-orders" className="flex items-center justify-center px-4 py-3 bg-orange-600 text-white font-bold rounded-lg shadow-md hover:bg-orange-700 transition-colors w-full sm:w-auto">
               <FaClipboardList className="mr-2" /> Track My Order
-            </Motion.button>
           </Link>
-          <Link to="/">
-            <Motion.button
-              className="flex items-center px-6 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg font-bold hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors w-full sm:w-auto"
-              whileHover={{ scale: 1.05 }}
-            >
+          <Link to="/" className="flex items-center justify-center px-4 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg font-bold hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors w-full sm:w-auto">
               <FaHome className="mr-2" /> Back to Home
-            </Motion.button>
           </Link>
         </Motion.div>
       </Motion.div>

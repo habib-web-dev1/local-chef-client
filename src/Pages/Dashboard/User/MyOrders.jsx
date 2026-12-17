@@ -75,7 +75,7 @@ const MyOrders = () => {
           orders.map((order) => (
             <div
               key={order._id}
-              className="bg-white dark:bg-gray-800 p-6 rounded-3xl shadow-sm border border-gray-100 flex flex-col md:flex-row items-center gap-6"
+              className="bg-white dark:bg-gray-800 p-6 rounded-3xl shadow-sm border border-gray-100 flex flex-col sm:flex-row sm:flex-wrap xl:flex-nowrap items-center gap-6"
             >
               <img
                 src={order.mealImage}
@@ -83,7 +83,7 @@ const MyOrders = () => {
                 className="w-24 h-24 rounded-2xl object-cover shadow-md"
               />
 
-              <div className="flex-1 text-center md:text-left">
+              <div className="flex-1 min-w-40 text-center sm:text-left">
                 <h3 className="text-xl font-black text-gray-800 dark:text-white">
                   {order.mealName}
                 </h3>

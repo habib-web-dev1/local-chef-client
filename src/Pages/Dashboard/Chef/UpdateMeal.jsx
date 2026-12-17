@@ -50,48 +50,48 @@ const UpdateMeal = () => {
     return <div className="p-20 text-center">Loading Meal Data...</div>;
 
   return (
-    <div className="max-w-2xl mx-auto p-8 bg-white dark:bg-gray-800 rounded-xl shadow-lg">
+    <div className="max-w-2xl mx-auto p-5 sm:p-8 bg-white dark:bg-gray-800 rounded-xl shadow-lg">
       <h2 className="text-2xl font-bold mb-6 text-gray-800 dark:text-white">
         Update Meal: {meal.foodName}
       </h2>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium mb-1">Food Name</label>
-          <input
+          <label htmlFor="foodName" className="block text-sm font-medium mb-1">Food Name</label>
+          <input required id="foodName"
             {...register("foodName")}
-            className="w-full p-2 border rounded dark:bg-gray-700 dark:text-white"
+            className="w-full p-3 border border-gray-300 rounded-xl dark:bg-gray-700 dark:text-white"
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium mb-1">Price ($)</label>
-            <input
-              type="number"
+            <label htmlFor="price" className="block text-sm font-medium mb-1">Price ($)</label>
+            <input required id="price"
+              type="number" min="1" step="0.01"
               {...register("price")}
-              className="w-full p-2 border rounded dark:bg-gray-700 dark:text-white"
+              className="w-full p-3 border border-gray-300 rounded-xl dark:bg-gray-700 dark:text-white"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">
+            <label htmlFor="estimatedDeliveryTime" className="block text-sm font-medium mb-1">
               Delivery Time
             </label>
-            <input
+            <input required id="estimatedDeliveryTime"
               {...register("estimatedDeliveryTime")}
-              className="w-full p-2 border rounded dark:bg-gray-700 dark:text-white"
+              className="w-full p-3 border border-gray-300 rounded-xl dark:bg-gray-700 dark:text-white"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1">
+          <label htmlFor="ingredients" className="block text-sm font-medium mb-1">
             Ingredients (comma separated)
           </label>
-          <textarea
+          <textarea required id="ingredients"
             {...register("ingredients")}
             defaultValue={meal.ingredients?.join(", ")}
-            className="w-full p-2 border rounded dark:bg-gray-700 dark:text-white"
+            className="w-full p-3 border border-gray-300 rounded-xl dark:bg-gray-700 dark:text-white"
             rows="3"
           />
         </div>

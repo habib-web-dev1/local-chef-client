@@ -70,7 +70,7 @@ const OrderRequests = () => {
       animate={{ opacity: 1, y: 0 }}
       className="max-w-7xl mx-auto p-4"
     >
-      <div className="flex justify-between items-center mb-8">
+      <div className="flex flex-wrap gap-3 justify-between items-center mb-8">
         <h2 className="text-3xl font-black flex items-center gap-3">
           <FaClipboardList className="text-orange-600" /> Order Requests
         </h2>
@@ -79,7 +79,7 @@ const OrderRequests = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))] gap-5">
         {!orders.length && <p role="status">No order requests yet.</p>}
         <AnimatePresence>
           {orders.map((order) => {
@@ -97,14 +97,14 @@ const OrderRequests = () => {
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9 }}
-                className={`bg-white border-2 p-6 rounded-3xl shadow-sm transition-all ${
+                className={`bg-white dark:bg-gray-800 dark:border-gray-700 border-2 p-4 sm:p-5 rounded-3xl shadow-sm transition-all ${
                   isCancelled ? "border-red-100 opacity-60" : "border-gray-100"
                 }`}
               >
                 {/* Food Header */}
-                <div className="flex justify-between items-start mb-4">
+                <div className="flex flex-wrap gap-2 justify-between items-start mb-4">
                   <div>
-                    <h3 className="font-black text-xl text-gray-800">
+                    <h3 className="font-black text-xl text-gray-800 dark:text-white">
                       {order.mealName}
                     </h3>
                     <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest flex items-center gap-1 mt-1">
@@ -117,15 +117,15 @@ const OrderRequests = () => {
                 </div>
 
                 {/* Customer Details */}
-                <div className="space-y-3 mb-6 bg-gray-50 p-4 rounded-2xl border border-gray-100">
-                  <p className="text-sm font-bold text-gray-700 flex items-center gap-2">
+                <div className="space-y-3 mb-6 bg-gray-50 dark:bg-gray-900 p-3 rounded-2xl border border-gray-100">
+                  <p className="text-sm font-bold text-gray-700 dark:text-gray-200 flex items-center gap-2">
                     <FaUser className="text-orange-400 text-xs" />{" "}
                     {order.userName || "Customer"}
                   </p>
-                  <p className="text-xs text-gray-500 flex items-center gap-2">
+                  <p className="text-xs text-gray-500 dark:text-gray-300 flex items-center gap-2">
                     <FaEnvelope className="text-gray-400" /> {order.userEmail}
                   </p>
-                  <p className="text-xs text-gray-500 flex items-center gap-2 italic">
+                  <p className="text-xs text-gray-500 dark:text-gray-300 flex items-center gap-2 italic">
                     <FaMapMarkerAlt className="text-gray-400" />{" "}
                     {order.shippingAddress || "No address provided"}
                   </p>

@@ -33,6 +33,7 @@ const CreateMeal = () => {
   const {
     register,
     handleSubmit,
+    formState: { errors },
     reset,
   } = useForm();
 
@@ -131,12 +132,12 @@ const CreateMeal = () => {
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* Chef Identity Badge */}
-        <div className="flex flex-wrap gap-4 p-4 bg-slate-50 dark:bg-gray-900/50 rounded-2xl border border-dashed border-slate-200">
+        <div className="flex flex-wrap gap-3 p-3 bg-slate-50 dark:bg-gray-900/50 rounded-2xl border border-dashed border-slate-200">
           <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-gray-400">
             <FaUser className="text-orange-500" />{" "}
             <span className="font-bold">{dbUser?.displayName || user?.displayName}</span>
           </div>
-          <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-gray-400 border-l pl-4">
+          <div className="flex items-center gap-2 text-sm min-w-0 text-slate-600 dark:text-gray-300">
             <FaEnvelope className="text-orange-500" />{" "}
             <span>{user?.email}</span>
           </div>
@@ -144,10 +145,10 @@ const CreateMeal = () => {
 
         {/* Name Field */}
         <div>
-          <label className="block text-sm font-black text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wide">
+          <label htmlFor="foodName" className="block text-sm font-black text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wide">
             Meal Title
           </label>
-          <input
+          <input id="foodName"
             {...register("foodName", { required: "Meal name is required" })}
             className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-orange-500 outline-none"
             placeholder="e.g. Signature Wagyu Beef Burger"
@@ -157,14 +158,14 @@ const CreateMeal = () => {
         {/* Pricing & Category Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>
-            <label className="block text-sm font-black text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wide">
+            <label htmlFor="category" className="block text-sm font-black text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wide">
               Category
             </label>
             <div className="relative">
               <FaLayerGroup className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-              <select
+              <select id="category"
                 {...register("category", { required: "Required" })}
-                className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50 dark:bg-gray-900 outline-none focus:ring-2 focus:ring-orange-500 appearance-none"
+                className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-orange-500 "
               >
                 <option value="">Choose...</option>
                 <option value="breakfast">Breakfast</option>
@@ -177,12 +178,12 @@ const CreateMeal = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-black text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wide">
+            <label htmlFor="price" className="block text-sm font-black text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wide">
               Price ($)
             </label>
             <div className="relative">
               <FaDollarSign className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
+              <input id="price"
                 type="number"
                 step="0.01"
                 {...register("price", { required: "Required", min: 1 })}
@@ -192,12 +193,12 @@ const CreateMeal = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-black text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wide">
+            <label htmlFor="portion" className="block text-sm font-black text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wide">
               Portion Size
             </label>
             <div className="relative">
               <FaWeightHanging className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
+              <input id="portion"
                 {...register("portion", { required: "Required" })}
                 placeholder="e.g. 500g / 1 Person"
                 className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50 dark:bg-gray-900 outline-none focus:ring-2 focus:ring-orange-500"
@@ -207,14 +208,14 @@ const CreateMeal = () => {
         </div>
 
         {/* Description & Prep Time */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <div className="md:col-span-3">
-            <label className="block text-sm font-black text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wide">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="md:col-span-2">
+            <label htmlFor="description" className="block text-sm font-black text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wide">
               Description
             </label>
             <div className="relative">
               <FaAlignLeft className="absolute left-4 top-4 text-gray-400" />
-              <textarea
+              <textarea id="description"
                 {...register("description", { required: "Required" })}
                 rows="3"
                 className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50 dark:bg-gray-900 outline-none focus:ring-2 focus:ring-orange-500"
@@ -223,12 +224,12 @@ const CreateMeal = () => {
             </div>
           </div>
           <div>
-            <label className="block text-sm font-black text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wide text-xs">
+            <label htmlFor="estimatedDeliveryTime" className="block text-sm font-black text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wide text-xs">
               Prep Time (Min)
             </label>
             <div className="relative">
               <FaClock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
+              <input id="estimatedDeliveryTime"
                 type="number"
                 {...register("estimatedDeliveryTime", { required: "Required" })}
                 className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50 dark:bg-gray-900 outline-none focus:ring-2 focus:ring-orange-500"
@@ -239,10 +240,10 @@ const CreateMeal = () => {
 
         {/* Ingredients */}
         <div>
-          <label className="block text-sm font-black text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wide">
+          <label htmlFor="ingredients" className="block text-sm font-black text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wide">
             Main Ingredients
           </label>
-          <input
+          <input id="ingredients"
             {...register("ingredients", { required: "Required" })}
             className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-orange-500 outline-none"
             placeholder="Comma separated: Garlic, Olive Oil, Fresh Basil..."
@@ -252,7 +253,7 @@ const CreateMeal = () => {
         {/* Image Upload Area */}
         <div className="border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-3xl p-6 text-center hover:border-orange-500 transition-colors relative overflow-hidden bg-gray-50/50">
           <input
-            type="file"
+            type="file" aria-label="Meal photograph" accept="image/*"
             {...register("foodImage", { required: "Image required" })}
             onChange={handleImageChange}
             className="absolute inset-0 opacity-0 cursor-pointer z-10"
@@ -286,9 +287,12 @@ const CreateMeal = () => {
           )}
         </div>
 
-        <button
+        {Object.keys(errors).length > 0 && (
+          <p role="alert" className="text-red-700 dark:text-red-300">Complete all fields, select an image and check the price and delivery time.</p>
+        )}
+        <button type="submit"
           disabled={isSubmitting}
-          className="w-full py-5 bg-orange-600 text-white font-black text-xl rounded-2xl hover:bg-orange-700 shadow-xl shadow-orange-200 dark:shadow-none transition-all active:scale-[0.98] disabled:bg-gray-400 flex justify-center items-center gap-3 uppercase tracking-widest"
+          className="w-full py-4 bg-orange-700 text-white font-bold text-base sm:text-lg rounded-2xl hover:bg-orange-700 shadow-xl shadow-orange-200 dark:shadow-none transition-all active:scale-[0.98] disabled:bg-gray-400 flex justify-center items-center gap-3 uppercase tracking-widest"
         >
           {isSubmitting ? (
             <>

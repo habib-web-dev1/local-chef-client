@@ -158,7 +158,7 @@ const MyReviews = () => {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))] gap-5">
           <AnimatePresence>
             {reviews.map((review) => (
               <motion.div
@@ -172,7 +172,7 @@ const MyReviews = () => {
                 {/* Visual Accent */}
                 <div className="absolute top-0 left-0 w-1.5 h-full bg-orange-500"></div>
 
-                <div className="flex justify-between items-start mb-4">
+                <div className="flex flex-wrap gap-2 justify-between items-start mb-4">
                   <div className="flex items-center gap-3">
                     <div className="p-3 bg-orange-50 dark:bg-orange-900/20 rounded-2xl text-orange-600">
                       <FaUtensils />
@@ -187,7 +187,7 @@ const MyReviews = () => {
                     </div>
                   </div>
 
-                  <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="flex gap-2 opacity-100 transition-opacity">
                     <button
                       onClick={() => handleEditReview(review)}
                       className="p-2.5 text-blue-600 bg-blue-50 dark:bg-blue-900/20 rounded-xl hover:bg-blue-100 transition-colors"

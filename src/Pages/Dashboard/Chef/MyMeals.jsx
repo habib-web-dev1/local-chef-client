@@ -1,18 +1,15 @@
-import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { motion as Motion } from "framer-motion";
 import {
   FaUtensils,
-  FaDollarSign,
   FaStar,
   FaClock,
-  FaUser,
   FaTrashAlt,
   FaEdit,
   FaAngleLeft,
   FaAngleRight,
 } from "react-icons/fa";
 import Swal from "sweetalert2";
-import axios from "axios";
 import useTitle from "../../../Hooks/useTitle";
 import { Link } from "react-router";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
@@ -22,6 +19,7 @@ const ITEMS_PER_PAGE = 10;
 const MyMeals = () => {
   useTitle("My Meals");
   const [meals, setMeals] = useState([]);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const axiosSecure = useAxiosSecure();
@@ -31,8 +29,8 @@ const MyMeals = () => {
       try {
         const res = await axiosSecure.get("/meals/my-meals");
         setMeals(res.data);
-      } catch (err) {
-        console.error("Error fetching meals:", err);
+      } catch {
+        setFailed(true);
       } finally {
         setLoading(false);
       }
@@ -62,7 +60,9 @@ const MyMeals = () => {
           const res = await axiosSecure.delete(`/meals/${id}`);
 
           if (res.data.success) {
-            setMeals(meals.filter((meal) => meal._id !== id));
+            const remaining = meals.filter(meal => meal._id !== id);
+            setMeals(remaining);
+            setCurrentPage(page => Math.max(1, Math.min(page, Math.ceil(remaining.length / ITEMS_PER_PAGE))));
             Swal.fire("Deleted!", "Your meal has been removed.", "success");
           }
         } catch (error) {
@@ -76,6 +76,7 @@ const MyMeals = () => {
       }
     });
   };
+  if (failed) return <p role="alert">Your menu could not load. <button className="underline" onClick={() => window.location.reload()}>Retry</button></p>;
   if (loading)
     return (
       <div className="text-center py-20 dark:text-white">
@@ -84,7 +85,7 @@ const MyMeals = () => {
     );
 
   return (
-    <motion.div
+    <Motion.div
       className="p-4 sm:p-6 bg-gray-50 dark:bg-gray-900 min-h-[50vh]"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -105,9 +106,9 @@ const MyMeals = () => {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))] gap-5">
             {currentMeals.map((meal) => (
-              <motion.div
+              <Motion.div
                 key={meal._id}
                 layout
                 initial={{ opacity: 0, scale: 0.9 }}
@@ -147,23 +148,34 @@ const MyMeals = () => {
                     <FaEdit className="mr-2" /> Update
                   </Link>
                   <button
+                    aria-label={`Delete ${meal.foodName}`}
                     onClick={() => handleDelete(meal._id, meal.foodName)}
                     className="p-3 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition"
                   >
                     <FaTrashAlt />
                   </button>
                 </div>
-              </motion.div>
+              </Motion.div>
             ))}
           </div>
 
           {/* Pagination Component */}
           {totalPages > 1 && (
-            <div className="flex justify-center items-center mt-8 space-x-2"></div>
+            <nav aria-label="Menu pages" className="flex flex-wrap justify-center items-center mt-8 gap-3">
+              <button disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)}
+                className="flex items-center rounded-xl px-3 py-3 bg-orange-700 text-white disabled:opacity-50">
+                <FaAngleLeft /> Previous
+              </button>
+              <span aria-live="polite">{currentPage} / {totalPages}</span>
+              <button disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)}
+                className="flex items-center rounded-xl px-3 py-3 bg-orange-700 text-white disabled:opacity-50">
+                Next <FaAngleRight />
+              </button>
+            </nav>
           )}
         </>
       )}
-    </motion.div>
+    </Motion.div>
   );
 };
 

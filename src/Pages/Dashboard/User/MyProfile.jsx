@@ -144,7 +144,7 @@ const MyProfile = () => {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
     >
-      <div className="flex justify-between items-center border-b border-gray-100 dark:border-gray-700 pb-5 mb-8">
+      <div className="flex flex-wrap gap-3 justify-between items-center border-b border-gray-100 dark:border-gray-700 pb-5 mb-8">
         <h2 className="text-2xl font-black text-gray-800 dark:text-white uppercase tracking-tight">
           My Profile
         </h2>
@@ -174,9 +174,9 @@ const MyProfile = () => {
         )}
       </div>
 
-      <div className="flex flex-col lg:flex-row gap-12">
+      <div className="flex flex-col xl:flex-row gap-6 xl:gap-12">
         {/* --- Sidebar --- */}
-        <div className="lg:w-1/3 flex flex-col items-center text-center">
+        <div className="xl:w-1/3 flex flex-col items-center text-center">
           <div className="relative">
             <img
               src={
@@ -247,7 +247,7 @@ const MyProfile = () => {
         </div>
 
         {/* --- Form Section --- */}
-        <div className="lg:w-2/3">
+        <div className="xl:w-2/3">
           <form
             id="profile-form"
             onSubmit={handleSubmit(onSubmit)}
@@ -255,20 +255,20 @@ const MyProfile = () => {
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <label className="text-xs font-black uppercase text-gray-400 ml-1">
+                <label htmlFor="name" className="text-xs font-black uppercase text-gray-600 dark:text-gray-300 ml-1">
                   Full Name
                 </label>
-                <input
+                <input id="name"
                   {...register("name", { required: true })}
                   disabled={!isEditing}
                   className={inputClass}
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-xs font-black uppercase text-gray-400 ml-1">
+                <label htmlFor="photoURL" className="text-xs font-black uppercase text-gray-600 dark:text-gray-300 ml-1">
                   Photo URL
                 </label>
-                <input
+                <input id="photoURL"
                   {...register("photoURL", { required: true })}
                   disabled={!isEditing}
                   className={inputClass}
@@ -277,14 +277,14 @@ const MyProfile = () => {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-black uppercase text-gray-400 ml-1">
+              <label htmlFor="address" className="text-xs font-black uppercase text-gray-600 dark:text-gray-300 ml-1">
                 Delivery Address
               </label>
               <div className="relative flex items-center">
                 <div className="absolute left-4 pointer-events-none">
                   <FaMapMarkerAlt className="text-orange-500" />
                 </div>
-                <input
+                <input id="address"
                   {...register("address", { required: true })}
                   disabled={!isEditing}
                   className={`${inputClass} pl-12`}
@@ -295,10 +295,10 @@ const MyProfile = () => {
 
             {(dbUser?.role === "chef" || dbUser?.role === "admin") && (
               <div className="space-y-2">
-                <label className="text-xs font-black uppercase text-gray-400 ml-1 flex items-center gap-2">
+                <label htmlFor="bio" className="text-xs font-black uppercase text-gray-600 dark:text-gray-300 ml-1 flex items-center gap-2">
                   <FaQuoteLeft className="text-[10px]" /> Professional Bio
                 </label>
-                <textarea
+                <textarea id="bio"
                   {...register("bio")}
                   disabled={!isEditing}
                   rows="4"
