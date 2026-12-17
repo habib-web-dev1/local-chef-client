@@ -1,7 +1,7 @@
 import React, { useContext } from "react";
 import { Navigate, useLocation } from "react-router";
 // 🎯 FIX: Point this to your actual AuthProvider file
-import { AuthContext } from "../Providers/AuthProvider";
+import { AuthContext } from "../context/AuthContext";
 
 const AdminRoute = ({ children }) => {
   const { user, loading, dbUser } = useContext(AuthContext);
@@ -9,7 +9,7 @@ const AdminRoute = ({ children }) => {
 
   // 🎯 FIX: Wait for BOTH loading state and the existence of dbUser
   // This ensures the role is actually verified before we decide to redirect
-  if (loading || (user && !dbUser)) {
+  if (loading) {
     return (
       <div className="flex justify-center items-center min-h-screen">
         <span className="loading loading-spinner loading-lg text-secondary"></span>

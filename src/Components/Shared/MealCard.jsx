@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router";
 import { FaHeart, FaStar, FaClock } from "react-icons/fa";
 import Swal from "sweetalert2";
-import { useAuth } from "../../Providers/AuthProvider";
+import { useAuth } from "../../context/AuthContext";
 import useAxiosSecure from "../../Hooks/useAxiosSecure";
 import Card from "../UI/Card";
 import { useDesignSystem } from "../../context/DesignSystemContext";

@@ -18,7 +18,7 @@ import {
 } from "react-icons/fa";
 import useTitle from "../../../Hooks/useTitle";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
-import { useAuth } from "../../../Providers/AuthProvider";
+import { useAuth } from "../../../context/AuthContext";
 import Swal from "sweetalert2";
 
 const MyProfile = () => {

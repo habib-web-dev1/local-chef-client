@@ -15,7 +15,7 @@ import {
   FaCameraRetro,
 } from "react-icons/fa";
 import useTitle from "../../Hooks/useTitle";
-import { useAuth } from "../../Providers/AuthProvider";
+import { useAuth } from "../../context/AuthContext";
 import Swal from "sweetalert2";
 import { motion } from "framer-motion";
 import axios from "axios";

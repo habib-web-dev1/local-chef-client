@@ -1,7 +1,7 @@
 import { FaClipboardList, FaClock, FaWallet } from "react-icons/fa";
 import { useOverview } from "../useOverview";
 import Overview, { OrderRows } from "../Overview";
-import { useAuth } from "../../../Providers/AuthProvider";
+import { useAuth } from "../../../context/AuthContext";
 
 export default function CustomerOverview() {
   const { user, dbUser } = useAuth();

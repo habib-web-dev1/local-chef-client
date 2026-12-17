@@ -1,49 +1,19 @@
 import axios from "axios";
-import { useEffect } from "react";
-import useAuth from "./useAuth";
-import { useNavigate } from "react-router";
+import auth from "../Firebase/firebase.config";
 
-const axiosSecure = axios.create({
-  baseURL: import.meta.env.VITE_SERVER_URL,
+export const api = axios.create({ baseURL: import.meta.env.VITE_SERVER_URL });
+
+api.interceptors.request.use(async config => {
+  const current = auth.currentUser;
+  if (current) {
+    // Firebase refreshes expiring ID tokens before returning them.
+    const token = await current.getIdToken();
+    if (auth.currentUser !== current) throw new axios.CanceledError("Account changed");
+    config.headers.Authorization = "Bearer " + token;
+  }
+  return config;
 });
 
-const useAxiosSecure = () => {
-  const { logOut } = useAuth();
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    const requestInterceptor = axiosSecure.interceptors.request.use(
-      (config) => {
-        const token = localStorage.getItem("access-token");
-        if (token) {
-          config.headers.authorization = `Bearer ${token}`;
-        }
-        return config;
-      },
-      (error) => {
-        return Promise.reject(error);
-      }
-    );
-
-    const responseInterceptor = axiosSecure.interceptors.response.use(
-      (response) => response,
-      async (error) => {
-        const status = error.response?.status;
-        if (status === 401 || status === 403) {
-          await logOut();
-          navigate("/login");
-        }
-        return Promise.reject(error);
-      }
-    );
-
-    return () => {
-      axiosSecure.interceptors.request.eject(requestInterceptor);
-      axiosSecure.interceptors.response.eject(responseInterceptor);
-    };
-  }, [logOut, navigate]);
-
-  return axiosSecure;
-};
-
-export default useAxiosSecure;
+export default function useAxiosSecure() {
+  return api;
+}

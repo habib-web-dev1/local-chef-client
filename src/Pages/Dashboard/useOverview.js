@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import useAxiosSecure from "../../Hooks/useAxiosSecure";
-import { useAuth } from "../../Providers/AuthProvider";
+import { useAuth } from "../../context/AuthContext";
 
 export const money = value => Number(value).toLocaleString("en-US", {
   style: "currency", currency: "USD",

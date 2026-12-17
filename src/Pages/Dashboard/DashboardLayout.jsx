@@ -15,7 +15,7 @@ import {
   FaHeart,
   FaStar,
 } from "react-icons/fa";
-import { useAuth } from "../../Providers/AuthProvider";
+import { useAuth } from "../../context/AuthContext";
 
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import ThemeToggle from "../../Components/Shared/ThemeToggle";

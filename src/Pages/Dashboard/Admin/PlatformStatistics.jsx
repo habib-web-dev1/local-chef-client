@@ -24,7 +24,7 @@ import {
 } from "recharts";
 import useTitle from "../../../Hooks/useTitle";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
-import { useAuth } from "../../../Providers/AuthProvider";
+import { useAuth } from "../../../context/AuthContext";
 
 const PIE_COLORS = ["#10B981", "#F59E0B", "#EF4444", "#6366F1"];
 

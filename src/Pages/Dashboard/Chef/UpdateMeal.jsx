@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useParams, useNavigate } from "react-router";
-import axios from "axios";
+import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import Swal from "sweetalert2";
 import useTitle from "../../../Hooks/useTitle";
 
@@ -12,14 +12,14 @@ const UpdateMeal = () => {
   const { register, handleSubmit, reset } = useForm();
   useTitle("Update Meal");
 
-  const SERVER_URL = import.meta.env.VITE_SERVER_URL;
+  const axios = useAxiosSecure();
 
   useEffect(() => {
-    axios.get(`${SERVER_URL}/meals/${id}`).then((res) => {
+    axios.get(`/meals/${id}`).then((res) => {
       setMeal(res.data);
       reset(res.data);
     });
-  }, [id, reset, SERVER_URL]);
+  }, [id, reset, axios]);
 
   const onSubmit = async (data) => {
     try {
@@ -33,9 +33,7 @@ const UpdateMeal = () => {
         estimatedDeliveryTime: data.estimatedDeliveryTime,
       };
 
-      const res = await axios.patch(`${SERVER_URL}/meals/${id}`, updatedInfo, {
-        withCredentials: true,
-      });
+      const res = await axios.patch(`/meals/${id}`, updatedInfo);
 
       if (res.data.matchedCount > 0 || res.data.success) {
         Swal.fire("Success", "Meal updated successfully!", "success");
@@ -43,7 +41,7 @@ const UpdateMeal = () => {
       } else {
         Swal.fire("Error", "Meal not found or no changes made.", "info");
       }
-    } catch (error) {
+    } catch {
       Swal.fire("Error", "Failed to update meal.", "error");
     }
   };

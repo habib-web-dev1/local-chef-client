@@ -1,4 +1,4 @@
-import { useAuth } from "../../Providers/AuthProvider";
+import { useAuth } from "../../context/AuthContext";
 import CustomerOverview from "./User/CustomerOverview";
 import ChefOverview from "./Chef/ChefOverview";
 import AdminOverview from "./Admin/AdminOverview";
