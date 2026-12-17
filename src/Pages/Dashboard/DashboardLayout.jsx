@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router";
 import {
   FaUser,
@@ -17,7 +17,7 @@ import {
 } from "react-icons/fa";
 import { useAuth } from "../../Providers/AuthProvider";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import ThemeToggle from "../../Components/Shared/ThemeToggle";
 
 const DashboardLayout = () => {
@@ -51,7 +51,7 @@ const DashboardLayout = () => {
       {/* --- Mobile Sidebar Overlay --- */}
       <AnimatePresence>
         {isSidebarOpen && (
-          <motion.div
+          <Motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -63,7 +63,7 @@ const DashboardLayout = () => {
 
       {/* --- Sidebar --- */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-72 bg-gray-900 text-white transform transition-transform duration-300 ease-in-out md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-full overflow-y-auto bg-gray-900 text-white transform transition-transform duration-300 ease-in-out md:translate-x-0 ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -73,6 +73,7 @@ const DashboardLayout = () => {
           </h1>
           <button
             onClick={() => setSidebarOpen(false)}
+            aria-label="Close navigation"
             className="md:hidden text-gray-400 hover:text-white"
           >
             <FaTimes size={24} />
@@ -80,7 +81,9 @@ const DashboardLayout = () => {
         </div>
 
         <nav className="px-4 py-6 space-y-2 overflow-y-auto h-[calc(100vh-180px)] custom-scrollbar">
-          {/* COMMON ROUTE */}
+          <NavLink end to="/dashboard" className={linkClass} onClick={() => setSidebarOpen(false)}>
+            <FaChartPie /> Overview
+          </NavLink>
           <p className="px-4 pb-2 text-[10px] uppercase text-gray-500 font-bold tracking-widest">
             Account
           </p>
@@ -211,6 +214,8 @@ const DashboardLayout = () => {
         <header className="h-20 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b dark:border-gray-800 flex items-center justify-between px-4 md:px-8 sticky top-0 z-30 transition-colors duration-300">
           <div className="flex items-center gap-4">
             <button
+              aria-label="Open navigation"
+              aria-expanded={isSidebarOpen}
               onClick={() => setSidebarOpen(true)}
               className="md:hidden p-2 text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-lg"
             >
@@ -246,14 +251,14 @@ const DashboardLayout = () => {
 
         {/* Page Content Rendered Here */}
         <main className="p-4 md:p-8 flex-1">
-          <motion.div
+          <Motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
             className="max-w-6xl mx-auto"
           >
             <Outlet />
-          </motion.div>
+          </Motion.div>
         </main>
       </div>
     </div>

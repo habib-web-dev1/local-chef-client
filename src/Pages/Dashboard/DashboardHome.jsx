@@ -1,3 +1,4 @@
+import CustomerOverview from "./User/CustomerOverview";
 import {
   FaBell,
   FaArrowRight,
@@ -32,6 +33,8 @@ import Card from "../../Components/UI/Card";
 
 const DashboardHome = () => {
   const { user, dbUser } = useAuth();
+
+  if (!["admin", "chef"].includes(dbUser?.role?.toLowerCase())) return <CustomerOverview />;
 
   // Dynamic Greeting based on time
   const hour = new Date().getHours();
