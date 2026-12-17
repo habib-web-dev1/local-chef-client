@@ -1,62 +1,41 @@
 // src/Pages/Dashboard/Customer/MyOrders.jsx
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import useAuth from "../../../Hooks/useAuth";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import {
   FaBoxOpen,
   FaClock,
   FaCheckCircle,
   FaTruck,
-  FaTimesCircle,
   FaCreditCard,
 } from "react-icons/fa";
 import Swal from "sweetalert2";
 
 const MyOrders = () => {
-  const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
   const axiosSecure = useAxiosSecure();
+  const [opening, setOpening] = useState(null);
+  const { data: orders = [], isPending: loading, isError, refetch } = useQuery({
+    queryKey: ["orderHistory", user.uid],
+    queryFn: async ({ signal }) => (await axiosSecure.get("/orders/my-orders", { signal })).data,
+    refetchInterval: 30000,
+    gcTime: 0,
+  });
 
-  const fetchMyOrders = async () => {
+  const handlePayment = async order => {
+    if (opening) return;
+    setOpening(order._id);
     try {
-      const res = await axiosSecure.get("/orders/my-orders");
-      setOrders(res.data);
-    } catch (error) {
-      console.error("Error fetching orders:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // 2. Place the logic here
-  useEffect(() => {
-    fetchMyOrders(); // Run immediately when page loads
-
-    // Set up the interval to check for status updates every 30 seconds
-    const interval = setInterval(() => {
-      fetchMyOrders();
-    }, 30000);
-
-    // Cleanup: Stop the timer if the user leaves the page
-    return () => clearInterval(interval);
-  }, [axiosSecure]);
-
-  const handlePayment = async (order) => {
-    try {
-      // 🎯 FIX: Wrap 'order' in an object to match your Controller's "const { order } = req.body"
-      const res = await axiosSecure.post("/payment/create-checkout-session", {
-        order: order,
+      const { data } = await axiosSecure.post("/payment/create-checkout-session", {
+        orderId: order._id,
       });
-
-      if (res.data.url) {
-        window.location.href = res.data.url;
-      }
-    } catch (error) {
-      console.error("Payment Error:", error);
-      Swal.fire({
-        icon: "error",
-        title: "Payment Failed",
-        text: "Could not initiate Stripe checkout.",
-      });
+      if (!data.url) throw new Error("Missing checkout URL");
+      window.location.assign(data.url);
+    } catch {
+      setOpening(null);
+      refetch();
+      Swal.fire("Checkout unavailable", "Check the latest order status before trying again.", "error");
     }
   };
   const getStatusStyle = (status) => {
@@ -73,6 +52,8 @@ const MyOrders = () => {
         return "bg-gray-100 text-gray-700";
     }
   };
+
+  if (isError) return <p role="alert">Unable to load orders. <button className="underline" onClick={() => refetch()}>Try again</button></p>;
 
   if (loading)
     return <div className="p-10 text-center">Loading your orders...</div>;
@@ -163,10 +144,11 @@ const MyOrders = () => {
                 {order.payment?.status === "unpaid" &&
                 order.status !== "cancelled" ? (
                   <button
+                    disabled={Boolean(opening)}
                     onClick={() => handlePayment(order)}
                     className="flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white px-5 py-2 rounded-2xl text-xs font-black transition-all shadow-lg active:scale-95"
                   >
-                    <FaCreditCard /> Pay Now
+                    <FaCreditCard /> {opening === order._id ? "Opening checkout..." : "Pay Now"}
                   </button>
                 ) : order.payment?.status === "paid" ? (
                   <span className="text-[10px] font-black text-emerald-500 flex items-center gap-1">
