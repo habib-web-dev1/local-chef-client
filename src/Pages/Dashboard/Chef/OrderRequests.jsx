@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import Swal from "sweetalert2";
 import {
   FaTruck,
@@ -18,25 +18,15 @@ import useAuth from "../../../Hooks/useAuth";
 
 const OrderRequests = () => {
   useTitle("Order Requests");
-  const [orders, setOrders] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
   const axiosSecure = useAxiosSecure();
   const { user } = useAuth();
-
-  const fetchChefOrders = async () => {
-    try {
-      const res = await axiosSecure.get("/orders/chef-requests");
-      setOrders(res.data);
-    } catch (error) {
-      console.error("Error fetching chef orders:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (user?.uid) fetchChefOrders();
-  }, [axiosSecure, user]);
+  const { data: orders = [], isLoading, isError, refetch } = useQuery({
+    queryKey: ["chefOrders", user.uid],
+    queryFn: async ({ signal }) =>
+      (await axiosSecure.get("/orders/chef-requests", { signal })).data,
+    gcTime: 0,
+    refetchInterval: 30000,
+  });
 
   const handleUpdateStatus = (orderId, newStatus) => {
     Swal.fire({
@@ -54,19 +44,18 @@ const OrderRequests = () => {
           });
 
           if (res.data) {
-            setOrders((prev) =>
-              prev.map((o) =>
-                o._id === orderId ? { ...o, status: newStatus } : o
-              )
-            );
+            await refetch();
             Swal.fire("Success", `Order is now ${newStatus}`, "success");
           }
         } catch (error) {
-          Swal.fire("Error", "Failed to update status", "error");
+          refetch();
+          Swal.fire("Error", error.response?.data?.message || "Failed to update status", "error");
         }
       }
     });
   };
+
+  if (isError) return <p role="alert">Could not load requests. <button className="underline" onClick={() => refetch()}>Retry</button></p>;
 
   if (isLoading)
     return (
@@ -76,7 +65,7 @@ const OrderRequests = () => {
     );
 
   return (
-    <motion.div
+    <Motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className="max-w-7xl mx-auto p-4"
@@ -91,6 +80,7 @@ const OrderRequests = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {!orders.length && <p role="status">No order requests yet.</p>}
         <AnimatePresence>
           {orders.map((order) => {
             const isPending = order.status === "pending";
@@ -101,7 +91,7 @@ const OrderRequests = () => {
               order.payment?.status === "paid" || order.status === "paid";
 
             return (
-              <motion.div
+              <Motion.div
                 key={order._id}
                 layout
                 initial={{ opacity: 0, scale: 0.9 }}
@@ -175,7 +165,7 @@ const OrderRequests = () => {
                 <div className="grid grid-cols-3 gap-2">
                   {/* CANCEL BUTTON */}
                   <button
-                    disabled={!isPending}
+                    disabled={!isPending || isPaid}
                     onClick={() => handleUpdateStatus(order._id, "cancelled")}
                     className="flex flex-col items-center gap-1 p-3 rounded-2xl text-[10px] font-black transition-all
                                disabled:opacity-20 disabled:grayscale bg-red-50 text-red-600 hover:bg-red-100"
@@ -197,11 +187,7 @@ const OrderRequests = () => {
                   <button
                     // Enable if status is 'accepted' OR 'paid' OR 'processing'
                     // Disable ONLY if it's already 'delivered', 'cancelled', or still 'pending'
-                    disabled={
-                      order.status === "pending" ||
-                      order.status === "delivered" ||
-                      order.status === "cancelled"
-                    }
+                    disabled={!isAccepted && order.status !== "processing"}
                     onClick={() => handleUpdateStatus(order._id, "delivered")}
                     className="flex flex-col items-center gap-1 p-3 rounded-2xl text-[10px] font-black transition-all
              disabled:opacity-20 disabled:grayscale bg-green-50 text-green-600 hover:bg-green-100"
@@ -209,12 +195,12 @@ const OrderRequests = () => {
                     <FaTruck size={18} /> Deliver
                   </button>
                 </div>
-              </motion.div>
+              </Motion.div>
             );
           })}
         </AnimatePresence>
       </div>
-    </motion.div>
+    </Motion.div>
   );
 };
 

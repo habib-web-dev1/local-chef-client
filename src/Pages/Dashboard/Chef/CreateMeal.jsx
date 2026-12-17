@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import {
   FaUtensils,
@@ -13,7 +13,7 @@ import {
   FaWeightHanging,
   FaAlignLeft,
 } from "react-icons/fa";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 import Swal from "sweetalert2";
 import axios from "axios";
 import useTitle from "../../../Hooks/useTitle";
@@ -33,7 +33,6 @@ const CreateMeal = () => {
   const {
     register,
     handleSubmit,
-    formState: { errors },
     reset,
   } = useForm();
 
@@ -54,7 +53,7 @@ const CreateMeal = () => {
   // Fraud protection check
   if (dbUser?.status === "fraud") {
     return (
-      <motion.div
+      <Motion.div
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         className="bg-red-50 dark:bg-red-900/10 p-10 rounded-3xl border-2 border-red-100 dark:border-red-900/30 text-center max-w-2xl mx-auto"
@@ -67,7 +66,7 @@ const CreateMeal = () => {
           Your account has been flagged. You cannot list new items until your
           status is resolved.
         </p>
-      </motion.div>
+      </Motion.div>
     );
   }
 
@@ -88,14 +87,6 @@ const CreateMeal = () => {
           price: parseFloat(data.price),
           estimatedDeliveryTime: `${data.estimatedDeliveryTime} mins`,
           ingredients: data.ingredients.split(",").map((i) => i.trim()),
-          chef: {
-            uid: user?.uid,
-            name: user?.displayName,
-            email: user?.email,
-            chefId: dbUser?.chefId || "N/A",
-          },
-          status: "available",
-          createdAt: new Date().toISOString(),
         };
 
         const response = await axiosSecure.post("/meals", mealData);
@@ -124,7 +115,7 @@ const CreateMeal = () => {
   };
 
   return (
-    <motion.div
+    <Motion.div
       initial={{ y: 20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       className="max-w-4xl mx-auto bg-white dark:bg-gray-800 p-6 md:p-10 rounded-3xl shadow-2xl border border-gray-100 dark:border-gray-700"
@@ -143,7 +134,7 @@ const CreateMeal = () => {
         <div className="flex flex-wrap gap-4 p-4 bg-slate-50 dark:bg-gray-900/50 rounded-2xl border border-dashed border-slate-200">
           <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-gray-400">
             <FaUser className="text-orange-500" />{" "}
-            <span className="font-bold">{user?.displayName}</span>
+            <span className="font-bold">{dbUser?.displayName || user?.displayName}</span>
           </div>
           <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-gray-400 border-l pl-4">
             <FaEnvelope className="text-orange-500" />{" "}
@@ -308,7 +299,7 @@ const CreateMeal = () => {
           )}
         </button>
       </form>
-    </motion.div>
+    </Motion.div>
   );
 };
 

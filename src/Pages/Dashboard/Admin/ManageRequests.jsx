@@ -1,6 +1,5 @@
-import React from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import Swal from "sweetalert2";
 import {
   FaClipboardCheck,
@@ -24,8 +23,9 @@ const ManageRequests = () => {
   const axiosSecure = useAxiosSecure();
   const queryClient = useQueryClient();
 
-  const { data: requests = [], isLoading } = useQuery({
-    queryKey: ["admin-requests"],
+  const { data: requests = [], isLoading, isError, refetch } = useQuery({
+    queryKey: ["admin-requests", user.uid],
+    gcTime: 0,
     enabled: !loading && !!user,
     queryFn: async () => {
       const res = await axiosSecure.get("/admin/requests");
@@ -34,18 +34,17 @@ const ManageRequests = () => {
   });
 
   const processMutation = useMutation({
-    mutationFn: async ({ requestId, status, chefId }) => {
+    mutationFn: async ({ requestId, status }) => {
       const payload = { status };
-      if (chefId) payload.chefId = chefId;
       const res = await axiosSecure.patch(
         `/admin/request/${requestId}/process`,
         payload
       );
       return res.data;
     },
-    onSuccess: (data) => {
-      queryClient.invalidateQueries(["admin-requests"]);
-      queryClient.invalidateQueries(["users"]);
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-requests", user.uid] });
+      queryClient.invalidateQueries({ queryKey: ["users", user.uid] });
       Swal.fire({
         title: "Processed!",
         text: "The request has been successfully updated.",
@@ -62,9 +61,6 @@ const ManageRequests = () => {
       );
     },
   });
-
-  const generateUniqueChefId = () =>
-    `chef-${Math.floor(1000 + Math.random() * 9000)}`;
 
   const getStatusBadge = (status) => {
     const badges = {
@@ -95,14 +91,12 @@ const ManageRequests = () => {
       confirmButtonText: `Yes, ${status}!`,
     }).then((result) => {
       if (result.isConfirmed) {
-        const chefId =
-          isAccepting && (requestType === "chef" || requestType === "chef-role")
-            ? generateUniqueChefId()
-            : null;
-        processMutation.mutate({ requestId, status, chefId });
+        processMutation.mutate({ requestId, status });
       }
     });
   };
+
+  if (isError) return <p role="alert">Could not load requests. <button className="underline" onClick={() => refetch()}>Retry</button></p>;
 
   if (isLoading) {
     return (
@@ -116,7 +110,7 @@ const ManageRequests = () => {
   }
 
   return (
-    <motion.div
+    <Motion.div
       initial={{ opacity: 0, scale: 0.98 }}
       animate={{ opacity: 1, scale: 1 }}
       className="max-w-7xl mx-auto"
@@ -177,7 +171,7 @@ const ManageRequests = () => {
               <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
                 <AnimatePresence>
                   {requests.map((request) => (
-                    <motion.tr
+                    <Motion.tr
                       key={request._id}
                       layout
                       initial={{ opacity: 0 }}
@@ -255,15 +249,12 @@ const ManageRequests = () => {
                             </>
                           ) : (
                             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest italic">
-                              Processed at{" "}
-                              {new Date(
-                                request.processedAt || Date.now()
-                              ).toLocaleDateString()}
+                              {request.processedAt ? "Processed on " + new Date(request.processedAt).toLocaleDateString() : "Processed"}
                             </span>
                           )}
                         </div>
                       </td>
-                    </motion.tr>
+                    </Motion.tr>
                   ))}
                 </AnimatePresence>
               </tbody>
@@ -271,7 +262,7 @@ const ManageRequests = () => {
           </div>
         )}
       </div>
-    </motion.div>
+    </Motion.div>
   );
 };
 

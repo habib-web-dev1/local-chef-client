@@ -1,6 +1,6 @@
-import React from "react";
+import useAuth from "../../../Hooks/useAuth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import Swal from "sweetalert2";
 import {
   FaUserShield,
@@ -17,15 +17,17 @@ import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 
 const ManageUsers = () => {
   useTitle("Manage Users");
+  const { user } = useAuth();
   const axiosSecure = useAxiosSecure();
   const queryClient = useQueryClient();
 
   const {
     data: users = [],
-    isLoading,
+    isLoading, isError,
     refetch,
   } = useQuery({
-    queryKey: ["users"],
+    queryKey: ["users", user.uid],
+    gcTime: 0,
     queryFn: async () => {
       const res = await axiosSecure.get("/admin/users");
       return res.data;
@@ -41,7 +43,7 @@ const ManageUsers = () => {
       return res.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(["users"]);
+      queryClient.invalidateQueries({ queryKey: ["users", user.uid] });
       Swal.fire({
         title: "Success!",
         text: "User profile has been updated.",
@@ -99,6 +101,8 @@ const ManageUsers = () => {
     });
   };
 
+  if (isError) return <p role="alert">Could not load users. <button className="underline" onClick={() => refetch()}>Retry</button></p>;
+
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center h-96">
@@ -111,7 +115,7 @@ const ManageUsers = () => {
   }
 
   return (
-    <motion.div
+    <Motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       className="max-w-7xl mx-auto"
@@ -159,7 +163,7 @@ const ManageUsers = () => {
             <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
               <AnimatePresence>
                 {users.map((user) => (
-                  <motion.tr
+                  <Motion.tr
                     key={user.uid}
                     layout
                     initial={{ opacity: 0 }}
@@ -260,14 +264,14 @@ const ManageUsers = () => {
                         )}
                       </div>
                     </td>
-                  </motion.tr>
+                  </Motion.tr>
                 ))}
               </AnimatePresence>
             </tbody>
           </table>
         </div>
       </div>
-    </motion.div>
+    </Motion.div>
   );
 };
 
