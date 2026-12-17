@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router";
+import MealCard from "../Components/Shared/MealCard";
+import { useQuery } from "@tanstack/react-query";
+import { Link, useParams, useNavigate } from "react-router";
 import axios from "axios";
 import {
   FaUtensils,
@@ -35,27 +37,45 @@ const MealDetails = () => {
 
   const { register, handleSubmit, reset } = useForm();
 
+  const { data: related = [] } = useQuery({
+    queryKey: ["related", id, meal?.category],
+    enabled: Boolean(meal?.category),
+    queryFn: async ({ signal }) => {
+      const { data } = await axios.get(SERVER_URL + "/meals", {
+        params: { category: meal.category, limit: 4 }, signal,
+      });
+      return data.meals.filter(item => item._id !== id).slice(0, 3);
+    },
+  });
+
   useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    setDataLoading(true);
+    setMeal(null);
+    setReviews([]);
+    setIsFavorite(false);
     const fetchMealData = async () => {
       try {
-        const mealRes = await axios.get(`${SERVER_URL}/meals/${id}`);
+        const mealRes = await axios.get(`${SERVER_URL}/meals/${id}`, { signal });
         setMeal(mealRes.data);
 
-        const reviewRes = await axios.get(`${SERVER_URL}/reviews/meal/${id}`);
+        const reviewRes = await axios.get(`${SERVER_URL}/reviews/meal/${id}`, { signal });
         setReviews(reviewRes.data);
 
         if (user) {
-          const favRes = await axiosSecure.get(`/favorites`);
+          const favRes = await axiosSecure.get(`/favorites`, { signal });
           const match = favRes.data.find((fav) => fav._id === id);
           if (match) setIsFavorite(true);
         }
       } catch (error) {
-        console.error("Error fetching meal:", error);
+        if (!signal.aborted) console.error("Error fetching meal:", error);
       } finally {
-        setDataLoading(false);
+        if (!signal.aborted) setDataLoading(false);
       }
     };
     fetchMealData();
+    return () => controller.abort();
   }, [id, user, SERVER_URL, axiosSecure]);
 
   const handleToggleFavorite = async () => {
@@ -132,7 +152,7 @@ const MealDetails = () => {
       ));
 
   return (
-    <div className="max-w-7xl mx-auto p-4 sm:p-8">
+    <div className="[overflow-wrap:anywhere] max-w-7xl mx-auto p-4 sm:p-8">
       <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-xl overflow-hidden border dark:border-gray-700">
         <div className="grid grid-cols-1 lg:grid-cols-3">
           {/* Top Hero Section... (Same as your code) */}
@@ -143,7 +163,7 @@ const MealDetails = () => {
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 p-10 flex flex-col justify-end">
-              <h1 className="text-5xl font-black text-white mb-4 italic tracking-tighter uppercase">
+              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-white mb-4 italic tracking-tighter uppercase">
                 {meal.foodName}
               </h1>
               <div className="flex items-center text-white gap-6">
@@ -159,7 +179,7 @@ const MealDetails = () => {
           </div>
 
           {/* Action Card... */}
-          <div className="p-8 space-y-8 bg-gray-50/50 dark:bg-gray-800/50">
+          <div className="p-4 sm:p-8 space-y-8 bg-gray-50/50 dark:bg-gray-800/50">
             <div className="flex justify-between items-center">
               <div>
                 <div className="flex gap-1 mb-1">
@@ -213,7 +233,7 @@ const MealDetails = () => {
         </div>
 
         {/* --- MEAL DETAILS SECTIONS --- */}
-        <div className="p-8 md:p-12 space-y-12">
+        <div className="p-4 sm:p-8 md:p-12 space-y-12">
           {/* Meal Information Sections */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Description Section */}
@@ -382,7 +402,7 @@ const MealDetails = () => {
           </div>
         </div>
         {/* --- REVIEWS SECTION START --- */}
-        <div className="p-8 md:p-12 border-t dark:border-gray-700">
+        <div className="p-4 sm:p-8 md:p-12 border-t dark:border-gray-700">
           <div className="flex flex-col lg:flex-row gap-16">
             {/* 1. Review Form Area */}
             <div className="lg:w-1/3">
@@ -410,10 +430,10 @@ const MealDetails = () => {
                   className="space-y-4"
                 >
                   <div>
-                    <label className="text-[10px] font-black uppercase text-gray-400 ml-1">
+                    <label htmlFor="rating" className="text-[10px] font-black uppercase text-gray-400 ml-1">
                       Rating
                     </label>
-                    <select
+                    <select id="rating"
                       {...register("rating", { required: true })}
                       className="w-full mt-1 p-4 rounded-2xl border bg-gray-50 dark:bg-gray-900 dark:text-white font-bold outline-none focus:ring-2 focus:ring-orange-500 transition-all"
                     >
@@ -425,10 +445,10 @@ const MealDetails = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="text-[10px] font-black uppercase text-gray-400 ml-1">
+                    <label htmlFor="comment" className="text-[10px] font-black uppercase text-gray-400 ml-1">
                       Your Comment
                     </label>
-                    <textarea
+                    <textarea id="comment"
                       {...register("comment", { required: true })}
                       placeholder="How was the taste, texture, and delivery?"
                       className="w-full mt-1 p-4 rounded-2xl border bg-gray-50 dark:bg-gray-900 dark:text-white h-32 font-medium outline-none focus:ring-2 focus:ring-orange-500 transition-all"
@@ -446,7 +466,7 @@ const MealDetails = () => {
 
             {/* 2. Reviews Display List */}
             <div className="lg:w-2/3">
-              <div className="flex items-center justify-between mb-8 border-b pb-4 dark:border-gray-700">
+              <div className="flex flex-wrap gap-3 items-center justify-between mb-8 border-b pb-4 dark:border-gray-700">
                 <h3 className="font-black text-gray-400 uppercase tracking-widest text-xs">
                   Customer Stories ({reviews.length})
                 </h3>
@@ -518,51 +538,15 @@ const MealDetails = () => {
           </div>
         </div>
 
-        {/* --- RELATED MEALS SECTION --- */}
-        <div className="p-8 md:p-12 border-t dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
-          <div className="text-center mb-8">
-            <h2 className="text-3xl font-black text-gray-900 dark:text-white mb-4">
-              You Might Also Like
-            </h2>
-            <p className="text-gray-600 dark:text-gray-400">
-              Discover more delicious meals from our talented chefs
-            </p>
+        <section className="border-t p-4 sm:p-8 dark:border-gray-700">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-2xl dark:text-white">More meals</h2>
+            <Link to="/meals" className="py-3 font-semibold text-orange-700 dark:text-orange-400 underline">Browse all meals</Link>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Placeholder for related meals - in real app, fetch from API */}
-            {[1, 2, 3].map((item) => (
-              <div
-                key={item}
-                className="bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group"
-              >
-                <div className="h-48 bg-gradient-to-br from-orange-400 to-red-500 relative overflow-hidden">
-                  <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors"></div>
-                  <div className="absolute bottom-4 left-4 text-white">
-                    <div className="text-2xl font-bold">$12.99</div>
-                  </div>
-                </div>
-                <div className="p-6">
-                  <h3 className="font-bold text-gray-900 dark:text-white text-lg mb-2">
-                    Related Meal {item}
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
-                    Another delicious option from our chef collection
-                  </p>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1">
-                      {renderStars(4.5)}
-                      <span className="text-sm text-gray-500 ml-1">(12)</span>
-                    </div>
-                    <button className="px-4 py-2 bg-orange-600 text-white rounded-lg text-sm font-semibold hover:bg-orange-700 transition-colors">
-                      View Details
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {related.map(item => <MealCard key={item._id} meal={item} />)}
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );

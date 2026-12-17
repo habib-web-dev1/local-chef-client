@@ -67,7 +67,7 @@ const MealCard = ({ meal }) => {
       </div>
 
       <div className="meal-card-content">
-        <Card.Title size="md" className="text-lg truncate mb-2">
+        <Card.Title size="md" className="text-lg line-clamp-2 [overflow-wrap:anywhere] mb-2">
           {meal.foodName}
         </Card.Title>
 

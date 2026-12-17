@@ -27,48 +27,7 @@ const TopChefs = () => {
       } catch (error) {
         console.error("Failed to fetch top chefs:", error);
 
-        setChefs([
-          {
-            _id: "1",
-            displayName: "Chef Isabella Martinez",
-            photoURL:
-              "https://images.unsplash.com/photo-1594736797933-d0401ba2fe65?w=400&h=400&fit=crop&crop=face",
-            specialty: "Italian & Mediterranean",
-            rating: 4.9,
-            totalMeals: 150,
-            address: "Downtown",
-          },
-          {
-            _id: "2",
-            displayName: "Chef Marcus Thompson",
-            photoURL:
-              "https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=400&h=400&fit=crop&crop=face",
-            specialty: "American BBQ",
-            rating: 4.8,
-            totalMeals: 120,
-            address: "Midtown",
-          },
-          {
-            _id: "3",
-            displayName: "Chef Priya Sharma",
-            photoURL:
-              "https://images.unsplash.com/photo-1559339352-11d035aa65de?w=400&h=400&fit=crop&crop=face",
-            specialty: "Indian & Asian Fusion",
-            rating: 4.7,
-            totalMeals: 95,
-            address: "Uptown",
-          },
-          {
-            _id: "4",
-            displayName: "Chef Antoine Dubois",
-            photoURL:
-              "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=400&h=400&fit=crop&crop=face",
-            specialty: "French Cuisine",
-            rating: 4.6,
-            totalMeals: 80,
-            address: "East Side",
-          },
-        ]);
+        setChefs([]);
       } finally {
         setLoading(false);
       }
@@ -168,14 +127,9 @@ const TopChefs = () => {
         </div>
 
         {/* Link */}
-        <Link className="mt-6 w-full">
-          <motion.button
-            className="w-full py-2 bg-orange-600 text-white font-semibold rounded-lg hover:bg-orange-700 transition-colors duration-300 shadow-md"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            View Menu
-          </motion.button>
+        <Link to={"/meals?chef=" + encodeURIComponent(chef.displayName || "")}
+          className="mt-6 block w-full rounded-lg bg-orange-700 py-3 text-center font-semibold text-white hover:bg-orange-800">
+          View Menu
         </Link>
       </motion.div>
     );

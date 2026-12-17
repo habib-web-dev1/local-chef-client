@@ -94,19 +94,19 @@ const Register = () => {
   );
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] dark:bg-gray-950 p-6 transition-colors duration-300">
+    <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] dark:bg-gray-950 p-3 sm:p-6 transition-colors duration-300">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-4xl bg-white dark:bg-gray-900 rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden flex flex-col md:flex-row border border-gray-100 dark:border-gray-800"
       >
         {/* Left Info Panel */}
-        <div className="md:w-[40%] bg-orange-600 p-12 text-white flex flex-col justify-between relative overflow-hidden">
+        <div className="md:w-[40%] bg-orange-600 p-6 lg:p-10 text-white flex flex-col justify-between relative overflow-hidden">
           <div className="z-10">
             <div className="w-12 h-12 bg-white/20 backdrop-blur-md rounded-xl flex items-center justify-center mb-8">
               <FaUtensils className="text-2xl" />
             </div>
-            <h2 className="text-4xl font-black leading-tight">
+            <h2 className="text-2xl lg:text-4xl font-black leading-tight">
               Join the <br /> Foodie Community
             </h2>
             <p className="mt-4 text-orange-100 font-medium">
@@ -125,7 +125,7 @@ const Register = () => {
         </div>
 
         {/* Right Form Panel */}
-        <div className="md:w-[60%] p-10 md:p-14">
+        <div className="md:w-[60%] p-5 sm:p-8 lg:p-12">
           <div className="mb-10 text-center md:text-left">
             <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
               Get Started
@@ -168,7 +168,7 @@ const Register = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <InputWrapper icon={FaUser}>
                 <input
                   aria-label="Full name" autoComplete="name" {...register("name", { required: true })}
