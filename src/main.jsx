@@ -1,4 +1,4 @@
-import { StrictMode } from "react";
+import { StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 
@@ -21,7 +21,9 @@ createRoot(document.getElementById("root")).render(
         <AuthProvider>
           {/* 3. Wrap everything with the QueryClientProvider */}
           <QueryClientProvider client={queryClient}>
-            <RouterProvider router={router}></RouterProvider>
+            <Suspense fallback={<p role="status" className="p-12 text-center">Loading page...</p>}>
+              <RouterProvider router={router} />
+            </Suspense>
           </QueryClientProvider>
         </AuthProvider>
       </DesignSystemProvider>

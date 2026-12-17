@@ -1,35 +1,37 @@
+import { lazy } from "react";
 import { createBrowserRouter } from "react-router";
 
 import ErrorPage from "../Pages/Shared/ErrorPage";
 import Home from "../Pages/Home";
-import About from "../Pages/About";
-import Contact from "../Pages/Contact";
-import Help from "../Pages/Help";
-import PrivacyPolicy from "../Pages/PrivacyPolicy";
-import TermsOfService from "../Pages/TermsOfService";
-import Login from "../Pages/Auth/Login";
-import Register from "../Pages/Auth/Register";
-import MealsPage from "../Pages/MealsPage";
-import MealDetails from "../Pages/MealDetails";
-import MyProfile from "../Pages/Dashboard/User/MyProfile";
-import MyOrders from "../Pages/Dashboard/User/MyOrders";
-import FavoriteMeals from "../Pages/Dashboard/User/FavoriteMeals";
-import MyReviews from "../Pages/Dashboard/User/MyReviews";
-import DashboardLayout from "../Pages/Dashboard/DashboardLayout";
-import MyMeals from "../Pages/Dashboard/Chef/MyMeals";
-import OrderRequests from "../Pages/Dashboard/Chef/OrderRequests";
-import PlatformStatistics from "../Pages/Dashboard/Admin/PlatformStatistics";
-import ManageUsers from "../Pages/Dashboard/Admin/ManageUsers";
-import ManageRequests from "../Pages/Dashboard/Admin/ManageRequests";
 import AdminRoute from "./AdminRoute";
 import ChefRoute from "./ChefRoute";
 import PrivateRoute from "./PrivateRoute";
-import UpdateMeal from "../Pages/Dashboard/Chef/UpdateMeal";
-import OrderPage from "../Pages/OrderPage";
-import DashboardHome from "../Pages/Dashboard/DashboardHome";
-import CreateMeal from "../Pages/Dashboard/Chef/CreateMeal";
-import PaymentSuccess from "../Pages/Shared/PaymentSuccess";
 import MainLayout from "../Layouts/MainLayout";
+
+const About = lazy(() => import("../Pages/About"));
+const Contact = lazy(() => import("../Pages/Contact"));
+const Help = lazy(() => import("../Pages/Help"));
+const PrivacyPolicy = lazy(() => import("../Pages/PrivacyPolicy"));
+const TermsOfService = lazy(() => import("../Pages/TermsOfService"));
+const Login = lazy(() => import("../Pages/Auth/Login"));
+const Register = lazy(() => import("../Pages/Auth/Register"));
+const MealsPage = lazy(() => import("../Pages/MealsPage"));
+const MealDetails = lazy(() => import("../Pages/MealDetails"));
+const MyProfile = lazy(() => import("../Pages/Dashboard/User/MyProfile"));
+const MyOrders = lazy(() => import("../Pages/Dashboard/User/MyOrders"));
+const FavoriteMeals = lazy(() => import("../Pages/Dashboard/User/FavoriteMeals"));
+const MyReviews = lazy(() => import("../Pages/Dashboard/User/MyReviews"));
+const DashboardLayout = lazy(() => import("../Pages/Dashboard/DashboardLayout"));
+const MyMeals = lazy(() => import("../Pages/Dashboard/Chef/MyMeals"));
+const OrderRequests = lazy(() => import("../Pages/Dashboard/Chef/OrderRequests"));
+const PlatformStatistics = lazy(() => import("../Pages/Dashboard/Admin/PlatformStatistics"));
+const ManageUsers = lazy(() => import("../Pages/Dashboard/Admin/ManageUsers"));
+const ManageRequests = lazy(() => import("../Pages/Dashboard/Admin/ManageRequests"));
+const UpdateMeal = lazy(() => import("../Pages/Dashboard/Chef/UpdateMeal"));
+const OrderPage = lazy(() => import("../Pages/OrderPage"));
+const DashboardHome = lazy(() => import("../Pages/Dashboard/DashboardHome"));
+const CreateMeal = lazy(() => import("../Pages/Dashboard/Chef/CreateMeal"));
+const PaymentSuccess = lazy(() => import("../Pages/Shared/PaymentSuccess"));
 
 const router = createBrowserRouter([
   {

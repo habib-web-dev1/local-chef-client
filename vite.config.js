@@ -10,6 +10,15 @@ export default defineConfig({
     transformer: "lightningcss",
   },
   build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return "react";
+          if (id.includes("node_modules/@firebase/")) return "firebase";
+          if (/node_modules\/(framer-motion|motion-dom|motion-utils)\//.test(id)) return "motion";
+        },
+      },
+    },
     // This ensures the build step also understands modern CSS
     cssMinify: "lightningcss",
   },
