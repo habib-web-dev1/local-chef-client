@@ -1,18 +1,10 @@
 import React, { useState } from "react";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 import {
-  FaPhone,
   FaEnvelope,
-  FaMapMarkerAlt,
-  FaClock,
-  FaFacebook,
-  FaTwitter,
-  FaInstagram,
-  FaLinkedin,
   FaPaperPlane,
   FaQuestionCircle,
-  FaHeadset,
   FaBug,
 } from "react-icons/fa";
 import Card from "../Components/UI/Card";
@@ -29,39 +21,13 @@ const Contact = () => {
     category: "",
     message: "",
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-
-  const contactInfo = [
-    {
-      icon: FaPhone,
-      title: "Phone Support",
-      details: "+1 (555) 123-4567",
-      description: "Mon-Fri, 8AM-8PM EST",
-      color: "text-blue-500",
-    },
-    {
-      icon: FaEnvelope,
-      title: "Email Support",
-      details: "support@localchef.com",
-      description: "We'll respond within 24 hours",
-      color: "text-green-500",
-    },
-    {
-      icon: FaMapMarkerAlt,
-      title: "Main Office",
-      details: "123 Culinary Street, Food City, FC 12345",
-      description: "Visit us during business hours",
-      color: "text-orange-500",
-    },
-    {
-      icon: FaClock,
-      title: "Business Hours",
-      details: "Mon-Fri: 8AM-8PM EST",
-      description: "Weekend: 10AM-6PM EST",
-      color: "text-purple-500",
-    },
-  ];
+  const contactInfo = [{
+    icon: FaEnvelope,
+    title: "Email Support",
+    details: "support@localchef.com",
+    description: "Include your order number if you have one.",
+    color: "text-green-500",
+  }];
 
   const supportCategories = [
     { value: "general", label: "General Inquiry" },
@@ -77,19 +43,13 @@ const Contact = () => {
       icon: FaQuestionCircle,
       title: "FAQ",
       description: "Find answers to common questions",
-      link: "/faq",
-    },
-    {
-      icon: FaHeadset,
-      title: "Live Chat",
-      description: "Chat with our support team",
-      link: "#",
+      link: "/help",
     },
     {
       icon: FaBug,
       title: "Report Issue",
       description: "Report bugs or technical problems",
-      link: "#",
+      link: "#message",
     },
   ];
 
@@ -101,69 +61,13 @@ const Contact = () => {
     }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSubmitted(true);
-      setFormData({
-        name: "",
-        email: "",
-        subject: "",
-        category: "",
-        message: "",
-      });
-    }, 2000);
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    const { category, subject, name, email, message } = formData;
+    const title = encodeURIComponent("[" + category + "] " + subject);
+    const body = encodeURIComponent([message, "", name, email].join("\n"));
+    window.location.href = "mailto:" + contactInfo[0].details + "?subject=" + title + "&body=" + body;
   };
-
-  if (isSubmitted) {
-    return (
-      <>
-        <Helmet>
-          <title>Message Sent | LocalChefBazaar Contact</title>
-        </Helmet>
-        <main className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 py-20">
-          <motion.div
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.6 }}
-            className="max-w-md mx-auto px-4"
-          >
-            <Card className="text-center p-8">
-              <div className="inline-flex items-center justify-center w-20 h-20 bg-green-100 dark:bg-green-900/20 rounded-full mb-6">
-                <FaPaperPlane className="text-3xl text-green-600" />
-              </div>
-              <Card.Title size="lg" className="mb-4">
-                Message Sent Successfully! 🎉
-              </Card.Title>
-              <Card.Description className="mb-6">
-                Thank you for contacting us. We've received your message and
-                will get back to you within 24 hours.
-              </Card.Description>
-              <div className="space-y-3">
-                <Button
-                  variant="primary"
-                  fullWidth
-                  onClick={() => (window.location.href = "/")}
-                >
-                  Back to Home
-                </Button>
-                <Button
-                  variant="ghost"
-                  fullWidth
-                  onClick={() => setIsSubmitted(false)}
-                >
-                  Send Another Message
-                </Button>
-              </div>
-            </Card>
-          </motion.div>
-        </main>
-      </>
-    );
-  }
 
   return (
     <>
@@ -179,7 +83,7 @@ const Contact = () => {
         {/* Hero Section */}
         <section className="py-20 bg-gradient-to-br from-orange-50 via-white to-amber-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
           <div className="max-w-6xl mx-auto px-4">
-            <motion.div
+            <Motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8 }}
@@ -192,7 +96,7 @@ const Contact = () => {
                 We're here to help! Whether you have questions, need support, or
                 want to share feedback, our team is ready to assist you.
               </p>
-            </motion.div>
+            </Motion.div>
           </div>
         </section>
 
@@ -202,7 +106,7 @@ const Contact = () => {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
               {/* Contact Information */}
               <div className="lg:col-span-1">
-                <motion.div
+                <Motion.div
                   initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
@@ -259,43 +163,23 @@ const Contact = () => {
                     ))}
                   </div>
 
-                  {/* Social Media */}
-                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-6">
-                    Follow Us
-                  </h3>
-                  <div className="flex gap-4">
-                    {[
-                      { icon: FaFacebook, color: "text-blue-600", link: "#" },
-                      { icon: FaTwitter, color: "text-blue-400", link: "#" },
-                      { icon: FaInstagram, color: "text-pink-600", link: "#" },
-                      { icon: FaLinkedin, color: "text-blue-700", link: "#" },
-                    ].map((social, index) => (
-                      <a
-                        key={index}
-                        href={social.link}
-                        className={`w-12 h-12 bg-gray-100 dark:bg-gray-800 rounded-xl flex items-center justify-center ${social.color} hover:scale-110 transition-transform`}
-                      >
-                        <social.icon className="text-xl" />
-                      </a>
-                    ))}
-                  </div>
-                </motion.div>
+                </Motion.div>
               </div>
 
               {/* Contact Form */}
               <div className="lg:col-span-2">
-                <motion.div
+                <Motion.div
                   initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.8, delay: 0.2 }}
                 >
-                  <Card className="p-8">
+                  <Card className="[overflow-wrap:anywhere] p-4 sm:p-8">
                     <Card.Title size="lg" className="mb-6">
                       Send us a Message
                     </Card.Title>
 
-                    <form onSubmit={handleSubmit} className="space-y-6">
+                    <form id="message" onSubmit={handleSubmit} className="space-y-6 scroll-mt-24">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <Input
                           label="Full Name"
@@ -348,55 +232,26 @@ const Contact = () => {
                         required
                       />
 
+                      <p className="text-sm text-gray-600 dark:text-gray-300">
+                        Review and send the draft in your email app. If it doesn't open, email {contactInfo[0].details} directly.
+                      </p>
                       <Button
                         type="submit"
                         variant="primary"
                         size="lg"
                         fullWidth
-                        loading={isSubmitting}
                         rightIcon={<FaPaperPlane />}
                       >
-                        {isSubmitting ? "Sending..." : "Send Message"}
+                        Open email draft
                       </Button>
                     </form>
                   </Card>
-                </motion.div>
+                </Motion.div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Map Section (Placeholder) */}
-        <section className="py-20 bg-gray-50 dark:bg-gray-800">
-          <div className="max-w-7xl mx-auto px-4">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8 }}
-              className="text-center mb-12"
-            >
-              <h2 className="text-4xl font-black text-gray-900 dark:text-white mb-6">
-                Visit Our Office
-              </h2>
-              <p className="text-xl text-gray-600 dark:text-gray-300">
-                Drop by our headquarters for a chat and some amazing local food!
-              </p>
-            </motion.div>
-
-            <div className="bg-gray-200 dark:bg-gray-700 rounded-3xl h-96 flex items-center justify-center">
-              <div className="text-center">
-                <FaMapMarkerAlt className="text-4xl text-orange-600 mb-4 mx-auto" />
-                <p className="text-gray-600 dark:text-gray-300 text-lg">
-                  Interactive Map Coming Soon
-                </p>
-                <p className="text-gray-500 dark:text-gray-400">
-                  123 Culinary Street, Food City, FC 12345
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
       </main>
     </>
   );

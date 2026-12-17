@@ -108,7 +108,7 @@ const TermsOfService = () => {
         />
       </Helmet>
 
-      <main className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <main className="min-h-screen [overflow-wrap:anywhere] bg-gray-50 dark:bg-gray-900">
         {/* Hero Section */}
         <section className="py-20 bg-gradient-to-br from-green-50 via-white to-emerald-50 dark:from-gray-800 dark:via-gray-900 dark:to-gray-800">
           <div className="max-w-4xl mx-auto px-4 text-center">
@@ -185,7 +185,7 @@ const TermsOfService = () => {
                   transition={{ duration: 0.6, delay: index * 0.1 }}
                 >
                   <Card>
-                    <div className="flex items-start gap-4 mb-4">
+                    <div className="flex items-start gap-2 sm:gap-4 mb-4">
                       <div className="flex-shrink-0 w-12 h-12 bg-green-100 dark:bg-green-900/20 rounded-xl flex items-center justify-center">
                         <section.icon className="text-xl text-green-600" />
                       </div>
