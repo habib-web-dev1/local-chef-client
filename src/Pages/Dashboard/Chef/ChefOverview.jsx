@@ -1,0 +1,41 @@
+import { useState } from "react";
+import { FaClock, FaUtensils, FaCheckCircle } from "react-icons/fa";
+import Overview, { OrderRows } from "../Overview";
+import { useOverview } from "../useOverview";
+
+export default function ChefOverview() {
+  const query = useOverview("/orders/chef-requests");
+  const [filter, setFilter] = useState("Active");
+  const orders = query.data || [];
+  const pending = orders.filter(order => order.status === "pending");
+  const accepted = orders.filter(order => order.status === "accepted");
+  const queues = {
+    Active: [...pending, ...accepted],
+    Pending: pending,
+    Accepted: accepted,
+    Recent: orders,
+  };
+
+  return (
+    <Overview title="Your kitchen" query={query}
+      action={["Manage requests", "order-requests"]}
+      links={[["Add a meal", "create-meals"], ["My menu", "my-meals"]]}
+      metrics={[
+        ["Awaiting response", pending.length, FaClock],
+        ["Accepted", accepted.length, FaUtensils],
+        ["Delivered", orders.filter(o => o.status === "delivered").length, FaCheckCircle],
+      ]}
+      heading="Order queue">
+      <li className="flex gap-2 flex-wrap pb-4">
+        {Object.keys(queues).map(label => (
+          <button key={label} onClick={() => setFilter(label)} aria-pressed={filter === label}
+            className="rounded-full py-2 px-4 text-sm font-semibold bg-gray-100 dark:bg-gray-800 aria-pressed:bg-orange-700 dark:aria-pressed:bg-orange-700 aria-pressed:text-white">
+            {label}
+          </button>
+        ))}
+      </li>
+      {queues[filter].length ? <OrderRows orders={queues[filter]} chef /> :
+        <li className="pt-5" role="status">No orders in this queue.</li>}
+    </Overview>
+  );
+}
