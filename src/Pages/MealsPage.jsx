@@ -77,7 +77,7 @@ export default function MealsPage() {
           <p className="mb-2 text-xs font-bold uppercase tracking-[.16em] text-orange-800 dark:text-orange-300">Local kitchens</p>
           <h1 className="text-3xl tracking-tight sm:text-4xl">Explore meals</h1>
         </div>
-        <form key={params.toString()} role="search" className="flex w-full max-w-lg items-center gap-2 rounded-full border border-gray-300 bg-white p-1.5 pl-4 text-gray-950 focus-within:ring-2 focus-within:ring-orange-600 md:flex-1"
+        <form key={params.get("search") || ""} role="search" className="flex w-full max-w-lg items-center gap-2 rounded-full border border-gray-300 bg-white p-1.5 pl-4 text-gray-950 focus-within:ring-2 focus-within:ring-orange-600 md:flex-1"
           onSubmit={event => {
             event.preventDefault();
             update("search", event.currentTarget.elements.search.value.trim());
@@ -87,7 +87,7 @@ export default function MealsPage() {
           <button aria-label="Search" className="grid size-11 shrink-0 place-items-center rounded-full bg-orange-700 text-white hover:bg-orange-800"><FaSearch /></button>
         </form>
       </header>
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-5 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-x-6">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-5 lg:grid-rows-[max-content_1fr] lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-x-6">
         <MenuFilters params={params} data={data} apply={apply} />
         <label className="flex min-w-0 items-center justify-end gap-3">
           <span className="sr-only text-sm font-semibold sm:not-sr-only">Sort by</span>

@@ -77,7 +77,7 @@ function FilterForm({ params, data, apply, close }) {
         <h2 className="flex items-center gap-2 text-xl"><FaSlidersH className="text-orange-600" />Filters</h2>
         {close && <button type="button" aria-label="Close filters" className="grid size-11 place-items-center rounded-full hover:bg-gray-100 dark:hover:bg-gray-700" onClick={close}><FaTimes /></button>}
       </div>
-      <div className="min-h-0 space-y-5 overflow-y-auto overscroll-contain p-5">
+      <div className="min-h-0 space-y-5 overflow-y-auto overscroll-contain p-5 lg:order-last lg:overscroll-auto">
         <fieldset>
           <legend className="mb-1">Category</legend>
           {choices.map(name => (
@@ -102,7 +102,7 @@ function FilterForm({ params, data, apply, close }) {
         <label className="block">Estimated delivery
           <select className={field} name="maxMinutes" defaultValue={params.get("maxMinutes") || ""}>
             <option value="">Any time</option>
-            {[15, 20, 30, 45, 60].map(n => <option key={n} value={n}>Within {n} minutes</option>)}
+            {[15, 20, 25, 30, 45, 60].map(n => <option key={n} value={n}>Within {n} minutes</option>)}
           </select>
         </label>
         <label className="flex min-h-11 cursor-pointer items-center gap-3">
@@ -110,7 +110,7 @@ function FilterForm({ params, data, apply, close }) {
           Available only
         </label>
       </div>
-      <div className="flex shrink-0 items-center gap-4 border-t border-gray-200 p-4 dark:border-gray-700">
+      <div className="flex shrink-0 items-center gap-4 border-t border-gray-200 p-4 lg:border-t-0 lg:border-b lg:py-3 dark:border-gray-700">
         <button type="button" className="min-h-11 px-1 underline" onClick={() => {
           const next = new URLSearchParams(params);
           keys.forEach(key => next.delete(key));
@@ -127,7 +127,7 @@ export default function MenuFilters({ params, data, apply }) {
   const dialog = useRef(null);
   const [version, setVersion] = useState(0);
   const count = keys.reduce((sum, key) => sum + params.getAll(key).length, 0);
-  const resetKey = params.toString() + ":" + version;
+  const resetKey = JSON.stringify(keys.map(key => params.getAll(key))) + ":" + version;
   const commit = next => {
     setVersion(v => v + 1);
     apply(next);
