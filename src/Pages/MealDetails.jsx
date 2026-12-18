@@ -32,7 +32,7 @@ function Reviews({ meal }) {
       await api.post("/reviews", { mealId: meal._id, rating: Number(rating), comment: comment.trim() });
       reset();
       setNotice("Thanks for sharing your review.");
-      const affected = ["dish", "meal-reviews", "menu", "dailyMeals", "related", "recent-reviews",
+      const affected = ["dish", "meal-reviews", "menu", "dailyMeals", "discovery", "related", "recent-reviews",
         "marketplace-summary", "top-chefs", "meal-favorites"];
       await cache.invalidateQueries({ predicate: query => affected.includes(query.queryKey[0]) });
     } catch (error) {
