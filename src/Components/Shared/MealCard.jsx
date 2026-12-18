@@ -1,113 +1,35 @@
-import { Link, useNavigate } from "react-router";
-import { FaHeart, FaStar, FaClock } from "react-icons/fa";
-import Swal from "sweetalert2";
-import { useAuth } from "../../context/AuthContext";
-import useAxiosSecure from "../../Hooks/useAxiosSecure";
-import Card from "../UI/Card";
-import { useDesignSystem } from "../../context/DesignSystemContext";
+import { Link } from "react-router";
+import { FaArrowRight } from "react-icons/fa";
+import { FavoriteButton, MealFacts, MealPhoto } from "./MealParts";
 
-const MealCard = ({ meal }) => {
-  const { user } = useAuth();
-  const navigate = useNavigate();
-  const axiosSecure = useAxiosSecure();
-  const { patterns } = useDesignSystem();
-
-  const handleFavorite = async (e) => {
-    e.preventDefault();
-    if (!user) {
-      return Swal.fire({
-        title: "Login Required",
-        text: "Please login to add favorites",
-        icon: "info",
-        showCancelButton: true,
-        confirmButtonText: "Login",
-      }).then((res) => res.isConfirmed && navigate("/login"));
-    }
-
-    try {
-      await axiosSecure.post("/favorites", { mealId: meal._id });
-      Swal.fire({
-        icon: "success",
-        title: "Added to favorites",
-        showConfirmButton: false,
-        timer: 1000,
-      });
-    } catch (err) {
-      Swal.fire(
-        "Notice",
-        err.response?.data?.message || "Already in favorites",
-        "info"
-      );
-    }
-  };
-
+export default function MealCard({ meal }) {
+  const path = "/meal/" + meal._id;
+  const chef = meal.chef?.name || meal.chefName;
+  const available = !meal.status || meal.status === "available";
   return (
-    <div className="meal-card group">
-      <div className="meal-card-image">
-        <img
-          loading="lazy"
-          src={meal.foodImage}
-          alt={meal.foodName}
-          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-        />
-
-        {/* Favorite Button */}
-        <button
-          onClick={handleFavorite}
-          className={`absolute top-3 right-3 p-2 bg-white/90 dark:bg-gray-900/90 rounded-full text-red-500 shadow-sm hover:bg-red-500 hover:text-white ${patterns.transition} ${patterns.focusRing}`}
-          aria-label="Add to favorites"
-        >
-          <FaHeart />
-        </button>
-
-        {/* Price Tag */}
-        <div className="absolute bottom-3 left-3 bg-orange-600 text-white px-3 py-1 rounded-lg text-sm font-bold shadow-sm">
-          ${meal.price?.toFixed(2) || "0.00"}
+    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-lg dark:border-gray-700 dark:bg-gray-900 dark:text-white [overflow-wrap:anywhere]">
+      <div className="relative aspect-[4/3] overflow-hidden bg-orange-50">
+        <Link to={path} className="block size-full focus-visible:outline-offset-[-4px]"><MealPhoto meal={meal} /></Link>
+        <div className="absolute right-3 top-3"><FavoriteButton meal={meal} /></div>
+        {(!available || meal.category) && <span className="pointer-events-none absolute bottom-3 left-3 max-w-[85%] rounded-full bg-gray-950/85 px-3 py-1.5 text-xs font-semibold capitalize text-white">
+          {available ? meal.category : "Unavailable"}
+        </span>}
+      </div>
+      <div className="flex grow flex-col gap-3 p-5">
+        <div>
+          <h3 className="text-xl tracking-tight"><Link className="line-clamp-2 hover:underline" title={meal.foodName} to={path}>{meal.foodName}</Link></h3>
+          {chef && <p className="mt-1 truncate text-sm text-gray-600 dark:text-gray-300" title={chef}>By {chef}</p>}
+        </div>
+        {meal.description && <p className="line-clamp-2 text-sm leading-relaxed text-gray-600 dark:text-gray-300">{meal.description}</p>}
+        <div className="mt-auto pt-1"><MealFacts meal={meal} /></div>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-4 dark:border-gray-700">
+          <span className="text-xl font-bold tabular-nums">{Number.isFinite(meal.price) ? "$" + meal.price.toFixed(2) : "Price unavailable"}</span>
+          <Link to={path} aria-label={"View details for " + meal.foodName}
+            className="inline-flex items-center gap-2 rounded-xl bg-orange-700 px-4 py-3 text-sm font-semibold text-white hover:bg-orange-800">
+            View details <FaArrowRight aria-hidden size={12} />
+          </Link>
         </div>
       </div>
-
-      <div className="meal-card-content">
-        <Card.Title size="md" className="text-lg line-clamp-2 [overflow-wrap:anywhere] mb-2">
-          {meal.foodName}
-        </Card.Title>
-
-        {meal.description && (
-          <Card.Description className="text-sm mb-3 line-clamp-2">
-            {meal.description}
-          </Card.Description>
-        )}
-
-        {/* Meta Information */}
-        <div className="flex items-center justify-between text-sm">
-          <div className="flex items-center gap-1">
-            <FaStar className="text-yellow-400" />
-            <span className={`font-medium ${patterns.textSecondary}`}>
-              {meal.rating || 0}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1">
-            <FaClock className="text-orange-400" />
-            <span className={patterns.textSecondary}>
-              {meal.estimatedDeliveryTime || "Time varies"}
-            </span>
-          </div>
-        </div>
-
-        {(meal.chef?.name || meal.chefName) && (
-          <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-            by {(meal.chef?.name || meal.chefName)}
-          </div>
-        )}
-      </div>
-
-      <div className="meal-card-actions">
-        <Link to={`/meal/${meal._id}`} className="block rounded-xl bg-orange-700 hover:bg-orange-800 text-white font-semibold text-center py-3">
-          View details
-        </Link>
-      </div>
-    </div>
+    </article>
   );
-};
-
-export default MealCard;
+}

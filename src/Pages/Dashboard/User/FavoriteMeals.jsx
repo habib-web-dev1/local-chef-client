@@ -107,7 +107,7 @@ const FavoriteMeals = () => {
               key={meal._id}
               className="bg-white dark:bg-gray-700 rounded-xl shadow-lg border-t-4 border-red-500 overflow-hidden flex flex-col"
             >
-              <Link to={`/meals/${meal._id}`}>
+              <Link to={`/meal/${meal._id}`}>
                 <img
                   src={meal.foodImage}
                   alt={meal.foodName}
