@@ -1,3 +1,4 @@
+import { MealPrice, MealTerms } from "../../../Components/Shared/MealOptions";
 import { useEffect, useState } from "react";
 import { motion as Motion } from "framer-motion";
 import {
@@ -124,13 +125,14 @@ const MyMeals = () => {
                   <h3 className="text-xl font-bold dark:text-white">
                     {meal.foodName}
                   </h3>
-                  <div className="flex justify-between items-center text-sm">
+                  <MealTerms meal={meal} />
+                  <div className="flex flex-wrap gap-2 justify-between items-center text-sm">
                     <p className="flex items-center text-yellow-500">
                       <FaStar className="mr-1" />{" "}
                       {meal.reviewsCount ? meal.rating.toFixed(1) : "Not yet rated"}
                     </p>
                     <p className="text-lg font-extrabold text-green-600 dark:text-green-400">
-                      ${meal.price?.toFixed(2)}
+                      <MealPrice meal={meal} />
                     </p>
                   </div>
                   <div className="text-sm text-gray-700 dark:text-gray-300 pt-2 border-t dark:border-gray-700">

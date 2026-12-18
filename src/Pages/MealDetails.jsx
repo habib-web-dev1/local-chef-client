@@ -1,3 +1,4 @@
+import { MealGallery, MealLabels, MealPrice, MealTerms } from "../Components/Shared/MealOptions";
 import { Link, useParams } from "react-router";
 import { useForm } from "react-hook-form";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -8,7 +9,7 @@ import useTitle from "../Hooks/useTitle";
 import useAuth from "../Hooks/useAuth";
 import useAxiosSecure from "../Hooks/useAxiosSecure";
 import MealCard from "../Components/Shared/MealCard";
-import { FavoriteButton, MealFacts, MealPhoto } from "../Components/Shared/MealParts";
+import { MealFacts } from "../Components/Shared/MealParts";
 
 const server = import.meta.env.VITE_SERVER_URL;
 const action = "inline-flex items-center justify-center gap-3 rounded-xl bg-orange-700 px-6 py-4 font-semibold text-white hover:bg-orange-800 disabled:opacity-60";
@@ -111,7 +112,7 @@ export default function MealDetails() {
   );
 
   const chef = meal.chef?.name || meal.chefName;
-  const available = (!meal.status || meal.status === "available") && Number.isFinite(meal.price);
+  const available = meal.stock !== 0 && (!meal.status || meal.status === "available") && Number.isFinite(meal.price);
   const ingredients = Array.isArray(meal.ingredients) ? meal.ingredients.filter(Boolean) : [];
   return (
     <main className="mx-auto w-full max-w-7xl space-y-8 px-4 pb-14 pt-5 text-gray-950 dark:text-white sm:px-8 lg:px-12 [overflow-wrap:anywhere]">
@@ -119,18 +120,17 @@ export default function MealDetails() {
         <FaArrowLeft aria-hidden /> All meals
       </Link>
       <section className="grid items-start gap-6 lg:grid-cols-2 lg:gap-12">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-orange-50 lg:aspect-square">
-          <MealPhoto meal={meal} eager />
-          <div className="absolute right-4 top-4"><FavoriteButton meal={meal} /></div>
-        </div>
+        <MealGallery key={meal._id} meal={meal} />
         <div className="min-w-0 space-y-5 lg:py-4">
           {category && <Link className="inline-block rounded-full bg-orange-100 px-4 py-2 text-sm font-semibold capitalize text-orange-900" to={"/meals?category=" + encodeURIComponent(category)}>{category}</Link>}
           <h1 className="text-3xl tracking-tight sm:text-4xl xl:text-5xl">{meal.foodName}</h1>
           {chef && <p>Prepared by <Link className="font-semibold underline underline-offset-4" to={"/meals?chef=" + encodeURIComponent(chef)}>{chef}</Link></p>}
           <MealFacts meal={meal} />
+          <MealTerms meal={meal} />
           {meal.description && <p className="leading-relaxed text-gray-700 dark:text-gray-200">{meal.description}</p>}
+          <MealLabels meal={meal} />
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-orange-50 p-4 dark:bg-gray-800">
-            {Number.isFinite(meal.price) && <span className="text-3xl font-bold tabular-nums">${meal.price.toFixed(2)}</span>}
+            <span className="text-3xl"><MealPrice meal={meal} /></span>
             {available ? <Link to={"/order/" + id} state={{ meal }} className={action}>
               <FaShoppingBag aria-hidden /> Order now
             </Link> : <p>Currently unavailable</p>}

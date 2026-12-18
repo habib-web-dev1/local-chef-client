@@ -1,3 +1,4 @@
+import { MealLabels, MealPrice, MealTerms } from "./MealOptions";
 import { Link } from "react-router";
 import { FaArrowRight } from "react-icons/fa";
 import { FavoriteButton, MealFacts, MealPhoto } from "./MealParts";
@@ -5,7 +6,7 @@ import { FavoriteButton, MealFacts, MealPhoto } from "./MealParts";
 export default function MealCard({ meal, horizontal = false }) {
   const path = "/meal/" + meal._id;
   const chef = meal.chef?.name || meal.chefName;
-  const available = !meal.status || meal.status === "available";
+  const available = meal.stock !== 0 && (!meal.status || meal.status === "available");
   const layout = horizontal ? "@[32rem]:flex-row" : "";
   const media = horizontal ? "@[32rem]:aspect-auto @[32rem]:w-2/5 @[32rem]:shrink-0" : "";
   return (
@@ -22,10 +23,11 @@ export default function MealCard({ meal, horizontal = false }) {
           <h3 className="text-xl tracking-tight"><Link className="line-clamp-2 hover:underline" title={meal.foodName} to={path}>{meal.foodName}</Link></h3>
           {chef && <p className="mt-1 truncate text-sm text-gray-600 dark:text-gray-300" title={chef}>By {chef}</p>}
         </div>
+        <MealLabels meal={meal} compact />
         {meal.description && <p className="line-clamp-2 text-sm leading-relaxed text-gray-600 dark:text-gray-300">{meal.description}</p>}
-        <div className="mt-auto pt-1"><MealFacts meal={meal} /></div>
+        <div className="mt-auto pt-1"><MealFacts meal={meal} /><MealTerms meal={meal} /></div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-4 dark:border-gray-700">
-          <span className="text-xl font-bold tabular-nums">{Number.isFinite(meal.price) ? "$" + meal.price.toFixed(2) : "Price unavailable"}</span>
+          <span className="text-xl font-bold tabular-nums"><MealPrice meal={meal} /></span>
           <Link to={path} aria-label={"View details for " + meal.foodName}
             className="inline-flex items-center gap-2 rounded-xl bg-orange-700 px-4 py-3 text-sm font-semibold text-white hover:bg-orange-800">
             View details <FaArrowRight aria-hidden size={12} />

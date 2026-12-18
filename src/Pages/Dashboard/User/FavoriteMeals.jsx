@@ -1,3 +1,4 @@
+import { MealPrice, MealTerms } from "../../../Components/Shared/MealOptions";
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router";
@@ -118,10 +119,11 @@ const FavoriteMeals = () => {
                 <h3 className="text-xl font-bold dark:text-white">
                   {meal.foodName}
                 </h3>
-                <div className="flex justify-between items-center my-2">
+                <MealTerms meal={meal} />
+                <div className="flex flex-wrap gap-2 justify-between items-center my-2">
                   <div className="flex">{meal.reviewsCount ? renderStars(meal.rating) : "Not yet rated"}</div>
                   <span className="text-green-600 font-bold">
-                    ${meal.price}
+                    <MealPrice meal={meal} />
                   </span>
                 </div>
                 <div className="text-sm dark:text-gray-300">

@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { MealLabels, MealPrice } from "../Components/Shared/MealOptions";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
@@ -16,6 +17,7 @@ import useAxiosSecure from "../Hooks/useAxiosSecure";
 import Swal from "sweetalert2";
 
 const OrderPage = () => {
+  const cache = useQueryClient();
   const { id } = useParams();
   const { dbUser } = useAuth(); // 🎯 Destructure dbUser here
   const navigate = useNavigate();
@@ -54,7 +56,11 @@ const OrderPage = () => {
     );
   }
 
-  const totalPrice = (meal.price * quantity).toFixed(2);
+  const subtotal = Math.round(meal.price * 100) * quantity;
+  const fee = Math.round((meal.deliveryFee ?? 0) * 100);
+  const totalPrice = ((subtotal + fee) / 100).toFixed(2);
+  const unavailable = (meal.stock != null && quantity > meal.stock) ||
+    (meal.status && meal.status !== "available");
 
   const onSubmit = async (data) => {
     // 🛡️ Extra Frontend Guard: Prevent submission if fraud
@@ -63,16 +69,19 @@ const OrderPage = () => {
       return;
     }
 
+    if (unavailable || isSubmitting) return;
     setIsSubmitting(true);
     const orderInfo = {
       mealId: meal._id,
-      quantity: quantity,
+      quantity,
+      expectedTotal: Number(totalPrice),
       shippingAddress: `${data.address} | Phone: ${data.phone}`,
     };
 
     try {
       const res = await axiosSecure.post("/orders", orderInfo);
       if (res.data.order) {
+        cache.invalidateQueries({ predicate: q => ["menu", "dish", "related", "discovery", "marketplace-summary", "meal-favorites"].includes(q.queryKey[0]) });
         await Swal.fire({
           title: "Order Placed!",
           text: "Open My Orders to pay and track delivery.",
@@ -83,6 +92,7 @@ const OrderPage = () => {
         });
       }
     } catch (error) {
+      if (error.response?.status === 409) await refetch();
       Swal.fire({
         icon: "error",
         title: "Order Failed",
@@ -119,12 +129,12 @@ const OrderPage = () => {
                 Chef: {meal.chef?.name || meal.chefName}
               </p>
               <p className="text-orange-600 font-black text-lg mt-2">
-                ${meal.price.toFixed(2)}
+                <MealPrice meal={meal} />
               </p>
             </div>
           </div>
 
-          <div className="flex items-center justify-between py-4 border-y border-gray-50 dark:border-gray-700">
+          <div className="flex flex-wrap gap-2 items-center justify-between py-4 border-y border-gray-50 dark:border-gray-700">
             <span className="font-bold text-gray-600">Select Quantity</span>
             <div className="flex items-center bg-gray-100 dark:bg-gray-900 rounded-xl p-1">
               <button
@@ -138,7 +148,7 @@ const OrderPage = () => {
               <span className="w-10 text-center font-black">{quantity}</span>
               <button
                 type="button"
-                aria-label="Increase quantity" disabled={isSubmitting}
+                aria-label="Increase quantity" disabled={isSubmitting || (meal.stock != null && quantity >= meal.stock)}
                 onClick={() => setQuantity(quantity + 1)}
                 className="w-8 h-8 flex items-center justify-center font-bold hover:text-orange-600"
               >
@@ -147,7 +157,14 @@ const OrderPage = () => {
             </div>
           </div>
 
-          <div className="flex justify-between items-center pt-6">
+          {meal.stock != null && <p>{meal.stock} remaining</p>}
+          {unavailable && <p role="alert">This quantity is unavailable. Reduce it or choose another dish.</p>}
+          <MealLabels meal={meal} />
+          <div className="space-y-2">
+            <p className="flex justify-between">Subtotal <span>{"$" + (subtotal / 100).toFixed(2)}</span></p>
+            <p className="flex justify-between">Delivery <span>{fee ? "$" + (fee / 100).toFixed(2) : "Free"}</span></p>
+          </div>
+          <div className="flex flex-wrap gap-2 justify-between items-center pt-6">
             <span className="text-lg font-bold">Grand Total</span>
             <span aria-live="polite" className="text-3xl font-black text-orange-600">
               ${totalPrice}
@@ -220,7 +237,7 @@ const OrderPage = () => {
           ) : (
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || Boolean(unavailable)}
               className="w-full py-5 bg-orange-600 text-white rounded-2xl font-black text-xl hover:bg-orange-700 shadow-xl shadow-orange-100 dark:shadow-none transition-all flex justify-center items-center gap-3 uppercase tracking-widest disabled:bg-gray-400"
             >
               {isSubmitting ? (
