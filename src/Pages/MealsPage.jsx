@@ -1,113 +1,142 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router";
+import { FaSearch, FaTimes } from "react-icons/fa";
 import axios from "axios";
 import useTitle from "../Hooks/useTitle";
 import MealCard from "../Components/Shared/MealCard";
+import MenuFilters from "../Components/Shared/MenuFilters";
 import { MealCardSkeleton } from "../Components/UI/SkeletonLoader";
 
-const field = "block mt-2 w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-3 font-normal focus:ring-2 focus:ring-orange-600";
-const action = "rounded-xl bg-orange-700 hover:bg-orange-800 text-white px-5 py-3 font-semibold";
+const sorts = {
+  createdAt: ["Newest first", "createdAt", "desc"],
+  rating: ["Highest rated", "rating", "desc"],
+  cheapest: ["Price: low to high", "price", "asc"],
+  price: ["Price: high to low", "price", "desc"],
+  name: ["Name: A to Z", "foodName", "asc"],
+};
+const labels = {
+  search: value => "Search: " + value,
+  category: value => value.charAt(0).toUpperCase() + value.slice(1),
+  chef: value => value,
+  minPrice: value => "From $" + value,
+  maxPrice: value => "Up to $" + value,
+  minRating: value => value + "+ stars",
+  maxMinutes: value => "Within " + value + " min",
+  available: () => "Available only",
+};
+const action = "rounded-xl bg-orange-700 px-4 py-3 font-semibold text-white hover:bg-orange-800";
 
 export default function MealsPage() {
   useTitle("All Meals");
   const [params, setParams] = useSearchParams();
   const page = Number(params.get("page") || 1);
-  const { data, isPending, isError, refetch } = useQuery({
+  const sort = Object.hasOwn(sorts, params.get("sort")) ? params.get("sort") : "createdAt";
+  const chips = [...params].filter(([key, value]) => Object.hasOwn(labels, key) && value);
+  const { data, isPending, isError, refetch, isPlaceholderData } = useQuery({
     queryKey: ["menu", params.toString()],
     queryFn: async ({ signal }) => {
-      const query = Object.fromEntries(params);
-      if (query.sort === "cheapest") {
-        query.sort = "price";
-        query.order = "asc";
-      }
-      return (await axios.get(`${import.meta.env.VITE_SERVER_URL}/meals`, {
-        params: { ...query, limit: 8, facets: 1 }, signal,
-      })).data;
+      const query = new URLSearchParams(params);
+      const [, field, order] = sorts[sort];
+      query.set("sort", field);
+      query.set("order", order);
+      query.set("limit", "9");
+      query.set("facets", "1");
+      return (await axios.get(import.meta.env.VITE_SERVER_URL + "/meals", { params: query, signal })).data;
     },
+    placeholderData: previous => previous,
     retry: 1,
     staleTime: 30000,
   });
+  const loading = isPending || isPlaceholderData;
 
-  function submit(event) {
-    event.preventDefault();
-    const form = new URLSearchParams(new FormData(event.currentTarget));
-    for (const [key, value] of [...form]) {
-      if (typeof value === "string" && !value.trim()) {
-        form.delete(key);
-      }
-    }
-    setParams(form);
+  function apply(next) {
+    next.delete("page");
+    setParams(next);
   }
-
-  function pageLink(number) {
+  function update(key, value) {
     const next = new URLSearchParams(params);
-    next.set("page", number);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    apply(next);
+  }
+  function pageLink(n) {
+    const next = new URLSearchParams(params);
+    next.set("page", n);
     return "?" + next;
+  }
+  function clearFilters() {
+    const next = new URLSearchParams();
+    if (sort !== "createdAt") next.set("sort", sort);
+    apply(next);
   }
 
   return (
-    <main className="min-h-screen px-4 sm:px-8 py-10 text-gray-900 dark:text-gray-100">
-      <h1 className="text-4xl tracking-tight mb-6">Explore meals</h1>
-      <form key={params.toString()} onSubmit={submit} className="rounded-3xl bg-orange-50 dark:bg-gray-800 p-5 text-sm font-semibold">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
-          <label className="sm:col-span-2">Search meals
-            <input className={field} type="search" name="search" placeholder="Search by dish name" defaultValue={params.get("search") || ""} />
-          </label>
-          <label>Sort by
-            <select className={field} name="sort" defaultValue={params.get("sort") || "createdAt"}>
-              <option value="createdAt">Newest first</option>
-              <option value="rating">Highest rated</option>
-              <option value="cheapest">Price - low to high</option>
-              <option value="price">Price - high to low</option>
-            </select>
-          </label>
-          <button className={action}>Show meals</button>
+    <main className="min-h-screen px-4 py-6 text-gray-950 sm:px-7 sm:py-9 dark:text-gray-100">
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-5 rounded-3xl bg-orange-50 p-5 sm:p-7 dark:bg-gray-800">
+        <div>
+          <p className="mb-2 text-xs font-bold uppercase tracking-[.16em] text-orange-800 dark:text-orange-300">Local kitchens</p>
+          <h1 className="text-3xl tracking-tight sm:text-4xl">Explore meals</h1>
         </div>
-        <details className="mt-4" open={["category","chef","minRating","minPrice","maxPrice"].some(key => params.has(key))}>
-          <summary className="cursor-pointer text-orange-800 dark:text-orange-300">More filters</summary>
-          <div className="mt-4 grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {[
-              ["category", "Category", data?.categories],
-              ["chef", "Chef", data?.chefs],
-              ["minRating", "Minimum rating", ["4","3","2","1"]],
-            ].map(([key, title, options]) => (
-              <label key={key}>{title}
-                <select className={field} name={key} defaultValue={params.get(key) || ""}>
-                  <option value="">Any</option>
-                  {[...new Set([...(options || []), params.get(key)])].filter(Boolean).map(value =>
-                    <option key={value} value={value}>{value}{key === "minRating" && "+ stars"}</option>
-                  )}
-                </select>
-              </label>
+        <form key={params.toString()} role="search" className="flex w-full max-w-lg items-center gap-2 rounded-full border border-gray-300 bg-white p-1.5 pl-4 text-gray-950 focus-within:ring-2 focus-within:ring-orange-600 md:flex-1"
+          onSubmit={event => {
+            event.preventDefault();
+            update("search", event.currentTarget.elements.search.value.trim());
+          }}>
+          <input type="search" name="search" aria-label="Search meals" placeholder="Search by dish name" defaultValue={params.get("search") || ""}
+            className="min-w-0 flex-1 [color-scheme:light]" />
+          <button aria-label="Search" className="grid size-11 shrink-0 place-items-center rounded-full bg-orange-700 text-white hover:bg-orange-800"><FaSearch /></button>
+        </form>
+      </header>
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-5 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-x-6">
+        <MenuFilters params={params} data={data} apply={apply} />
+        <label className="flex min-w-0 items-center justify-end gap-3">
+          <span className="sr-only text-sm font-semibold sm:not-sr-only">Sort by</span>
+          <select value={sort} onChange={e => update("sort", e.target.value)}
+            className="min-h-12 w-full min-w-0 max-w-56 rounded-xl border border-gray-300 bg-white px-2 text-sm font-semibold dark:border-gray-600 dark:bg-gray-800">
+            {Object.entries(sorts).map(([value, [name]]) => <option key={value} value={value}>{name}</option>)}
+          </select>
+        </label>
+        <section aria-label="Meal results" className="col-span-2 min-w-0 lg:col-span-1 lg:col-start-2">
+          <div className="mb-5 flex flex-wrap items-center gap-2">
+            <span role="status" className="mr-2 font-semibold">
+              {loading ? "Finding meals..." : isError ? "Unable to load meals" : data.totalItems === 1 ? "1 meal found" : data.totalItems + " meals found"}
+            </span>
+            {chips.map(([key, value], i) => (
+              <button key={key + i} aria-label={"Remove " + labels[key](value)}
+                className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full bg-orange-100 px-3 py-2 text-sm font-semibold text-orange-950 hover:bg-orange-200 dark:bg-orange-950 dark:text-orange-100"
+                onClick={() => {
+                  const next = new URLSearchParams(params);
+                  next.delete(key, value);
+                  apply(next);
+                }}>
+                <span className="[overflow-wrap:anywhere]">{labels[key](value)}</span><FaTimes className="shrink-0" />
+              </button>
             ))}
-            {["minPrice", "maxPrice"].map(key => (
-              <label key={key}>{key === "minPrice" ? "Minimum" : "Maximum"} price ($)
-                <input className={field} type="number" min="0" step="0.01" name={key} defaultValue={params.get(key) || ""} />
-              </label>
-            ))}
+            {!!chips.length && <button className="min-h-11 px-2 text-sm font-semibold underline" onClick={clearFilters}>Clear all</button>}
           </div>
-        </details>
-      </form>
-      <div className="flex justify-between py-6">
-        <span role="status">{isPending ? "Finding meals..." : isError ? "Unable to load meals" : data.totalItems === 1 ? "1 meal found" : `${data.totalItems} meals found`}</span>
-        <Link onClick={event => event.currentTarget.closest("form")?.reset()} className="underline" to="/meals">Reset all</Link>
+          {isError ? (
+            <div role="alert">Check your filters and connection. <button className="underline" onClick={() => refetch()}>Try again</button> <Link to="/meals" className="underline">Reset menu</Link></div>
+          ) : !loading && !data.meals.length ? (
+            <div className="rounded-3xl bg-gray-50 px-4 py-16 text-center dark:bg-gray-800">
+              <h2 className="text-2xl">No meals found</h2>
+              <p className="mb-6 mt-2">Try a different dish or widen your filters.</p>
+              <Link to="/meals" className={action}>Browse all meals</Link>
+            </div>
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-busy={loading}>
+              {loading ? Array.from({ length: 6 }, (_, i) => <MealCardSkeleton key={i} />)
+                : data.meals.map(meal => <MealCard key={meal._id} meal={meal} />)}
+            </div>
+          )}
+          {!loading && data?.totalPages > 1 && (
+            <nav aria-label="Meal pages" className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              {page > 1 && <Link className={action} to={pageLink(page - 1)}>Previous</Link>}
+              <span>{page} / {data.totalPages}</span>
+              {page < data.totalPages && <Link className={action} to={pageLink(page + 1)}>Next</Link>}
+            </nav>
+          )}
+        </section>
       </div>
-      {isError ? (
-        <div role="alert">Check your price range and connection. <button className="underline" onClick={() => refetch()}>Try again</button></div>
-      ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {isPending ? Array.from({ length: 8 }, (_, i) => <MealCardSkeleton key={i} />)
-            : data.meals.map(meal => <MealCard key={meal._id} meal={meal} />)}
-          {data?.meals.length === 0 && <p className="col-span-full py-12 text-center">No matches. Try another dish or widen your filters.</p>}
-        </div>
-      )}
-      {data?.totalPages > 1 && (
-        <nav aria-label="Meal pages" className="flex justify-center items-center gap-4 mt-8">
-          {page > 1 && <Link className={action} to={pageLink(page - 1)}>Previous</Link>}
-          <span>{page} / {data.totalPages}</span>
-          {page < data.totalPages && <Link className={action} to={pageLink(page + 1)}>Next</Link>}
-        </nav>
-      )}
     </main>
   );
 }
