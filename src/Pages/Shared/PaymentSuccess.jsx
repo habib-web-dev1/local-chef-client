@@ -96,7 +96,7 @@ const PaymentSuccess = () => {
           className="text-xl text-gray-600 dark:text-gray-400 mb-6"
           variants={itemVariants}
         >
-          Your order has been confirmed.
+          Payment received. Track your order to see when the chef accepts it.
         </Motion.p>
 
         {/* Display Order Details */}
@@ -106,11 +106,11 @@ const PaymentSuccess = () => {
         >
           <p className="flex flex-wrap gap-2 justify-between">
             <span>Order ID:</span>
-            <span className="font-mono text-sm font-bold">{orderId}</span>
+            <span className="break-all font-mono text-sm font-bold">{orderId}</span>
           </p>
-          <p className="flex flex-wrap gap-2 justify-between text-xs text-gray-500 dark:text-gray-400">
-            <span>Session:</span>
-            <span className="font-mono">{sessionId?.slice(0, 20)}...</span>
+          <p className="flex flex-wrap gap-2 justify-between text-sm">
+            <span>Payment status</span>
+            <strong>Paid</strong>
           </p>
         </Motion.div>
 

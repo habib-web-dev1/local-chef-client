@@ -138,7 +138,7 @@ const MyOrders = () => {
                     order.status
                   )}`}
                 >
-                  {order.status}
+                  {order.status === "pending" ? "Awaiting chef acceptance" : order.status}
                 </div>
 
                 {order.payment?.status === "unpaid" &&
@@ -152,7 +152,7 @@ const MyOrders = () => {
                   </button>
                 ) : order.payment?.status === "paid" ? (
                   <span className="text-[10px] font-black text-emerald-500 flex items-center gap-1">
-                    <FaCheckCircle /> PAID
+                    <FaCheckCircle /> Payment received
                   </span>
                 ) : null}
               </div>
