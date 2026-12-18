@@ -13,7 +13,7 @@ import NewsletterSection from "../Components/Shared/NewsletterSection";
 import CTASection from "../Components/Shared/CTASection";
 
 export default function Home() {
-  const { data, isError, refetch } = useQuery({
+  const { data, isError, isPending, refetch } = useQuery({
     queryKey: ["discovery"],
     queryFn: async ({ signal }) => (await axios.get(
       import.meta.env.VITE_SERVER_URL + "/meals/discovery", { signal }
@@ -33,8 +33,8 @@ export default function Home() {
           <HeroSection featured={data?.popular[0] ?? data?.newest[0]} />
           {isError && <p role="status" className="text-center">Could not load featured meals. <button className="underline" onClick={() => refetch()}>Retry</button></p>}
           <CategoryNav categories={data?.categories} />
+          <DailyMeals data={data} loading={isPending} />
         </div>
-        <DailyMeals />
         <TopChefs />
         <StatisticsSection />
         <CustomerReviews />
