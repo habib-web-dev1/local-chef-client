@@ -22,6 +22,15 @@ export default function Home() {
     retry: 1,
   });
 
+  // Give another dish the spotlight when its photo isn't already used above the fold.
+  const usedImages = new Set([
+    ...(data?.categories ?? []).map(category => category.image),
+    ...(data?.popular ?? []).map(meal => meal.foodImage),
+  ]);
+  const featured = data?.newest.find(meal => meal.foodImage && !usedImages.has(meal.foodImage))
+    ?? data?.newest.find(meal => meal.foodImage)
+    ?? data?.popular[0];
+
   return (
     <>
       <Helmet>
@@ -30,7 +39,7 @@ export default function Home() {
       </Helmet>
       <main className="min-h-screen dark:text-white">
         <div className="space-y-9 px-4 pt-5 sm:px-8 sm:pt-7 lg:space-y-12">
-          <HeroSection featured={data?.popular[0] ?? data?.newest[0]} />
+          <HeroSection featured={featured} />
           {isError && <p role="status" className="text-center">Could not load featured meals. <button className="underline" onClick={() => refetch()}>Retry</button></p>}
           <CategoryNav categories={data?.categories} />
           <DailyMeals data={data} loading={isPending} />

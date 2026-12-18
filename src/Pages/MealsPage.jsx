@@ -89,7 +89,7 @@ export default function MealsPage() {
         </details>
       </form>
       <div className="flex justify-between py-6">
-        <span role="status">{isPending ? "Finding meals..." : isError ? "Unable to load meals" : `${data.totalItems} meals found`}</span>
+        <span role="status">{isPending ? "Finding meals..." : isError ? "Unable to load meals" : data.totalItems === 1 ? "1 meal found" : `${data.totalItems} meals found`}</span>
         <Link onClick={event => event.currentTarget.closest("form")?.reset()} className="underline" to="/meals">Reset all</Link>
       </div>
       {isError ? (
