@@ -119,7 +119,7 @@ const FavoriteMeals = () => {
                   {meal.foodName}
                 </h3>
                 <div className="flex justify-between items-center my-2">
-                  <div className="flex">{renderStars(meal.rating)}</div>
+                  <div className="flex">{meal.reviewsCount ? renderStars(meal.rating) : "Not yet rated"}</div>
                   <span className="text-green-600 font-bold">
                     ${meal.price}
                   </span>

@@ -127,7 +127,7 @@ const MyMeals = () => {
                   <div className="flex justify-between items-center text-sm">
                     <p className="flex items-center text-yellow-500">
                       <FaStar className="mr-1" />{" "}
-                      {meal.rating?.toFixed(1) || "0.0"}
+                      {meal.reviewsCount ? meal.rating.toFixed(1) : "Not yet rated"}
                     </p>
                     <p className="text-lg font-extrabold text-green-600 dark:text-green-400">
                       ${meal.price?.toFixed(2)}

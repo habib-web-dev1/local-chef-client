@@ -1,5 +1,4 @@
-import React from "react";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 import { FaQuoteLeft, FaStar } from "react-icons/fa";
 
 const ReviewCard = ({ review }) => {
@@ -19,7 +18,7 @@ const ReviewCard = ({ review }) => {
     ));
 
   return (
-    <motion.div
+    <Motion.div
       className="bg-white dark:bg-gray-800 p-8 rounded-[2rem] shadow-xl shadow-gray-200/50 dark:shadow-none border border-gray-100 dark:border-gray-700 flex flex-col h-full relative group"
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -32,7 +31,7 @@ const ReviewCard = ({ review }) => {
       <FaQuoteLeft className="text-4xl text-orange-500 mb-6 opacity-20 group-hover:opacity-100 transition-opacity" />
 
       <p className="flex-grow text-gray-700 dark:text-gray-300 italic mb-8 text-lg leading-relaxed line-clamp-4">
-        "{review.comment || "Exquisite flavors!"}"
+        "{review.comment}"
       </p>
 
       <div className="flex items-center space-x-4 border-t border-gray-50 dark:border-gray-700 pt-6 mt-auto">
@@ -58,7 +57,7 @@ const ReviewCard = ({ review }) => {
           </p>
         </div>
       </div>
-    </motion.div>
+    </Motion.div>
   );
 };
 

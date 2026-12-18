@@ -1,12 +1,11 @@
+import StatisticsSection from "../Components/Shared/StatisticsSection";
 import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import {
   FaHeart,
   FaUsers,
-  FaUtensils,
   FaLeaf,
   FaHandshake,
-  FaAward,
   FaGlobe,
   FaRocket,
 } from "react-icons/fa";
@@ -45,12 +44,7 @@ const About = () => {
     },
   ];
 
-  const stats = [
-    { number: "2,500+", label: "Happy Customers", icon: FaUsers },
-    { number: "150+", label: "Local Chefs", icon: FaUtensils },
-    { number: "12", label: "Cities", icon: FaGlobe },
-    { number: "4.8", label: "Average Rating", icon: FaAward },
-  ];
+
 
   const team = [
     {
@@ -114,26 +108,7 @@ const About = () => {
               </p>
             </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="grid grid-cols-2 md:grid-cols-4 gap-8"
-            >
-              {stats.map((stat, index) => (
-                <div key={index} className="text-center">
-                  <div className="inline-flex items-center justify-center w-16 h-16 bg-orange-100 dark:bg-orange-900/20 rounded-2xl mb-4">
-                    <stat.icon className="text-2xl text-orange-600" />
-                  </div>
-                  <div className="text-3xl font-black text-gray-900 dark:text-white mb-2">
-                    {stat.number}
-                  </div>
-                  <div className="text-gray-600 dark:text-gray-300 font-semibold">
-                    {stat.label}
-                  </div>
-                </div>
-              ))}
-            </motion.div>
+            <StatisticsSection />
           </div>
         </section>
 
@@ -179,10 +154,7 @@ const About = () => {
                   alt="Chef cooking with passion"
                   className="rounded-3xl shadow-2xl"
                 />
-                <div className="absolute -bottom-6 -left-6 bg-orange-600 text-white p-6 rounded-2xl shadow-xl">
-                  <div className="text-2xl font-black">5000+</div>
-                  <div className="text-sm opacity-90">Meals Delivered</div>
-                </div>
+
               </motion.div>
             </div>
           </div>
