@@ -1,557 +1,153 @@
-import { useState, useEffect } from "react";
-import MealCard from "../Components/Shared/MealCard";
-import { useQuery } from "@tanstack/react-query";
-import { Link, useParams, useNavigate } from "react-router";
-import axios from "axios";
-import {
-  FaUtensils,
-  FaDollarSign,
-  FaStar,
-  FaClock,
-  FaUser,
-  FaHeart,
-  FaCommentDots,
-  FaShoppingCart,
-  FaSpinner,
-  FaLock,
-} from "react-icons/fa";
+import { Link, useParams } from "react-router";
 import { useForm } from "react-hook-form";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { FaArrowLeft, FaShoppingBag, FaStar } from "react-icons/fa";
+import { useState } from "react";
+import axios from "axios";
 import useTitle from "../Hooks/useTitle";
 import useAuth from "../Hooks/useAuth";
 import useAxiosSecure from "../Hooks/useAxiosSecure";
-import Swal from "sweetalert2";
+import MealCard from "../Components/Shared/MealCard";
+import { FavoriteButton, MealFacts, MealPhoto } from "../Components/Shared/MealParts";
 
-const MealDetails = () => {
+const server = import.meta.env.VITE_SERVER_URL;
+const action = "inline-flex items-center justify-center gap-3 rounded-xl bg-orange-700 px-6 py-4 font-semibold text-white hover:bg-orange-800 disabled:opacity-60";
+const field = "mt-2 block w-full rounded-xl border border-gray-300 bg-white p-3 font-normal dark:border-gray-600 dark:bg-gray-900";
+
+function Reviews({ meal }) {
+  const { dbUser } = useAuth();
+  const api = useAxiosSecure();
+  const cache = useQueryClient();
+  const [notice, setNotice] = useState("");
+  const { register, handleSubmit, reset, formState: { isSubmitting } } = useForm();
+  const { data, isError, isPending, refetch } = useQuery({
+    queryKey: ["meal-reviews", meal._id],
+    queryFn: async ({ signal }) => (await axios.get(server + "/reviews/meal/" + meal._id, { signal })).data,
+  });
+
+  async function submit({ rating, comment }) {
+    if (!comment.trim()) return setNotice("Please write a review before submitting.");
+    setNotice("");
+    try {
+      await api.post("/reviews", { mealId: meal._id, rating: Number(rating), comment: comment.trim() });
+      reset();
+      setNotice("Thanks for sharing your review.");
+      const affected = ["dish", "meal-reviews", "menu", "dailyMeals", "related", "recent-reviews",
+        "marketplace-summary", "top-chefs", "meal-favorites"];
+      await cache.invalidateQueries({ predicate: query => affected.includes(query.queryKey[0]) });
+    } catch (error) {
+      setNotice(error.response?.data?.message || "Unable to post your review. Please try again.");
+    }
+  }
+
+  return (
+    <section className="grid items-start gap-8 border-y border-gray-200 py-10 dark:border-gray-700 md:grid-cols-[2fr_3fr]">
+      <div className="rounded-3xl bg-orange-50 p-5 dark:bg-gray-800 sm:p-7">
+        <h2 className="text-2xl">Write a review</h2>
+        {dbUser?.status === "fraud" ? <p className="mt-4">Your account is restricted from posting reviews.</p> : (
+          <form onSubmit={handleSubmit(submit)} className="mt-5 grid gap-4">
+            <label className="font-semibold">Rating
+              <select required defaultValue="" className={field} {...register("rating")}>
+                <option value="" disabled>Choose a rating</option>
+                {[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} {n === 1 ? "star" : "stars"}</option>)}
+              </select>
+            </label>
+            <label className="font-semibold">Your experience
+              <textarea required rows={4} className={field} placeholder="How was the food?" {...register("comment")} />
+            </label>
+            <button className={action} disabled={isSubmitting}>{isSubmitting ? "Posting..." : "Post review"}</button>
+            {notice && <p role="status">{notice}</p>}
+          </form>
+        )}
+      </div>
+      <div className="min-w-0">
+        <h2 className="text-2xl">Customer reviews ({meal.reviewsCount})</h2>
+        {isError ? <button className="mt-4 underline" onClick={() => refetch()}>Retry loading reviews</button>
+          : isPending ? <p role="status">Loading reviews...</p>
+          : !data.length ? <p className="mt-4">No reviews yet. Be the first to share your experience.</p>
+          : <ul className="divide-y divide-gray-200 dark:divide-gray-700">
+            {data.map(review => (
+              <li key={review._id} className="py-5">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="font-semibold">{review.reviewerName || "Anonymous"}</span>
+                  <span className="inline-flex items-center gap-1 text-sm"><FaStar className="text-amber-500" />{review.rating}/5</span>
+                  {review.createdAt && <time className="text-sm text-gray-600 dark:text-gray-300" dateTime={review.createdAt}>
+                    {new Date(review.createdAt).toLocaleDateString(undefined, { dateStyle: "medium" })}
+                  </time>}
+                </div>
+                <p className="mt-3 whitespace-pre-wrap leading-relaxed text-gray-700 dark:text-gray-200">{review.comment}</p>
+              </li>
+            ))}
+          </ul>}
+      </div>
+    </section>
+  );
+}
+
+export default function MealDetails() {
   const { id } = useParams();
-  const { user, dbUser, loading: authLoading } = useAuth();
-  const navigate = useNavigate();
-  const axiosSecure = useAxiosSecure();
-  const SERVER_URL = import.meta.env.VITE_SERVER_URL;
-
-  const [meal, setMeal] = useState(null);
-  const [reviews, setReviews] = useState([]);
-  const [dataLoading, setDataLoading] = useState(true);
-  const [isFavorite, setIsFavorite] = useState(false);
-
-  useTitle(meal ? meal.foodName : "Meal Details");
-
-  const { register, handleSubmit, reset } = useForm();
-
+  const { data: meal, isPending, refetch, error } = useQuery({
+    queryKey: ["dish", id],
+    queryFn: async ({ signal }) => (await axios.get(server + "/meals/" + id, { signal })).data,
+    retry: 1,
+  });
+  useTitle(meal?.foodName || "Meal details");
+  const category = meal?.category;
   const { data: related = [] } = useQuery({
-    queryKey: ["related", id, meal?.category],
-    enabled: Boolean(meal?.category),
+    queryKey: ["related", id, category],
+    enabled: Boolean(category),
     queryFn: async ({ signal }) => {
-      const { data } = await axios.get(SERVER_URL + "/meals", {
-        params: { category: meal.category, limit: 4 }, signal,
-      });
+      const { data } = await axios.get(server + "/meals", { params: { category, limit: 4 }, signal });
       return data.meals.filter(item => item._id !== id).slice(0, 3);
     },
   });
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    setDataLoading(true);
-    setMeal(null);
-    setReviews([]);
-    setIsFavorite(false);
-    const fetchMealData = async () => {
-      try {
-        const mealRes = await axios.get(`${SERVER_URL}/meals/${id}`, { signal });
-        setMeal(mealRes.data);
-
-        const reviewRes = await axios.get(`${SERVER_URL}/reviews/meal/${id}`, { signal });
-        setReviews(reviewRes.data);
-
-        if (user) {
-          const favRes = await axiosSecure.get(`/favorites`, { signal });
-          const match = favRes.data.find((fav) => fav._id === id);
-          if (match) setIsFavorite(true);
-        }
-      } catch (error) {
-        if (!signal.aborted) console.error("Error fetching meal:", error);
-      } finally {
-        if (!signal.aborted) setDataLoading(false);
-      }
-    };
-    fetchMealData();
-    return () => controller.abort();
-  }, [id, user, SERVER_URL, axiosSecure]);
-
-  const handleToggleFavorite = async () => {
-    if (!user) return navigate("/login");
-    try {
-      if (isFavorite) {
-        await axiosSecure.delete(`/favorites/${id}`);
-        setIsFavorite(false);
-      } else {
-        await axiosSecure.post(`/favorites`, { mealId: id });
-        setIsFavorite(true);
-      }
-    } catch (err) {
-      Swal.fire(
-        "Notice",
-        err.response?.data?.message || "Operation failed",
-        "info"
-      );
-    }
-  };
-
-  const handleReviewSubmit = async (data) => {
-    if (!user) return Swal.fire("Error", "You must be logged in!", "error");
-
-    // 🛡️ Guard for Fraud Status
-    if (dbUser?.status === "fraud") {
-      return Swal.fire(
-        "Access Denied",
-        "Your account is restricted from posting reviews.",
-        "error"
-      );
-    }
-
-    const reviewData = {
-      mealId: id,
-      rating: parseFloat(data.rating),
-      comment: data.comment,
-    };
-
-    try {
-      const res = await axiosSecure.post(`/reviews`, reviewData);
-      if (res.data.review) {
-        setReviews((prev) => [res.data.review, ...prev]);
-        reset();
-        Swal.fire("Success", "Thank you for your review!", "success");
-      }
-    } catch (err) {
-      Swal.fire(
-        "Error",
-        err.response?.data?.message || "Submit failed",
-        "error"
-      );
-    }
-  };
-
-  if (authLoading || dataLoading)
-    return (
-      <div className="flex justify-center mt-20">
-        <FaSpinner className="animate-spin text-5xl text-orange-600" />
-      </div>
-    );
-  if (!meal) return <div className="text-center mt-20">Meal not found.</div>;
-
-  const renderStars = (rating) =>
-    Array(5)
-      .fill(0)
-      .map((_, i) => (
-        <FaStar
-          key={i}
-          className={`h-4 w-4 ${
-            i < Math.round(rating) ? "text-orange-500" : "text-gray-300"
-          }`}
-        />
-      ));
-
-  return (
-    <div className="[overflow-wrap:anywhere] max-w-7xl mx-auto p-4 sm:p-8">
-      <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-xl overflow-hidden border dark:border-gray-700">
-        <div className="grid grid-cols-1 lg:grid-cols-3">
-          {/* Top Hero Section... (Same as your code) */}
-          <div className="lg:col-span-2 relative h-[500px]">
-            <img
-              src={meal.foodImage}
-              alt={meal.foodName}
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 p-4 sm:p-10 flex flex-col justify-end">
-              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-white mb-4 italic tracking-tighter uppercase">
-                {meal.foodName}
-              </h1>
-              <div className="flex flex-wrap items-center text-white gap-3 sm:gap-6">
-                <span className="text-3xl font-black text-orange-500">
-                  ${meal.price.toFixed(2)}
-                </span>
-                <span className="flex items-center gap-2 font-bold uppercase text-xs tracking-widest opacity-80 border-l pl-6 border-white/20">
-                  <FaUser className="text-orange-500" />{" "}
-                  {meal.chefName || "Certified Chef"}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Action Card... */}
-          <div className="p-4 sm:p-8 space-y-8 bg-gray-50/50 dark:bg-gray-800/50">
-            <div className="flex justify-between items-center">
-              <div>
-                <div className="flex gap-1 mb-1">
-                  {renderStars(meal.rating)}
-                </div>
-                <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">
-                  {reviews.length} total reviews
-                </p>
-              </div>
-              <button
-                aria-label="Favorite meal"
-                aria-pressed={isFavorite}
-                onClick={handleToggleFavorite}
-                className={`p-4 rounded-2xl transition-all ${
-                  isFavorite
-                    ? "bg-red-500 text-white shadow-lg shadow-red-200"
-                    : "bg-white dark:bg-gray-700 text-gray-300 border"
-                }`}
-              >
-                <FaHeart className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="space-y-6">
-              <div className="flex items-center gap-4 p-4 bg-white dark:bg-gray-700 rounded-2xl border border-gray-100 dark:border-gray-600">
-                <FaClock className="text-orange-500 text-xl" />
-                <div>
-                  <p className="text-[10px] uppercase font-black text-gray-400">
-                    Estimated Delivery
-                  </p>
-                  <p className="font-bold dark:text-white">
-                    {meal.estimatedDeliveryTime}
-                  </p>
-                </div>
-              </div>
-              <div>
-                <h4 className="text-[10px] uppercase font-black text-gray-400 mb-2 tracking-widest">
-                  Description
-                </h4>
-                <p className="text-sm leading-relaxed text-gray-600 dark:text-gray-400 font-medium">
-                  {meal.description}
-                </p>
-              </div>
-            </div>
-
-            <button
-              onClick={() => navigate(`/order/${id}`, { state: { meal } })}
-              className="w-full py-5 bg-orange-600 text-white rounded-2xl font-black text-xl hover:bg-orange-700 transition-all flex justify-center items-center gap-3 shadow-xl shadow-orange-100 dark:shadow-none uppercase tracking-widest"
-            >
-              <FaShoppingCart /> Order Now
-            </button>
-          </div>
-        </div>
-
-        {/* --- MEAL DETAILS SECTIONS --- */}
-        <div className="p-4 sm:p-8 md:p-12 space-y-12">
-          {/* Meal Information Sections */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Description Section */}
-            <div className="lg:col-span-2 space-y-8">
-              <div>
-                <h2 className="text-3xl font-black text-gray-900 dark:text-white mb-4">
-                  About This Meal
-                </h2>
-                <p className="text-gray-600 dark:text-gray-400 leading-relaxed text-lg">
-                  {meal.description ||
-                    "A delicious homemade meal prepared with fresh ingredients and traditional cooking methods. Our chef takes pride in creating authentic flavors that will transport you to culinary heaven."}
-                </p>
-              </div>
-
-              {/* Specifications Section */}
-              <div>
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-                  Meal Specifications
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-xl">
-                    <div className="flex items-center gap-3 mb-2">
-                      <FaClock className="text-orange-500" />
-                      <span className="font-semibold text-gray-900 dark:text-white">
-                        Prep Time
-                      </span>
-                    </div>
-                    <p className="text-gray-600 dark:text-gray-400">
-                      {meal.estimatedDeliveryTime || "30-45 minutes"}
-                    </p>
-                  </div>
-
-                  <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-xl">
-                    <div className="flex items-center gap-3 mb-2">
-                      <FaUtensils className="text-orange-500" />
-                      <span className="font-semibold text-gray-900 dark:text-white">
-                        Cuisine Type
-                      </span>
-                    </div>
-                    <p className="text-gray-600 dark:text-gray-400">
-                      {meal.category || "International"}
-                    </p>
-                  </div>
-
-                  <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-xl">
-                    <div className="flex items-center gap-3 mb-2">
-                      <FaDollarSign className="text-orange-500" />
-                      <span className="font-semibold text-gray-900 dark:text-white">
-                        Price Range
-                      </span>
-                    </div>
-                    <p className="text-gray-600 dark:text-gray-400">
-                      ${meal.price?.toFixed(2)} per serving
-                    </p>
-                  </div>
-
-                  <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-xl">
-                    <div className="flex items-center gap-3 mb-2">
-                      <FaStar className="text-orange-500" />
-                      <span className="font-semibold text-gray-900 dark:text-white">
-                        Rating
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <div className="flex gap-1">
-                        {renderStars(meal.rating)}
-                      </div>
-                      <span className="text-gray-600 dark:text-gray-400">
-                        ({reviews.length} reviews)
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Chef Information */}
-              <div className="p-6 bg-gradient-to-r from-orange-50 to-amber-50 dark:from-orange-900/20 dark:to-amber-900/20 rounded-2xl">
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">
-                  Meet Your Chef
-                </h3>
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 bg-orange-600 rounded-full flex items-center justify-center">
-                    <FaUser className="text-white text-2xl" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-gray-900 dark:text-white text-lg">
-                      {meal.chefName || "Professional Chef"}
-                    </h4>
-                    <p className="text-gray-600 dark:text-gray-400">
-                      Certified culinary expert with years of experience in
-                      creating authentic, delicious meals.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Nutritional Info Sidebar */}
-            <div className="space-y-6">
-              <div className="p-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm">
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
-                  Nutritional Information
-                </h3>
-                <div className="space-y-3">
-                  <div className="flex justify-between">
-                    <span className="text-gray-600 dark:text-gray-400">
-                      Calories
-                    </span>
-                    <span className="font-semibold text-gray-900 dark:text-white">
-                      450-550
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600 dark:text-gray-400">
-                      Protein
-                    </span>
-                    <span className="font-semibold text-gray-900 dark:text-white">
-                      25-30g
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600 dark:text-gray-400">
-                      Carbs
-                    </span>
-                    <span className="font-semibold text-gray-900 dark:text-white">
-                      45-55g
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600 dark:text-gray-400">
-                      Fat
-                    </span>
-                    <span className="font-semibold text-gray-900 dark:text-white">
-                      15-20g
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-6 bg-green-50 dark:bg-green-900/20 rounded-2xl">
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
-                  Dietary Information
-                </h3>
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <span className="text-sm text-gray-600 dark:text-gray-400">
-                      Fresh Ingredients
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <span className="text-sm text-gray-600 dark:text-gray-400">
-                      No Preservatives
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <span className="text-sm text-gray-600 dark:text-gray-400">
-                      Locally Sourced
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        {/* --- REVIEWS SECTION START --- */}
-        <div className="p-4 sm:p-8 md:p-12 border-t dark:border-gray-700">
-          <div className="flex flex-col lg:flex-row gap-16">
-            {/* 1. Review Form Area */}
-            <div className="lg:w-1/3">
-              <h2 className="text-3xl font-black mb-2 dark:text-white italic tracking-tighter">
-                FEEDBACK
-              </h2>
-              <p className="text-gray-400 text-sm font-bold uppercase tracking-widest mb-8">
-                Share your dining experience
-              </p>
-
-              {dbUser?.status === "fraud" ? (
-                <div className="p-6 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800 rounded-3xl flex flex-col items-center text-center gap-3">
-                  <FaLock className="text-red-500 text-3xl mb-2" />
-                  <p className="text-red-700 dark:text-red-400 font-black text-sm uppercase">
-                    Privileges Suspended
-                  </p>
-                  <p className="text-xs text-gray-500 font-medium">
-                    Your account has been restricted from participating in
-                    community reviews.
-                  </p>
-                </div>
-              ) : (
-                <form
-                  onSubmit={handleSubmit(handleReviewSubmit)}
-                  className="space-y-4"
-                >
-                  <div>
-                    <label htmlFor="rating" className="text-[10px] font-black uppercase text-gray-400 ml-1">
-                      Rating
-                    </label>
-                    <select id="rating"
-                      {...register("rating", { required: true })}
-                      className="w-full mt-1 p-4 rounded-2xl border bg-gray-50 dark:bg-gray-900 dark:text-white font-bold outline-none focus:ring-2 focus:ring-orange-500 transition-all"
-                    >
-                      <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
-                      <option value="4">⭐⭐⭐⭐ Very Good</option>
-                      <option value="3">⭐⭐⭐ Good</option>
-                      <option value="2">⭐⭐ Fair</option>
-                      <option value="1">⭐ Poor</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label htmlFor="comment" className="text-[10px] font-black uppercase text-gray-400 ml-1">
-                      Your Comment
-                    </label>
-                    <textarea id="comment"
-                      {...register("comment", { required: true })}
-                      placeholder="How was the taste, texture, and delivery?"
-                      className="w-full mt-1 p-4 rounded-2xl border bg-gray-50 dark:bg-gray-900 dark:text-white h-32 font-medium outline-none focus:ring-2 focus:ring-orange-500 transition-all"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    className="w-full py-4 bg-gray-900 dark:bg-orange-600 text-white rounded-2xl font-black uppercase tracking-widest hover:bg-black transition-all shadow-lg"
-                  >
-                    Post Review
-                  </button>
-                </form>
-              )}
-            </div>
-
-            {/* 2. Reviews Display List */}
-            <div className="lg:w-2/3">
-              <div className="flex flex-wrap gap-3 items-center justify-between mb-8 border-b pb-4 dark:border-gray-700">
-                <h3 className="font-black text-gray-400 uppercase tracking-widest text-xs">
-                  Customer Stories ({reviews.length})
-                </h3>
-                <div className="flex gap-1 text-orange-500 text-sm">
-                  <FaStar />
-                  <FaStar />
-                  <FaStar />
-                  <FaStar />
-                  <FaStar />
-                </div>
-              </div>
-
-              <div className="space-y-8 max-h-[600px] overflow-y-auto pr-4 custom-scrollbar">
-                {reviews.length === 0 ? (
-                  <div className="text-center py-20 bg-gray-50 dark:bg-gray-900/50 rounded-3xl border-2 border-dashed border-gray-200 dark:border-gray-800">
-                    <FaCommentDots className="mx-auto text-4xl text-gray-300 mb-4" />
-                    <p className="text-gray-400 font-bold italic">
-                      No reviews yet. Be the first to taste!
-                    </p>
-                  </div>
-                ) : (
-                  reviews.map((rev, i) => (
-                    <div key={rev._id || i} className="group">
-                      <div className="flex gap-4">
-                        <img
-                          src={
-                            rev.reviewerImage ||
-                            "https://i.ibb.co/31S99Xp/default-avatar.png"
-                          }
-                          className="w-14 h-14 rounded-2xl object-cover border-2 border-orange-500 p-0.5 shadow-md"
-                          alt={rev.reviewerName}
-                        />
-                        <div className="flex-1">
-                          <div className="flex justify-between items-start mb-1">
-                            <div>
-                              <h4 className="font-black text-gray-900 dark:text-white text-base leading-none mb-1">
-                                {rev.reviewerName}
-                              </h4>
-                              <p className="text-[10px] text-gray-400 font-bold uppercase tracking-tighter">
-                                {rev.createdAt
-                                  ? new Date(rev.createdAt).toLocaleDateString(
-                                      "en-US",
-                                      {
-                                        month: "short",
-                                        day: "numeric",
-                                        year: "numeric",
-                                      }
-                                    )
-                                  : "Recently Added"}
-                              </p>
-                            </div>
-                            <div className="flex gap-0.5">
-                              {renderStars(rev.rating)}
-                            </div>
-                          </div>
-                          <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed font-medium bg-gray-50 dark:bg-gray-900/50 p-4 rounded-2xl mt-2 italic relative">
-                            <span className="text-orange-500/20 text-4xl absolute -top-2 -left-1 font-serif">
-                              "
-                            </span>
-                            {rev.comment}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <section className="border-t p-4 sm:p-8 dark:border-gray-700">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-2xl dark:text-white">More meals</h2>
-            <Link to="/meals" className="py-3 font-semibold text-orange-700 dark:text-orange-400 underline">Browse all meals</Link>
-          </div>
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {related.map(item => <MealCard key={item._id} meal={item} />)}
-          </div>
-        </section>
-      </div>
-    </div>
+  if (isPending) return <p role="status" className="py-24 text-center">Loading meal...</p>;
+  if (!meal) return (
+    <main className="grid justify-items-center gap-5 py-24">
+      <h1 className="text-2xl">{error?.response?.status === 404 ? "Meal not found" : "Could not load meal"}</h1>
+      <button className={action} onClick={() => refetch()}>Retry</button>
+      <Link to="/meals" className="underline">Browse meals</Link>
+    </main>
   );
-};
 
-export default MealDetails;
+  const chef = meal.chef?.name || meal.chefName;
+  const available = (!meal.status || meal.status === "available") && Number.isFinite(meal.price);
+  const ingredients = Array.isArray(meal.ingredients) ? meal.ingredients.filter(Boolean) : [];
+  return (
+    <main className="mx-auto w-full max-w-7xl space-y-8 px-4 pb-14 pt-5 text-gray-950 dark:text-white sm:px-8 lg:px-12 [overflow-wrap:anywhere]">
+      <Link to="/meals" className="inline-flex items-center gap-2 py-3 font-semibold text-orange-800 dark:text-orange-300">
+        <FaArrowLeft aria-hidden /> All meals
+      </Link>
+      <section className="grid items-start gap-6 lg:grid-cols-2 lg:gap-12">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-orange-50 lg:aspect-square">
+          <MealPhoto meal={meal} eager />
+          <div className="absolute right-4 top-4"><FavoriteButton meal={meal} /></div>
+        </div>
+        <div className="min-w-0 space-y-5 lg:py-4">
+          {category && <Link className="inline-block rounded-full bg-orange-100 px-4 py-2 text-sm font-semibold capitalize text-orange-900" to={"/meals?category=" + encodeURIComponent(category)}>{category}</Link>}
+          <h1 className="text-3xl tracking-tight sm:text-4xl xl:text-5xl">{meal.foodName}</h1>
+          {chef && <p>Prepared by <Link className="font-semibold underline underline-offset-4" to={"/meals?chef=" + encodeURIComponent(chef)}>{chef}</Link></p>}
+          <MealFacts meal={meal} />
+          {meal.description && <p className="leading-relaxed text-gray-700 dark:text-gray-200">{meal.description}</p>}
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-orange-50 p-4 dark:bg-gray-800">
+            {Number.isFinite(meal.price) && <span className="text-3xl font-bold tabular-nums">${meal.price.toFixed(2)}</span>}
+            {available ? <Link to={"/order/" + id} state={{ meal }} className={action}>
+              <FaShoppingBag aria-hidden /> Order now
+            </Link> : <p>Currently unavailable</p>}
+          </div>
+          <h2 className="text-lg">Ingredients</h2>
+          {ingredients.length ? <ul className="flex flex-wrap gap-2">
+            {ingredients.map((item, index) => <li key={index} className="rounded-full border border-gray-300 px-3 py-1.5 text-sm dark:border-gray-600">{item}</li>)}
+          </ul> : <p>Ingredients have not been listed.</p>}
+        </div>
+      </section>
+      <Reviews key={id} meal={meal} />
+      {related.length > 0 && <section>
+        <h2 className="mb-6 text-2xl">More meals for {category}</h2>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {related.map(item => <MealCard key={item._id} meal={item} />)}
+        </div>
+      </section>}
+    </main>
+  );
+}
