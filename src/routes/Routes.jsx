@@ -1,3 +1,4 @@
+import Notifications from "../Components/Shared/Notifications";
 import { lazy } from "react";
 import { createBrowserRouter } from "react-router";
 
@@ -88,6 +89,7 @@ const router = createBrowserRouter([
       { index: true, element: <DashboardHome /> },
 
       // --- USER ROUTES (No extra PrivateRoute needed) ---
+      { path: "notifications", element: <Notifications /> },
       { path: "profile", element: <MyProfile /> },
       { path: "my-orders", element: <MyOrders /> },
       { path: "payment-success", element: <PaymentSuccess /> },

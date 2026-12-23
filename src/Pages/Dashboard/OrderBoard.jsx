@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import Swal from "sweetalert2";
 import useAxiosSecure from "../../Hooks/useAxiosSecure";
 import useTitle from "../../Hooks/useTitle";
@@ -53,7 +53,8 @@ export default function OrderBoard({ chef = false }) {
   const api = useAxiosSecure();
   const cache = useQueryClient();
   const [busy, setBusy] = useState("");
-  const [search, setSearch] = useState("");
+  const [params] = useSearchParams();
+  const [search, setSearch] = useState(params.get("focus") || "");
   const [filter, setFilter] = useState("All");
   const { data: orders = [], isPending, isError, refetch } = useOverview(chef ? "/orders/chef-requests" : "/orders/my-orders");
   const groups = {

@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router";
 import { createElement } from "react";
 import { motion as Motion } from "framer-motion";
 import {
@@ -29,6 +30,8 @@ const PIE_COLORS = ["#10B981", "#F59E0B", "#EF4444", "#6366F1"];
 
 const PlatformStatistics = () => {
   useTitle("Platform Statistics");
+  const [params] = useSearchParams();
+  const focus = params.get("focus");
 
   const { data: stats, isPending, isError, refetch, dataUpdatedAt, isFetching } = useOverview("/admin/stats");
   if (isError && !stats) return <p role="alert">Statistics unavailable. <button className="underline" onClick={()=>refetch()}>Try again</button></p>;
@@ -45,6 +48,11 @@ const PlatformStatistics = () => {
       animate={{ opacity: 1 }}
       className="space-y-6 py-4"
     >
+      {(focus || stats.failedRefunds?.length > 0) && <section className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950">
+        <h2 className="text-lg font-bold">Refunds needing attention</h2>
+        {focus && !stats.failedRefunds?.some(row=>row._id===focus) && <p>This order is no longer listed as a failed refund.</p>}
+        {stats.failedRefunds?.map(row=><p key={row._id} className={row._id===focus ? "font-bold" : ""}>Order {row._id} · {money(row.totalPrice)}</p>)}
+      </section>}
       {/* Header section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-6">
         <div>

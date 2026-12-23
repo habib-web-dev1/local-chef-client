@@ -546,3 +546,5 @@ h6 {
   cursor: grab;
 }
 html:has(.meal-drawer[open]) { overflow: hidden; }
+
+body:has(dialog[aria-label="Recent notifications"][open]) { overflow: hidden; }

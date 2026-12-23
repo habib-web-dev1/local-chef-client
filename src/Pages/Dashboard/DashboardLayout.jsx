@@ -1,3 +1,4 @@
+import { NotificationBell } from "../../Components/Shared/Notifications";
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router";
 import {
@@ -13,6 +14,7 @@ import {
   FaBars,
   FaTimes,
   FaHeart,
+  FaBell,
   FaStar,
 } from "react-icons/fa";
 import { useAuth } from "../../context/AuthContext";
@@ -117,6 +119,10 @@ const DashboardLayout = () => {
             onClick={() => setSidebarOpen(false)}
           >
             <FaUser /> My Profile
+          </NavLink>
+
+          <NavLink to="/dashboard/notifications" className={linkClass} onClick={() => setSidebarOpen(false)}>
+            <FaBell /> Notifications
           </NavLink>
 
           {/* ADMIN ROUTES */}
@@ -261,6 +267,7 @@ const DashboardLayout = () => {
           </div>
 
           <div className="flex items-center gap-4">
+            <NotificationBell key={dbUser?.uid} />
             <ThemeToggle />
             <div className="h-8 w-[1px] bg-gray-200 dark:bg-gray-700 mx-2 hidden sm:block"></div>
             <div className="flex items-center gap-3">

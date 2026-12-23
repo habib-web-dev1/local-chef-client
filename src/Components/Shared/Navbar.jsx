@@ -1,3 +1,4 @@
+import { NotificationBell } from "./Notifications";
 import { CartLink } from "./CartActions";
 import { useState, useRef, useEffect } from "react";
 import { Link, NavLink } from "react-router";
@@ -81,7 +82,7 @@ const Navbar = () => {
           <div className="bg-orange-600 p-2 rounded-lg group-hover:rotate-12 transition-transform">
             <FaUtensils className="text-white text-xl" />
           </div>
-          <span className="hidden min-[380px]:inline text-xl sm:text-2xl font-black tracking-tighter dark:text-white">
+          <span className="hidden min-[440px]:inline text-xl sm:text-2xl font-black tracking-tighter dark:text-white">
             LOCAL<span className="text-orange-600">CHEF</span>
           </span>
         </Link>
@@ -98,6 +99,7 @@ const Navbar = () => {
         {/* Action Area */}
         <div className="flex items-center gap-1 sm:gap-3">
           <CartLink />
+          {user && <NotificationBell key={user.uid} />}
           <ThemeToggle />
 
           {user ? (

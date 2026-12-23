@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion as Motion, AnimatePresence } from "framer-motion";
@@ -23,7 +24,8 @@ const ManageRequests = () => {
   const { user, loading } = useAuth();
   const axiosSecure = useAxiosSecure();
   const queryClient = useQueryClient();
-  const [search, setSearch] = useState("");
+  const [params] = useSearchParams();
+  const [search, setSearch] = useState(params.get("focus") || "");
   const [status, setStatus] = useState("");
 
   const { data: requests = [], isLoading, isError, refetch } = useQuery({
@@ -112,7 +114,7 @@ const ManageRequests = () => {
   }
 
   const visible = requests.filter(item => (!status || item.status === status) &&
-    [item.userName, item.userEmail, item.requestType].join(" ").toLowerCase().includes(search.trim().toLowerCase()));
+    [item._id, item.userName, item.userEmail, item.requestType].join(" ").toLowerCase().includes(search.trim().toLowerCase()));
   return (
     <Motion.div
       initial={{ opacity: 0, scale: 0.98 }}
