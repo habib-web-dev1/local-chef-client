@@ -278,7 +278,7 @@ const MyProfile = () => {
 
             <div className="space-y-2">
               <label htmlFor="address" className="text-xs font-black uppercase text-gray-600 dark:text-gray-300 ml-1">
-                Delivery Address (optional)
+                Profile address (optional)
               </label>
               <div className="relative flex items-center">
                 <div className="absolute left-4 pointer-events-none">
@@ -291,6 +291,7 @@ const MyProfile = () => {
                   placeholder="Your current location..."
                 />
               </div>
+              <Link to="/dashboard/addresses" className="inline-flex min-h-11 items-center font-semibold text-orange-800 underline dark:text-orange-300">Manage saved addresses</Link>
             </div>
 
             {(dbUser?.role === "chef" || dbUser?.role === "admin") && (

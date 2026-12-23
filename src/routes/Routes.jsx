@@ -24,6 +24,7 @@ const MealDetails = lazy(() => import("../Pages/MealDetails"));
 const MyProfile = lazy(() => import("../Pages/Dashboard/User/MyProfile"));
 const MyOrders = lazy(() => import("../Pages/Dashboard/User/MyOrders"));
 const FavoriteMeals = lazy(() => import("../Pages/Dashboard/User/FavoriteMeals"));
+const Addresses = lazy(() => import("../Pages/Dashboard/User/Addresses"));
 const MyReviews = lazy(() => import("../Pages/Dashboard/User/MyReviews"));
 const DashboardLayout = lazy(() => import("../Pages/Dashboard/DashboardLayout"));
 const MyMeals = lazy(() => import("../Pages/Dashboard/Chef/MyMeals"));
@@ -90,6 +91,7 @@ const router = createBrowserRouter([
 
       // --- USER ROUTES (No extra PrivateRoute needed) ---
       { path: "notifications", element: <Notifications /> },
+      { path: "addresses", element: <Addresses /> },
       { path: "profile", element: <MyProfile /> },
       { path: "my-orders", element: <MyOrders /> },
       { path: "payment-success", element: <PaymentSuccess /> },

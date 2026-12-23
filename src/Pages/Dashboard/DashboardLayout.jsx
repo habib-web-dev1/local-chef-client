@@ -15,6 +15,7 @@ import {
   FaTimes,
   FaHeart,
   FaBell,
+  FaMapMarkerAlt,
   FaStar,
 } from "react-icons/fa";
 import { useAuth } from "../../context/AuthContext";
@@ -121,6 +122,9 @@ const DashboardLayout = () => {
             <FaUser /> My Profile
           </NavLink>
 
+          <NavLink to="/dashboard/addresses" className={linkClass} onClick={() => setSidebarOpen(false)}>
+            <FaMapMarkerAlt /> Saved addresses
+          </NavLink>
           <NavLink to="/dashboard/notifications" className={linkClass} onClick={() => setSidebarOpen(false)}>
             <FaBell /> Notifications
           </NavLink>
