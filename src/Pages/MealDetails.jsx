@@ -119,6 +119,7 @@ export default function MealDetails() {
           {chef && <p>Prepared by <Link className="font-semibold underline underline-offset-4" to={meal.storeId ? "/chefs/" + meal.storeId : "/meals?chef=" + encodeURIComponent(chef)}>{chef}</Link></p>}
           <MealFacts meal={meal} />
           <MealTerms meal={meal} />
+          {!!meal.deliveryZones?.length && <p className="text-sm [overflow-wrap:anywhere]"><strong>Delivery areas</strong> {meal.deliveryZones.join(", ")}</p>}
           {meal.description && <p className="leading-relaxed text-gray-700 dark:text-gray-200">{meal.description}</p>}
           <MealLabels meal={meal} />
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-orange-50 p-4 dark:bg-gray-800">

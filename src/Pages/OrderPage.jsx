@@ -1,12 +1,11 @@
+import DeliveryFields from "../Components/Shared/DeliveryFields";
+import { readDelivery } from "../Components/Shared/delivery";
 import { MealLabels, MealPrice } from "../Components/Shared/MealOptions";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router";
-import { useForm } from "react-hook-form";
 import { motion as Motion } from "framer-motion";
 import {
-  FaMapMarkerAlt,
-  FaPhoneAlt,
   FaShoppingBag,
   FaCreditCard,
   FaSpinner,
@@ -25,11 +24,7 @@ const OrderPage = () => {
   const [quantity, setQuantity] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm();
+
 
   const { data: meal, isPending, refetch } = useQuery({
     queryKey: ["checkout", id],
@@ -62,7 +57,10 @@ const OrderPage = () => {
   const unavailable = (meal.stock != null && quantity > meal.stock) ||
     (meal.status && meal.status !== "available");
 
-  const onSubmit = async (data) => {
+  const onSubmit = async (event) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    if (!form.get("address")?.trim()) return Swal.fire("Enter a delivery address");
     // 🛡️ Extra Frontend Guard: Prevent submission if fraud
     if (dbUser?.status === "fraud") {
       Swal.fire("Access Denied", "Your account is restricted.", "error");
@@ -75,7 +73,7 @@ const OrderPage = () => {
       mealId: meal._id,
       quantity,
       expectedTotal: Number(totalPrice),
-      shippingAddress: `${data.address} | Phone: ${data.phone}`,
+      delivery: readDelivery(form),
     };
 
     try {
@@ -111,7 +109,7 @@ const OrderPage = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
         {/* --- Order Summary --- */}
-        <div className="bg-white dark:bg-gray-800 p-4 sm:p-8 rounded-3xl shadow-xl border border-gray-100 dark:border-gray-700 h-fit">
+        <div className="min-w-0 bg-white dark:bg-gray-800 p-4 sm:p-8 rounded-3xl shadow-xl border border-gray-100 dark:border-gray-700 h-fit">
           <h3 className="text-sm font-black uppercase tracking-widest text-gray-400 mb-6">
             Order Summary
           </h3>
@@ -174,52 +172,14 @@ const OrderPage = () => {
 
         {/* --- Shipping Form --- */}
         <form
-          onSubmit={handleSubmit(onSubmit)}
+          onSubmit={onSubmit}
           className="bg-white dark:bg-gray-800 p-4 sm:p-8 rounded-3xl shadow-xl border border-gray-100 dark:border-gray-700 space-y-6"
         >
           <h3 className="text-sm font-black uppercase tracking-widest text-gray-400 mb-2">
             Delivery Details
           </h3>
 
-          <div>
-            <label htmlFor="address" className="block text-xs font-black uppercase text-gray-500 mb-2">
-              Full Address
-            </label>
-            <div className="relative">
-              <FaMapMarkerAlt className="absolute left-4 top-4 text-gray-400" />
-              <textarea id="address" autoComplete="street-address"
-                {...register("address", { required: "Address is required", validate: value => !!value.trim() || "Enter a delivery address" })}
-                placeholder="Street, House No, Area..."
-                className="w-full pl-12 p-4 rounded-2xl border border-gray-100 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-orange-500 outline-none h-28 transition-all"
-              />
-            </div>
-            {errors.address && (
-              <p role="alert" className="text-red-500 text-xs mt-1 font-bold">
-                {errors.address.message}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="phone" className="block text-xs font-black uppercase text-gray-500 mb-2">
-              Contact Phone
-            </label>
-            <div className="relative">
-              <FaPhoneAlt className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                {...register("phone", { required: "Phone is required",
-                  validate: value => /^\+?\d{7,15}$/.test(value.replace(/[\s()-]/g, "")) || "Enter a valid contact number" })}
-                type="tel" id="phone" autoComplete="tel"
-                placeholder="+880 1XXX XXXXXX"
-                className="w-full pl-12 p-4 rounded-2xl border border-gray-100 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-orange-500 outline-none transition-all"
-              />
-            </div>
-            {errors.phone && (
-              <p role="alert" className="text-red-500 text-xs mt-1 font-bold">
-                {errors.phone.message}
-              </p>
-            )}
-          </div>
+          <DeliveryFields key={id} meals={[meal]}/>
 
           {/* 🎯 FRAUD STATUS CONDITIONAL BUTTON SECTION */}
           {dbUser?.status === "fraud" ? (
@@ -238,7 +198,7 @@ const OrderPage = () => {
             <button
               type="submit"
               disabled={isSubmitting || Boolean(unavailable)}
-              className="w-full py-5 bg-orange-600 text-white rounded-2xl font-black text-xl hover:bg-orange-700 shadow-xl shadow-orange-100 dark:shadow-none transition-all flex justify-center items-center gap-3 uppercase tracking-widest disabled:bg-gray-400"
+              className="w-full py-5 bg-orange-600 text-white rounded-2xl font-black text-base sm:text-xl hover:bg-orange-700 shadow-xl shadow-orange-100 dark:shadow-none transition-all flex justify-center items-center gap-3 uppercase tracking-widest disabled:bg-gray-400"
             >
               {isSubmitting ? (
                 <FaSpinner className="animate-spin" />

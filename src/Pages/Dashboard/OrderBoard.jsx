@@ -156,7 +156,20 @@ export default function OrderBoard({ chef = false }) {
           {order.deliveryFee != null && <span>Delivery {money(order.deliveryFee)}</span>}
         </div>
         <Timeline order={order} />
-        {chef && <p className="text-sm">{order.userEmail}<br />{order.shippingAddress || "No delivery address"}</p>}
+        <section className="space-y-2 rounded-xl border border-gray-200 p-3 text-sm dark:border-gray-700">
+          <h3 className="font-bold">Delivery details</h3>
+          {chef && <p>{order.userEmail}</p>}
+          {order.delivery ? <>
+            <p className="font-semibold">{order.delivery.scheduledFor
+              ? "Requested arrival · " + new Date(order.delivery.scheduledFor).toLocaleString(undefined,
+                { month:"short", day:"numeric", year:"numeric", hour:"numeric", minute:"2-digit", timeZoneName:"short" })
+              : "As soon as possible"}</p>
+            <p className="whitespace-pre-line">{order.delivery.address}</p>
+            {order.delivery.zone && <p>Area · {order.delivery.zone}</p>}
+            <a className="inline-flex min-h-11 items-center underline" href={"tel:"+order.delivery.phone}>{order.delivery.phone}</a>
+            {order.delivery.instructions && <p className="whitespace-pre-line"><strong>Instructions</strong> · {order.delivery.instructions}</p>}
+          </> : <p>{order.shippingAddress || "No delivery address"}</p>}
+        </section>
         {order.checkoutCount > 1 && <p className="text-sm">Shared checkout #{order.checkoutId?.slice(-8)}</p>}
         {active && payment === "unpaid" && <p>Awaiting payment</p>}
         {pending && payment === "paid" && <p>Awaiting chef acceptance</p>}

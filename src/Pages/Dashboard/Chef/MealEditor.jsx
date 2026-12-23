@@ -79,6 +79,7 @@ export default function MealEditor({ meal }) {
       cuisine: form.get("cuisine").trim(), description: form.get("description").trim(),
       ingredients: list(form.get("ingredients")), portion: form.get("portion").trim(),
       dietaryPreferences: form.getAll("diet"), allergens: list(form.get("allergens")),
+      deliveryZones: list(form.get("deliveryZones")),
       estimatedDeliveryTime: /^\d+$/.test(estimate) ? estimate + " mins" : estimate,
       listPrice: Number(price), discountPercent: Number(discount), deliveryFee: Number(form.get("deliveryFee")),
     };
@@ -146,6 +147,11 @@ export default function MealEditor({ meal }) {
             <label>List price ($)<input className={field} type="number" min="0.50" max="99999" step="0.01" required value={price} onChange={e => setPrice(e.target.value)} /></label>
             <label>Discount (%)<input className={field} type="number" min="0" max="99" required value={discount} onChange={e => setDiscount(e.target.value)} /></label>
             <p className="rounded-xl bg-orange-50 p-4 text-orange-950 sm:col-span-2" aria-live="polite">Price per unit {price && cents >= 50 ? "$" + (cents / 100).toFixed(2) : "must be at least $0.50"}</p>
+            <label className="sm:col-span-2">Delivery areas
+              <input name="deliveryZones" className={field} defaultValue={meal?.deliveryZones?.join(", ") || ""}
+                placeholder="e.g. Dhanmondi, Gulshan, Banani"/>
+              <span className="mt-2 block text-sm font-normal">Separate area names with commas. Leave blank for unrestricted delivery. The same delivery fee applies to each area.</span>
+            </label>
             <label>Delivery fee per order ($)<input className={field} required name="deliveryFee" type="number" min="0" max="9999" step="0.01" defaultValue={meal?.deliveryFee ?? 0} /></label>
             <label>Delivery time<input className={field} required name="estimatedDeliveryTime" placeholder="e.g. 25 mins" defaultValue={meal?.estimatedDeliveryTime} /></label>
             <label className="sm:col-span-2">Stock remaining<input className={field} type="number" name="stock" min="0" max="1000000" placeholder="Unlimited" defaultValue={meal?.stock ?? ""} />

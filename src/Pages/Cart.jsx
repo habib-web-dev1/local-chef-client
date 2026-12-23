@@ -1,3 +1,5 @@
+import DeliveryFields from "../Components/Shared/DeliveryFields";
+import { readDelivery, sharedZones } from "../Components/Shared/delivery";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
@@ -11,7 +13,6 @@ import { MealPrice } from "../Components/Shared/MealOptions";
 
 const panel = "rounded-3xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6 dark:border-gray-700 dark:bg-gray-900";
 const control = "grid size-11 place-items-center rounded-xl bg-gray-100 hover:bg-orange-100 disabled:opacity-40 dark:bg-gray-800 dark:hover:bg-gray-700";
-const field = "mt-2 block w-full rounded-xl border border-gray-300 bg-transparent p-3 dark:border-gray-600";
 const button = "flex w-full justify-center rounded-xl bg-orange-700 p-4 font-bold text-white hover:bg-orange-800 disabled:opacity-50";
 const cents = n => Math.round(n * 100);
 
@@ -51,14 +52,12 @@ export default function Cart() {
     event.preventDefault();
     if (!user || blocked || busy) return;
     const form = new FormData(event.currentTarget);
-    const address = form.get("address").trim();
-    const phone = form.get("phone").trim();
-    if (!address || phone.replace(/\D/g, "").length < 7) return setError("Enter a delivery address and contact number.");
+    if (!form.get("address")?.trim()) return setError("Enter a delivery address.");
     setBusy(true);
     setError("");
     try {
       const { data } = await api.post("/orders", {
-        requestId, expectedTotal: total, shippingAddress: address + " | Phone: " + phone,
+        requestId, expectedTotal: total, delivery: readDelivery(form),
         items: lines.map(({ mealId, meal, quantity }) => ({
           mealId, quantity, price: meal.price, deliveryFee: meal.deliveryFee ?? 0, chefUid: meal.chef.uid,
         })),
@@ -87,7 +86,7 @@ export default function Cart() {
     {busy && <p role="status">Opening Stripe Checkout...</p>}
     {!items.length ? !busy && <section className={panel}><h2 className="text-xl font-bold">Your cart is empty</h2>
       <p className="mt-2">Add dishes from the menu to start your order.</p></section> :
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
       <section className="min-w-0 space-y-4" aria-label="Cart items">
         {lines.map(({ meal, mealId, quantity, available, isPending, isError }, index) => (
           <article key={mealId} className={panel}>
@@ -97,6 +96,7 @@ export default function Cart() {
                 <p className="text-sm opacity-75">{meal?.chef?.name}</p>
                 <h2 className="my-1 text-lg font-bold">{meal ? <Link to={"/meal/" + mealId}>{meal.foodName}</Link> : isPending ? "Checking availability..." : "Meal unavailable"}</h2>
                 {meal && <MealPrice meal={meal} />}
+                {!!meal?.deliveryZones?.length && <p className="mt-2 text-sm [overflow-wrap:anywhere]">Delivery areas · {meal.deliveryZones.join(", ")}</p>}
               </div>
               <button type="button" className={control} disabled={busy} aria-label={"Remove " + (meal?.foodName || "meal")} onClick={() => setQuantity(mealId, 0)}><FaTrash /></button>
             </div>
@@ -124,10 +124,9 @@ export default function Cart() {
         <p className="text-sm opacity-75">Each chef delivers separately. Only the highest delivery fee per chef applies.</p>
         <div aria-live="polite" className="flex justify-between gap-2 border-t border-gray-300 pt-4 text-xl font-bold"><span>Total</span>{blocked ? "Pending" : money(total)}</div>
         {user ? <>
-          <label className="block">Delivery address<textarea required name="address" maxLength={480} autoComplete="street-address" className={field} /></label>
-          <label className="block">Contact phone<input required name="phone" type="tel" autoComplete="tel" maxLength={32} className={field} /></label>
+          <DeliveryFields key={user.uid} meals={lines.map(line=>line.meal)}/>
           {error && <p role="alert">{error} <Link className="underline" to="/dashboard/my-orders">My Orders</Link></p>}
-          <button disabled={blocked || busy || loading} className={button}>Checkout with Stripe</button>
+          <button disabled={blocked || busy || loading || sharedZones(lines.map(line=>line.meal))?.length===0} className={button}>Checkout with Stripe</button>
         </> : <Link className={button} state={{ from: { pathname: "/cart" } }} to="/login">Sign in to checkout</Link>}
       </form>
     </div>}
