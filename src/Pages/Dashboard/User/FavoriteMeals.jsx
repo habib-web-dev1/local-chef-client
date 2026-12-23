@@ -1,156 +1,102 @@
-import { MealPrice, MealTerms } from "../../../Components/Shared/MealOptions";
-import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useState } from "react";
 import { Link } from "react-router";
-import Swal from "sweetalert2";
-import {
-  FaHeart,
-  FaUtensils,
-  FaDollarSign,
-  FaStar,
-  FaClock,
-  FaTrashAlt,
-  FaSpinner,
-} from "react-icons/fa";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { FaHeart, FaRegTrashAlt, FaArrowRight, FaUndo } from "react-icons/fa";
+import { MealPhoto, MealFacts } from "../../../Components/Shared/MealParts";
+import { MealPrice, MealTerms } from "../../../Components/Shared/MealOptions";
 import useTitle from "../../../Hooks/useTitle";
-import useAxiosSecure from "../../../Hooks/useAxiosSecure";
+import useAuth from "../../../Hooks/useAuth";
+import { api } from "../../../Hooks/useAxiosSecure";
 
-const FavoriteMeals = () => {
+const browse = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-orange-700 px-4 text-sm font-semibold text-white hover:bg-orange-800";
+
+export default function FavoriteMeals() {
   useTitle("Favorite Meals");
-  const [favorites, setFavorites] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const axiosSecure = useAxiosSecure();
-
-  // --- Fetch Favorites ---
-  useEffect(() => {
-    const fetchFavorites = async () => {
-      try {
-        const res = await axiosSecure.get("/favorites");
-        setFavorites(res.data);
-      } catch (error) {
-        console.error("Error fetching favorites:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchFavorites();
-  }, [axiosSecure]);
-
-  const renderStars = (rating) =>
-    Array(5)
-      .fill(0)
-      .map((_, i) => (
-        <FaStar
-          key={i}
-          className={`h-4 w-4 ${
-            i < rating ? "text-yellow-400" : "text-gray-300 dark:text-gray-600"
-          }`}
-        />
-      ));
-
-  const handleRemoveFavorite = (mealId, mealName) => {
-    Swal.fire({
-      title: "Remove from Favorites?",
-      text: `Are you sure you want to remove "${mealName}"?`,
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#d33",
-      confirmButtonText: "Yes, remove it!",
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          const res = await axiosSecure.delete(`/favorites/${mealId}`);
-
-          if (res.data.message) {
-            setFavorites((prev) => prev.filter((meal) => meal._id !== mealId));
-            Swal.fire("Removed!", `${mealName} has been removed.`, "success");
-          }
-        } catch (error) {
-          Swal.fire("Error", "Failed to remove from favorites.", "error");
-        }
-      }
-    });
-  };
-
-  if (isLoading)
-    return (
-      <FaSpinner className="animate-spin text-4xl text-orange-600 mx-auto mt-20" />
-    );
+  const { user } = useAuth();
+  const cache = useQueryClient();
+  const key = ["meal-favorites", user?.uid];
+  const [removed, setRemoved] = useState(null);
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: key, enabled: !!user, retry: 1,
+    queryFn: async ({ signal }) => (await api.get("/favorites", { signal })).data,
+  });
+  const action = useMutation({
+    mutationFn: ({ meal, undo }) => undo
+      ? api.post("/favorites", { mealId: meal._id })
+      : api.delete("/favorites/" + meal._id),
+    onSuccess: async (_, { meal, undo }) => {
+      await cache.cancelQueries({ queryKey: key });
+      cache.setQueryData(key, old => {
+        const rest = (old || []).filter(item => item._id !== meal._id);
+        return undo ? [meal, ...rest] : rest;
+      });
+      setRemoved(undo ? null : meal);
+      return cache.invalidateQueries({ queryKey: key });
+    },
+  });
 
   return (
-    <motion.div
-      className="p-4 sm:p-6 bg-white dark:bg-gray-800 rounded-xl shadow-2xl min-h-[50vh]"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-    >
-      <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-8 border-b pb-3 flex items-center">
-        <FaHeart className="mr-3 text-red-600" /> My Favorites (
-        {favorites.length})
-      </h2>
-
-      {favorites.length === 0 ? (
-        <div className="text-center p-10 bg-gray-50 dark:bg-gray-700 rounded-xl">
-          <FaHeart className="text-6xl text-red-500 mx-auto mb-4" />
-          <h3 className="text-2xl font-semibold dark:text-white">
-            No Favorites Yet!
-          </h3>
-          <Link
-            to="/meals"
-            className="mt-4 inline-block text-orange-600 font-semibold"
-          >
-            Start Browsing Meals
-          </Link>
+    <section className="@container mx-auto max-w-5xl space-y-5 text-gray-900 [overflow-wrap:anywhere] dark:text-gray-100">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="flex items-center gap-3 text-2xl font-bold tracking-tight sm:text-3xl">
+            <FaHeart aria-hidden className="text-xl text-rose-600" /> My favorites
+          </h1>
+          {data && <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
+            {data.length} saved {data.length === 1 ? "meal" : "meals"}
+          </p>}
         </div>
-      ) : (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))] gap-5">
-          {favorites.map((meal) => (
-            <motion.div
-              key={meal._id}
-              className="bg-white dark:bg-gray-700 rounded-xl shadow-lg border-t-4 border-red-500 overflow-hidden flex flex-col"
-            >
-              <Link to={`/meal/${meal._id}`}>
-                <img
-                  src={meal.foodImage}
-                  alt={meal.foodName}
-                  className="w-full h-48 object-cover"
-                />
+        {!!data?.length && <Link className={browse} to="/meals">Browse meals <FaArrowRight aria-hidden /></Link>}
+      </header>
+
+      {removed && !data?.some(item => item._id === removed._id) &&
+        <div role="status" className="flex flex-wrap items-center justify-between gap-x-3 rounded-xl bg-emerald-50 px-4 py-2 text-sm text-emerald-950 dark:bg-emerald-950 dark:text-emerald-100">
+          <span>Removed {removed.foodName} from favorites.</span>
+          <button disabled={action.isPending} onClick={() => action.mutate({ meal: removed, undo: true })}
+            className="inline-flex min-h-11 items-center gap-2 font-bold underline disabled:opacity-60">
+            <FaUndo aria-hidden /> Undo
+          </button>
+        </div>}
+      {action.isError && <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-900">
+        Could not {action.variables.undo ? "restore" : "remove"} this meal. Please try again.
+      </p>}
+      {isPending ? <p role="status">Loading favorites...</p> :
+        isError && !data ? <p role="alert">Could not load favorites. <button className="underline" onClick={() => refetch()}>Try again</button></p> :
+        !data.length ? <div className="rounded-3xl border border-dashed border-gray-300 px-4 py-14 text-center dark:border-gray-600">
+          <FaHeart aria-hidden className="mx-auto mb-4 text-3xl text-rose-500" />
+          <h2 className="text-xl font-semibold">No saved meals yet</h2>
+          <p className="mx-auto mb-6 mt-2 max-w-sm text-gray-600 dark:text-gray-300">Tap the heart on a meal to save it here.</p>
+          <Link className={browse} to="/meals">Browse meals <FaArrowRight aria-hidden /></Link>
+        </div> :
+        <ul className="space-y-4">
+          {data.map(meal => {
+            const url = "/meal/" + meal._id;
+            const removing = action.isPending && !action.variables.undo && action.variables.meal._id === meal._id;
+            return <li key={meal._id} className="grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-3 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm @md:grid-cols-[8rem_minmax(0,1fr)] @md:gap-5 @md:p-5 @2xl:grid-cols-[9rem_minmax(0,1fr)_auto] @2xl:items-center dark:border-gray-700 dark:bg-gray-800">
+              <Link to={url} className="group aspect-square overflow-hidden rounded-xl bg-orange-50">
+                <MealPhoto meal={meal} />
               </Link>
-              <div className="p-5 flex-grow">
-                <h3 className="text-xl font-bold dark:text-white">
-                  {meal.foodName}
-                </h3>
-                <MealTerms meal={meal} />
-                <div className="flex flex-wrap gap-2 justify-between items-center my-2">
-                  <div className="flex">{meal.reviewsCount ? renderStars(meal.rating) : "Not yet rated"}</div>
-                  <span className="text-green-600 font-bold">
-                    <MealPrice meal={meal} />
-                  </span>
-                </div>
-                <div className="text-sm dark:text-gray-300">
-                  <p className="flex items-center">
-                    <FaClock className="mr-2 text-orange-500" />{" "}
-                    {meal.estimatedDeliveryTime}
-                  </p>
-                  <p className="flex items-center">
-                    <FaUtensils className="mr-2 text-orange-500" />{" "}
-                    {meal.chef?.name || "Chef"}
-                  </p>
-                </div>
+              <div className="min-w-0 space-y-2">
+                <h2 className="text-lg font-bold leading-snug @md:text-xl">
+                  <Link className="hover:underline" to={url}>{meal.foodName}</Link>
+                </h2>
+                {meal.chef?.name && <p className="text-sm text-gray-600 dark:text-gray-300">{meal.chef.name}</p>}
+                <MealFacts meal={meal} />
               </div>
-              <div className="p-4 bg-gray-50 dark:bg-gray-800 flex justify-end">
-                <button
-                  onClick={() => handleRemoveFavorite(meal._id, meal.foodName)}
-                  className="p-2 bg-red-100 text-red-600 rounded flex items-center text-sm"
-                >
-                  <FaTrashAlt className="mr-2" /> Remove
+              <div className="col-span-full flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-3 @2xl:col-span-1 @2xl:max-w-56 @2xl:flex-col @2xl:items-end @2xl:border-0 @2xl:pt-0 dark:border-gray-700">
+                <div className="space-y-1 @2xl:text-right">
+                  <MealPrice meal={meal} />
+                  <MealTerms meal={meal} />
+                </div>
+                <button disabled={action.isPending} aria-label={"Remove " + meal.foodName + " from favorites"}
+                  onClick={() => action.mutate({ meal, undo: false })}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-rose-50 px-3 text-sm font-semibold text-rose-800 hover:bg-rose-100 disabled:opacity-60 dark:bg-rose-950 dark:text-rose-200">
+                  <FaRegTrashAlt aria-hidden /> {removing ? "Removing..." : "Remove"}
                 </button>
               </div>
-            </motion.div>
-          ))}
-        </div>
-      )}
-    </motion.div>
+            </li>;
+          })}
+        </ul>}
+    </section>
   );
-};
-
-export default FavoriteMeals;
+}
