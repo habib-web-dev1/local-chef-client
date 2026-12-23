@@ -47,7 +47,7 @@ const MyProfile = () => {
   useEffect(() => {
     if (dbUser) {
       reset({
-        name: dbUser.displayName || user?.displayName,
+        name: dbUser.displayName || user?.displayName || "",
         photoURL: dbUser.photoURL || user?.photoURL,
         address: dbUser.address || "",
         specialty: dbUser.specialty || "",
@@ -113,14 +113,7 @@ const MyProfile = () => {
 
     if (result.isConfirmed) {
       try {
-        const requestData = {
-          name: user?.displayName,
-          email: user?.email,
-          uid: user?.uid,
-          requestType: requestType,
-          status: "pending",
-          createdAt: new Date(),
-        };
+        const requestData = { requestType };
         const res = await axiosSecure.post("/admin/request", requestData);
         if (res.data.insertedId || res.data.success) {
           Swal.fire(
@@ -132,7 +125,7 @@ const MyProfile = () => {
       } catch (err) {
         Swal.fire(
           "Notice",
-          err.response?.data?.message || "Request already sent.",
+          err.response?.data?.message || "Could not send the application. Please try again.",
           "info"
         );
       }
@@ -144,7 +137,7 @@ const MyProfile = () => {
 
   return (
     <Motion.div
-      className="min-w-0 [overflow-wrap:anywhere] bg-white dark:bg-gray-800 p-4 sm:p-6 md:p-10 rounded-2xl shadow-2xl border border-gray-100 dark:border-gray-700"
+      className="min-w-0 [overflow-wrap:anywhere] bg-white dark:bg-gray-800 p-4 sm:p-6 md:p-10 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
     >
@@ -155,23 +148,24 @@ const MyProfile = () => {
         {!isEditing ? (
           <button
             onClick={() => setIsEditing(true)}
-            className="flex items-center gap-2 bg-orange-100 text-orange-700 px-4 py-2 rounded-lg font-bold hover:bg-orange-200 transition-all"
+            className="flex items-center gap-2 bg-orange-100 text-orange-700 min-h-11 px-4 py-2 rounded-lg font-bold hover:bg-orange-200 transition-all"
           >
             <FaEdit /> Edit Profile
           </button>
         ) : (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               type="submit"
               disabled={isSubmitting}
               form="profile-form"
-              className="bg-green-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-green-700 flex items-center gap-2"
+              className="bg-green-600 text-white min-h-11 px-4 py-2 rounded-lg font-bold hover:bg-green-700 flex items-center gap-2"
             >
               <FaCheckCircle /> Save
             </button>
             <button
+              disabled={isSubmitting}
               onClick={() => { reset(); setIsEditing(false); }}
-              className="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-bold hover:bg-gray-300 flex items-center gap-2"
+              className="bg-gray-200 text-gray-700 min-h-11 px-4 py-2 rounded-lg font-bold hover:bg-gray-300 flex items-center gap-2"
             >
               <FaTimesCircle /> Cancel
             </button>
@@ -181,7 +175,7 @@ const MyProfile = () => {
 
       <div className="flex flex-col xl:flex-row gap-6 xl:gap-12">
         {/* --- Sidebar --- */}
-        <div className="xl:w-1/3 flex flex-col items-center text-center">
+        <div className="min-w-0 xl:w-1/3 flex flex-col items-center text-center">
           <div className="relative">
             <img
               src={
@@ -189,7 +183,7 @@ const MyProfile = () => {
                 "https://i.ibb.co/bc99vPX/user-placeholder.png"
               }
               alt="Profile"
-              className="w-48 h-48 rounded-full object-cover border-4 border-orange-500 p-1 shadow-xl"
+              className="size-32 sm:size-44 rounded-full object-cover border-4 border-orange-500 p-1 shadow-xl"
             />
           </div>
 
@@ -222,10 +216,10 @@ const MyProfile = () => {
             {dbUser?.role === "chef" && (
               <div className="mt-4 p-2 bg-gray-50 dark:bg-gray-700/50 rounded-lg border border-dashed border-gray-300 dark:border-gray-600">
                 <p className="text-[10px] uppercase font-bold text-gray-400">
-                  Authorized Chef ID
+                  Chef ID
                 </p>
                 <p className="text-sm font-mono font-bold text-orange-600 flex items-center justify-center gap-2">
-                  <FaIdBadge /> {dbUser?.uid}
+                  <FaIdBadge /> <span className="min-w-0">{dbUser?.chefDetails?.chefId || dbUser?.chefId || dbUser?.uid}</span>
                 </p>
               </div>
             )}
@@ -252,7 +246,7 @@ const MyProfile = () => {
         </div>
 
         {/* --- Form Section --- */}
-        <div className="xl:w-2/3">
+        <div className="min-w-0 xl:w-2/3">
           <form
             id="profile-form"
             onSubmit={handleSubmit(onSubmit)}

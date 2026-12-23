@@ -53,6 +53,7 @@ export default function OrderBoard({ chef = false }) {
   const api = useAxiosSecure();
   const cache = useQueryClient();
   const [busy, setBusy] = useState("");
+  const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
   const { data: orders = [], isPending, isError, refetch } = useOverview(chef ? "/orders/chef-requests" : "/orders/my-orders");
   const groups = {
@@ -61,6 +62,11 @@ export default function OrderBoard({ chef = false }) {
     Delivered: orders.filter(o => o.status === "delivered"),
     Cancelled: orders.filter(o => o.status === "cancelled"),
   };
+
+  const matches = groups[filter].filter(order => [
+    order._id, order.mealName, order.chefName, ...(order.items || []).map(item => item.mealName),
+    ...(chef ? [order.userName, order.userEmail] : []),
+  ].join(" ").toLowerCase().includes(search.trim().toLowerCase()));
 
   async function act(order, status, label) {
     if (busy) return;
@@ -103,6 +109,9 @@ export default function OrderBoard({ chef = false }) {
       <h1 className="text-2xl font-black sm:text-3xl">{title}</h1>
       <button className={secondary} onClick={() => refetch()}>Refresh</button>
     </header>
+    <input type="search" aria-label="Search orders" placeholder={chef ? "Order ID, meal or customer" : "Order ID, meal or chef"}
+      className="min-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 dark:border-gray-600 dark:bg-gray-800"
+      value={search} onChange={event=>setSearch(event.target.value)} />
     {isError && <p role="alert">Showing saved results. Refresh for updates.</p>}
     <div className="flex flex-wrap gap-2">
       {Object.entries(groups).map(([name, items]) => <button key={name} onClick={() => setFilter(name)}
@@ -110,8 +119,8 @@ export default function OrderBoard({ chef = false }) {
         {name} ({items.length})
       </button>)}
     </div>
-    {!groups[filter].length && <p className="py-12 text-center">No orders in this view.</p>}
-    {groups[filter].map(order => {
+    {!matches.length && <p className="py-12 text-center">No orders in this view.</p>}
+    {matches.map(order => {
       const payment = order.payment?.status;
       const index = stages.indexOf(order.status);
       const pending = index === 0;
@@ -136,7 +145,7 @@ export default function OrderBoard({ chef = false }) {
           </div>
         </header>
         <div className="flex flex-wrap gap-x-4 gap-y-1 rounded-xl bg-gray-50 p-3 text-sm dark:bg-gray-900">
-          {order.items ? <ul className="w-full space-y-2">
+          {order.items?.length ? <ul className="w-full space-y-2">
             {order.items.map(item => <li key={item.mealId} className="flex flex-wrap justify-between gap-2">
               <span>{item.quantity} x <Link className="underline underline-offset-2" to={"/meal/" + item.mealId}>{item.mealName}</Link> {item.discountPercent > 0 && "(" + item.discountPercent + "% off)"}</span>
               <strong>{money(item.lineTotal)}</strong>
@@ -147,7 +156,7 @@ export default function OrderBoard({ chef = false }) {
         </div>
         <Timeline order={order} />
         {chef && <p className="text-sm">{order.userEmail}<br />{order.shippingAddress || "No delivery address"}</p>}
-        {order.checkoutCount > 1 && <p className="text-sm">Shared checkout #{order.checkoutId.slice(-8)}</p>}
+        {order.checkoutCount > 1 && <p className="text-sm">Shared checkout #{order.checkoutId?.slice(-8)}</p>}
         {active && payment === "unpaid" && <p>Awaiting payment</p>}
         {pending && payment === "paid" && <p>Awaiting chef acceptance</p>}
         {payment === "refund_failed" && <p role="alert">Refund failed. Contact support with your order ID {order._id}.</p>}

@@ -11,15 +11,15 @@ export default function Overview({ title, action, query, metrics, heading, links
           <p className="text-xs font-bold tracking-widest uppercase text-orange-300 mb-2">Overview</p>
           <h1 className="text-3xl lg:text-4xl tracking-tight break-words">{title}</h1>
         </div>
-        <Link className="flex items-center gap-3 rounded-full bg-orange-600 hover:bg-orange-700 px-5 py-3 font-semibold" to={action[1]}>
+        <Link className="flex items-center gap-3 rounded-full bg-orange-700 hover:bg-orange-800 px-5 py-3 font-semibold" to={action[1]}>
           {action[0]} <FaArrowRight />
         </Link>
       </header>
-      <div className="flex flex-wrap gap-4 items-center">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 items-center">
         {links.map(([label, path]) => (
-          <Link key={path} to={path} className="font-semibold text-orange-800 dark:text-orange-300 hover:underline">{label}</Link>
+          <Link key={path} to={path} className="inline-flex min-h-11 items-center font-semibold text-orange-800 dark:text-orange-300 hover:underline">{label}</Link>
         ))}
-        <button className="ml-auto flex items-center gap-2 text-sm p-2" disabled={query.isFetching} onClick={() => query.refetch()}>
+        <button className="ml-auto flex min-h-11 items-center gap-2 text-sm p-2" disabled={query.isFetching} onClick={() => query.refetch()}>
           <FaSyncAlt className={query.isFetching ? "animate-spin" : ""} /> Refresh
         </button>
       </div>

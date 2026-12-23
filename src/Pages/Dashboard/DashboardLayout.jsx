@@ -264,8 +264,8 @@ const DashboardLayout = () => {
             <ThemeToggle />
             <div className="h-8 w-[1px] bg-gray-200 dark:bg-gray-700 mx-2 hidden sm:block"></div>
             <div className="flex items-center gap-3">
-              <div className="text-right hidden sm:block">
-                <p className="text-sm font-bold dark:text-white leading-none">
+              <div className="min-w-0 text-right hidden sm:block">
+                <p className="max-w-40 truncate text-sm font-bold dark:text-white leading-tight">
                   {dbUser?.displayName}
                 </p>
                 <p className="text-[10px] text-gray-500 font-bold uppercase tracking-tighter">
@@ -282,7 +282,7 @@ const DashboardLayout = () => {
         </header>
 
         {/* Page Content Rendered Here */}
-        <main className="dashboard-content p-3 sm:p-6 xl:p-8 flex-1">
+        <main className="dashboard-content p-3 sm:p-6 xl:p-8 flex-1 text-gray-900 dark:text-gray-100">
           <Motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}

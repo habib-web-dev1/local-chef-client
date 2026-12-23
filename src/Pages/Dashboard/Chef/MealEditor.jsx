@@ -110,7 +110,7 @@ export default function MealEditor({ meal }) {
 
   if (dbUser?.status === "fraud") return <p role="alert">Your account cannot publish or edit meals.</p>;
   return (
-    <div className="mx-auto max-w-4xl p-4 text-gray-950 dark:text-white">
+    <div className="mx-auto max-w-4xl py-4 text-gray-950 dark:text-white">
       <h1 className="mb-6 text-3xl">{meal ? "Edit meal" : "Create a meal"}</h1>
       <form onSubmit={submit}>
         <fieldset disabled={busy} className="min-w-0 space-y-6 font-semibold">
@@ -124,7 +124,7 @@ export default function MealEditor({ meal }) {
             <label>Cuisine<input className={field} name="cuisine" maxLength={100} defaultValue={meal?.cuisine} placeholder="e.g. Bangladeshi" /></label>
             <label>Portion size<input required className={field} name="portion" defaultValue={meal?.portion} placeholder="e.g. 2 servings" /></label>
             <label className="sm:col-span-2">Description<textarea required className={field} rows={3} name="description" maxLength={5000} defaultValue={meal?.description} /></label>
-            <label className="sm:col-span-2">Ingredients, separated by commas<textarea required className={field} name="ingredients" defaultValue={meal?.ingredients?.join(", ")} /></label>
+            <label className="sm:col-span-2">Ingredients, separated by commas<textarea required className={field} name="ingredients" defaultValue={Array.isArray(meal?.ingredients) ? meal.ingredients.join(", ") : meal?.ingredients || ""} /></label>
           </section>
           <section className={group}>
             <h2 className="text-xl sm:col-span-2">Dietary information</h2>
@@ -137,7 +137,7 @@ export default function MealEditor({ meal }) {
               </div>
             </fieldset>
             <label className="sm:col-span-2">Allergens, separated by commas
-              <input className={field} name="allergens" placeholder="e.g. Milk, soy, peanuts" defaultValue={meal?.allergens?.join(", ")} />
+              <input className={field} name="allergens" placeholder="e.g. Milk, soy, peanuts" defaultValue={Array.isArray(meal?.allergens) ? meal.allergens.join(", ") : meal?.allergens || ""} />
               <span className="mt-2 block text-sm font-normal">List known allergens. A blank field displays as information unavailable.</span>
             </label>
           </section>

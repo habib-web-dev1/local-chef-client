@@ -1,3 +1,5 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { MealPhoto } from "../../../Components/Shared/MealParts";
 import { MealPrice, MealTerms } from "../../../Components/Shared/MealOptions";
 import { useEffect, useState } from "react";
 import { motion as Motion } from "framer-motion";
@@ -19,6 +21,7 @@ const ITEMS_PER_PAGE = 10;
 
 const MyMeals = () => {
   useTitle("My Meals");
+  const cache = useQueryClient();
   const [meals, setMeals] = useState([]);
   const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -48,7 +51,7 @@ const MyMeals = () => {
 
   const handleDelete = (id, name) => {
     Swal.fire({
-      title: `Delete "${name}"?`,
+      titleText: "Delete " + name + "?",
       text: "This action cannot be undone!",
       icon: "warning",
       showCancelButton: true,
@@ -63,6 +66,7 @@ const MyMeals = () => {
           if (res.data.success) {
             const remaining = meals.filter(meal => meal._id !== id);
             setMeals(remaining);
+            cache.invalidateQueries();
             setCurrentPage(page => Math.max(1, Math.min(page, Math.ceil(remaining.length / ITEMS_PER_PAGE))));
             Swal.fire("Deleted!", "Your meal has been removed.", "success");
           }
@@ -87,14 +91,14 @@ const MyMeals = () => {
 
   return (
     <Motion.div
-      className="p-4 sm:p-6 bg-gray-50 dark:bg-gray-900 min-h-[50vh]"
+      className="py-4 min-h-[50vh]"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
     >
-      <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-8 border-b pb-3 flex items-center">
-        <FaUtensils className="mr-3 text-orange-600" /> My Listed Meals (
-        {meals.length})
-      </h2>
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold sm:text-3xl">My meals ({meals.length})</h1>
+        <Link to="/dashboard/create-meals" className="inline-flex min-h-11 items-center rounded-xl bg-orange-700 px-4 font-semibold text-white">Create meal</Link>
+      </header>
 
       {meals.length === 0 ? (
         <div className="text-center p-10 bg-white dark:bg-gray-800 rounded-xl shadow-lg">
@@ -107,31 +111,27 @@ const MyMeals = () => {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))] gap-5">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-5">
             {currentMeals.map((meal) => (
               <Motion.div
                 key={meal._id}
                 layout
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border-t-4 border-orange-500 overflow-hidden flex flex-col"
+                className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col"
               >
-                <img
-                  src={meal.foodImage}
-                  alt={meal.foodName}
-                  className="w-full h-48 object-cover"
-                />
+                <div className="aspect-[16/9] overflow-hidden"><MealPhoto meal={meal} /></div>
                 <div className="p-5 flex-grow space-y-3">
                   <h3 className="text-xl font-bold dark:text-white">
                     {meal.foodName}
                   </h3>
                   <MealTerms meal={meal} />
                   <div className="flex flex-wrap gap-2 justify-between items-center text-sm">
-                    <p className="flex items-center text-yellow-500">
+                    <p className="flex items-center text-amber-700 dark:text-amber-300">
                       <FaStar className="mr-1" />{" "}
-                      {meal.reviewsCount ? meal.rating.toFixed(1) : "Not yet rated"}
+                      {meal.reviewsCount ? Number(meal.rating).toFixed(1) : "Not yet rated"}
                     </p>
-                    <p className="text-lg font-extrabold text-green-600 dark:text-green-400">
+                    <p className="text-lg font-extrabold text-green-700 dark:text-green-400">
                       <MealPrice meal={meal} />
                     </p>
                   </div>
@@ -145,14 +145,14 @@ const MyMeals = () => {
                 <div className="p-4 bg-gray-50 dark:bg-gray-700 flex justify-between space-x-3">
                   <Link
                     to={`/dashboard/update-meal/${meal._id}`}
-                    className="flex-1 flex justify-center items-center py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold transition"
+                    className="min-h-11 flex-1 flex justify-center items-center py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold transition"
                   >
                     <FaEdit className="mr-2" /> Update
                   </Link>
                   <button
                     aria-label={`Delete ${meal.foodName}`}
                     onClick={() => handleDelete(meal._id, meal.foodName)}
-                    className="p-3 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition"
+                    className="min-h-11 min-w-11 p-3 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition"
                   >
                     <FaTrashAlt />
                   </button>

@@ -21,7 +21,7 @@ const PaymentSuccess = () => {
   const sessionId = query.get("session_id");
   const orderId = query.get("orderId"); // Make sure this matches your backend success_url
 
-  const { data: verified, isFetching: isVerifying } = useQuery({
+  const { data: verified, refetch, isFetching: isVerifying } = useQuery({
     queryKey: ["paymentVerification", user.uid, orderId, sessionId],
     enabled: Boolean(sessionId && orderId),
     queryFn: async () => {
@@ -49,7 +49,7 @@ const PaymentSuccess = () => {
   // Show a loading state while we update the database
   if (isVerifying) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen">
+      <div className="flex flex-col items-center justify-center min-h-[50vh]">
         <FaSpinner className="animate-spin text-orange-600 text-5xl mb-4" />
         <h2 className="text-xl font-bold">Verifying your payment...</h2>
       </div>
@@ -61,7 +61,8 @@ const PaymentSuccess = () => {
       <div role="alert" className="text-center py-16 dark:text-white">
         <h1>Payment could not be verified</h1>
         <p>Check your orders or contact support before paying again.</p>
-        <Link className="underline" to="/dashboard/my-orders">My orders</Link>
+        {sessionId && orderId && <button className="mr-4 min-h-11 underline" onClick={()=>refetch()}>Retry verification</button>}
+        <Link className="inline-flex min-h-11 items-center underline" to="/dashboard/my-orders">My orders</Link>
       </div>
     );
   }
