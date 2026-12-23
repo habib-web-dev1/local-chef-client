@@ -35,7 +35,7 @@ function Reviews({ meal }) {
       reset();
       setNotice("Thanks for sharing your review.");
       const affected = ["dish", "meal-reviews", "menu", "discovery", "related", "recent-reviews",
-        "marketplace-summary", "top-chefs", "meal-favorites"];
+        "marketplace-summary", "top-chefs", "storefronts", "meal-favorites"];
       await cache.invalidateQueries({ predicate: query => affected.includes(query.queryKey[0]) });
     } catch (error) {
       setNotice(error.response?.data?.message || "Unable to post your review. Please try again.");
@@ -112,7 +112,7 @@ export default function MealDetails() {
     </main>
   );
 
-  const chef = meal.chef?.name || meal.chefName;
+  const chef = meal.storeName || meal.chef?.name || meal.chefName;
   const available = meal.stock !== 0 && (!meal.status || meal.status === "available") && Number.isFinite(meal.price);
   const ingredients = Array.isArray(meal.ingredients) ? meal.ingredients.filter(Boolean) : [];
   return (
@@ -125,7 +125,7 @@ export default function MealDetails() {
         <div className="min-w-0 space-y-5 lg:py-4">
           {category && <Link className="inline-block rounded-full bg-orange-100 px-4 py-2 text-sm font-semibold capitalize text-orange-900" to={"/meals?category=" + encodeURIComponent(category)}>{category}</Link>}
           <h1 className="text-3xl tracking-tight sm:text-4xl xl:text-5xl">{meal.foodName}</h1>
-          {chef && <p>Prepared by <Link className="font-semibold underline underline-offset-4" to={"/meals?chef=" + encodeURIComponent(chef)}>{chef}</Link></p>}
+          {chef && <p>Prepared by <Link className="font-semibold underline underline-offset-4" to={meal.storeId ? "/chefs/" + meal.storeId : "/meals?chef=" + encodeURIComponent(chef)}>{chef}</Link></p>}
           <MealFacts meal={meal} />
           <MealTerms meal={meal} />
           {meal.description && <p className="leading-relaxed text-gray-700 dark:text-gray-200">{meal.description}</p>}

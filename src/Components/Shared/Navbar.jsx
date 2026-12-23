@@ -44,12 +44,14 @@ const Navbar = () => {
   const guestNavLinks = [
     { path: "/", name: "Home", icon: FaHome },
     { path: "/meals", name: "All Meals", icon: FaListAlt },
+    { path: "/chefs", name: "Chefs", icon: FaUtensils },
     { path: "/about", name: "About", icon: FaInfoCircle },
   ];
 
   const userNavLinks = [
     { path: "/", name: "Home", icon: FaHome },
     { path: "/meals", name: "All Meals", icon: FaListAlt },
+    { path: "/chefs", name: "Chefs", icon: FaUtensils },
     { path: "/about", name: "About", icon: FaInfoCircle },
     { path: "/dashboard", name: "Dashboard", icon: FaColumns },
     { path: "/dashboard/my-orders", name: "My Orders", icon: FaClipboardList },
@@ -58,7 +60,7 @@ const Navbar = () => {
   const navLinks = user ? userNavLinks : guestNavLinks;
 
   const linkClasses = ({ isActive }) =>
-    `flex items-center px-4 py-2.5 rounded-xl font-semibold ${
+    `flex items-center px-3 py-2.5 rounded-xl font-semibold ${
       patterns.transition
     } ${
       isActive

@@ -12,7 +12,7 @@ export default function TopChefs() {
   });
   return (
     <section className="mx-auto max-w-7xl px-5 py-14">
-      <h2 className="mb-8 text-3xl tracking-tight dark:text-white">Meet the chefs</h2>
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-3"><h2 className="text-3xl tracking-tight dark:text-white">Meet the chefs</h2><Link className="py-2 font-bold text-orange-800 underline dark:text-orange-300" to="/chefs">View all chefs</Link></div>
       {isError ? <button onClick={() => refetch()} className="underline">Retry loading chefs</button>
         : isPending ? <p role="status">Loading chefs...</p>
         : data.length ? (
@@ -27,7 +27,7 @@ export default function TopChefs() {
                   {chef.totalMeals} {chef.totalMeals === 1 ? "meal" : "meals"}
                   {chef.reviewsCount ? <><FaStar className="text-amber-500" />{chef.rating.toFixed(1)} ({chef.reviewsCount})</> : " / Not yet rated"}
                 </p>
-                <Link to={"/meals?chef=" + encodeURIComponent(chef.displayName)} className="mt-auto rounded-xl bg-orange-700 px-5 py-3 font-semibold text-white hover:bg-orange-800">View menu</Link>
+                <Link to={"/chefs/" + chef._id} className="mt-auto rounded-xl bg-orange-700 px-5 py-3 font-semibold text-white hover:bg-orange-800">Visit kitchen</Link>
               </article>
             ))}
           </div>

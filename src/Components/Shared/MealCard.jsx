@@ -6,7 +6,7 @@ import { FavoriteButton, MealFacts, MealPhoto } from "./MealParts";
 
 export default function MealCard({ meal, horizontal = false }) {
   const path = "/meal/" + meal._id;
-  const chef = meal.chef?.name || meal.chefName;
+  const chef = meal.storeName || meal.chef?.name || meal.chefName;
   const available = meal.stock !== 0 && (!meal.status || meal.status === "available");
   const layout = horizontal ? "@[32rem]:flex-row" : "";
   const media = horizontal ? "@[32rem]:aspect-auto @[32rem]:w-2/5 @[32rem]:shrink-0" : "";
@@ -22,7 +22,7 @@ export default function MealCard({ meal, horizontal = false }) {
       <div className="flex min-w-0 grow flex-col gap-3 p-5">
         <div>
           <h3 className="text-xl tracking-tight"><Link className="line-clamp-2 hover:underline" title={meal.foodName} to={path}>{meal.foodName}</Link></h3>
-          {chef && <p className="mt-1 truncate text-sm text-gray-600 dark:text-gray-300" title={chef}>By {chef}</p>}
+          {chef && <p className="mt-1 truncate text-sm text-gray-600 dark:text-gray-300" title={chef}>By {meal.storeId ? <Link className="underline underline-offset-2" to={"/chefs/" + meal.storeId}>{chef}</Link> : chef}</p>}
         </div>
         <MealLabels meal={meal} compact />
         {meal.description && <p className="line-clamp-2 text-sm leading-relaxed text-gray-600 dark:text-gray-300">{meal.description}</p>}

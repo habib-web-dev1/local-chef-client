@@ -9,6 +9,7 @@ import ChefRoute from "./ChefRoute";
 import PrivateRoute from "./PrivateRoute";
 import MainLayout from "../Layouts/MainLayout";
 
+const Chefs = lazy(() => import("../Pages/Chefs"));
 const Cart = lazy(() => import("../Pages/Cart"));
 const About = lazy(() => import("../Pages/About"));
 const Contact = lazy(() => import("../Pages/Contact"));
@@ -50,6 +51,8 @@ const router = createBrowserRouter([
       { path: "/terms", element: <TermsOfService /> },
       { path: "/login", element: <Login /> },
       { path: "/register", element: <Register /> },
+      { path: "/chefs", element: <Chefs /> },
+      { path: "/chefs/:id", element: <Chefs /> },
       { path: "/cart", element: <Cart /> },
       { path: "/meals", element: <MealsPage /> },
       {
