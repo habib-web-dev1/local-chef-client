@@ -138,7 +138,7 @@ export default function OrderBoard({ chef = false }) {
         <div className="flex flex-wrap gap-x-4 gap-y-1 rounded-xl bg-gray-50 p-3 text-sm dark:bg-gray-900">
           {order.items ? <ul className="w-full space-y-2">
             {order.items.map(item => <li key={item.mealId} className="flex flex-wrap justify-between gap-2">
-              <span>{item.quantity} x {item.mealName} {item.discountPercent > 0 && "(" + item.discountPercent + "% off)"}</span>
+              <span>{item.quantity} x <Link className="underline underline-offset-2" to={"/meal/" + item.mealId}>{item.mealName}</Link> {item.discountPercent > 0 && "(" + item.discountPercent + "% off)"}</span>
               <strong>{money(item.lineTotal)}</strong>
             </li>)}
           </ul> : <span>Qty {order.quantity}{order.unitPrice != null && " x " + money(order.unitPrice)}</span>}

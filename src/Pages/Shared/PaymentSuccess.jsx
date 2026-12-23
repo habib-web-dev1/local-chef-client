@@ -96,7 +96,7 @@ const PaymentSuccess = () => {
           className="text-xl text-gray-600 dark:text-gray-400 mb-6"
           variants={itemVariants}
         >
-          Payment received. Track your order to see when the chef accepts it.
+          Payment received. Each chef accepts and delivers their part of your order separately.
         </Motion.p>
 
         {/* Display Order Details */}
@@ -105,7 +105,7 @@ const PaymentSuccess = () => {
           variants={itemVariants}
         >
           <p className="flex flex-wrap gap-2 justify-between">
-            <span>Order ID:</span>
+            <span>Checkout reference</span>
             <span className="break-all font-mono text-sm font-bold">{orderId}</span>
           </p>
           <p className="flex flex-wrap gap-2 justify-between text-sm">
@@ -119,7 +119,7 @@ const PaymentSuccess = () => {
           variants={itemVariants}
         >
           <Link to="/dashboard/my-orders" className="flex items-center justify-center px-4 py-3 bg-orange-600 text-white font-bold rounded-lg shadow-md hover:bg-orange-700 transition-colors w-full sm:w-auto">
-              <FaClipboardList className="mr-2" /> Track My Order
+              <FaClipboardList className="mr-2" /> Track orders
           </Link>
           <Link to="/" className="flex items-center justify-center px-4 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg font-bold hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors w-full sm:w-auto">
               <FaHome className="mr-2" /> Back to Home

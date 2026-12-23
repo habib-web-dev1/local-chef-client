@@ -117,6 +117,7 @@ export default function Cart() {
       </section>
       <form className={panel + " min-w-0 space-y-4"} onSubmit={checkout}>
         <h2 className="text-xl font-bold">Order summary</h2>
+        {groups.size > 1 && <p className="text-sm font-semibold">One payment for {groups.size} separate chef orders</p>}
         <div className="flex justify-between gap-2"><span>Meals</span>{money((subtotal + savings) / 100)}</div>
         {savings > 0 && <div className="flex justify-between gap-2 text-emerald-700 dark:text-emerald-300"><span>Discounts</span>-{money(savings / 100)}</div>}
         {[...groups].map(([uid, g]) => <div className="flex justify-between gap-2" key={uid}><span>Delivery / {g.name}</span>{money(g.fee / 100)}</div>)}
