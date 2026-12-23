@@ -28,10 +28,10 @@ const AuthProvider = ({ children }) => {
     return pendingProfile.current.request;
   };
 
-  const saveUserToDb = async ({ displayName, photoURL, address }) => {
+  const saveUserToDb = async ({ displayName, photoURL, address, bio, specialty }) => {
     // Registration can complete before the sign-in observer has finished.
     await loadProfile(auth.currentUser);
-    const { data } = await api.patch("/users/profile", { displayName, photoURL, address });
+    const { data } = await api.patch("/users/profile", { displayName, photoURL, address, bio, specialty });
     setDbUser(data.user);
     return data.user;
   };

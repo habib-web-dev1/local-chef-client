@@ -1,9 +1,11 @@
+import useAuth from "../../../Hooks/useAuth";
 import { useState } from "react";
 import { FaClock, FaUtensils, FaCheckCircle } from "react-icons/fa";
 import Overview, { OrderRows } from "../Overview";
 import { useOverview } from "../useOverview";
 
 export default function ChefOverview() {
+  const { dbUser } = useAuth();
   const query = useOverview("/orders/chef-requests");
   const [filter, setFilter] = useState("Active");
   const orders = query.data || [];
@@ -19,7 +21,7 @@ export default function ChefOverview() {
   return (
     <Overview title="Your kitchen" query={query}
       action={["Manage requests", "order-requests"]}
-      links={[["Add a meal", "create-meals"], ["My menu", "my-meals"]]}
+      links={[["Add a meal", "create-meals"], ["My menu", "my-meals"], ...(dbUser?._id ? [["View storefront", "/chefs/" + dbUser._id]] : [])]}
       metrics={[
         ["Ready to accept", pending.filter(o => o.payment?.status === "paid").length, FaClock],
         ["In progress", accepted.length, FaUtensils],

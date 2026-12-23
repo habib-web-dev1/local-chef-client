@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 import {
   FaUser,
   FaEnvelope,
@@ -11,7 +13,6 @@ import {
   FaEdit,
   FaTimesCircle,
   FaCheckCircle,
-  FaStar,
   FaQuoteLeft,
   FaUserShield,
   FaIdBadge,
@@ -23,20 +24,22 @@ import Swal from "sweetalert2";
 
 const MyProfile = () => {
   useTitle("My Profile");
-  const { user, dbUser, loading, updateUserProfile } = useAuth();
+  const { user, dbUser, loading, updateUserProfile, saveUserToDb } = useAuth();
+  const cache = useQueryClient();
   const axiosSecure = useAxiosSecure();
   const [isEditing, setIsEditing] = useState(false);
 
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { isSubmitting },
     reset,
   } = useForm({
     defaultValues: {
       name: user?.displayName || "",
       photoURL: user?.photoURL || "",
       address: dbUser?.address || "",
+      specialty: dbUser?.specialty || "",
       bio: dbUser?.chefDetails?.bio || "",
     },
   });
@@ -47,6 +50,7 @@ const MyProfile = () => {
         name: dbUser.displayName || user?.displayName,
         photoURL: dbUser.photoURL || user?.photoURL,
         address: dbUser.address || "",
+        specialty: dbUser.specialty || "",
         bio: dbUser.chefDetails?.bio || "",
       });
     }
@@ -66,14 +70,16 @@ const MyProfile = () => {
       await updateUserProfile(data.name, data.photoURL);
 
       // 2. Update MongoDB Profile
-      const response = await axiosSecure.patch("/users/profile", {
+      const saved = await saveUserToDb({
         displayName: data.name,
         photoURL: data.photoURL,
         address: data.address,
         bio: data.bio || "",
+        specialty: dbUser?.role === "chef" ? data.specialty || "" : undefined,
       });
 
-      if (response.data.user) {
+      if (saved) {
+        cache.invalidateQueries();
         Swal.fire({
           title: "Profile Updated!",
           text: "Your changes have been saved successfully.",
@@ -83,9 +89,7 @@ const MyProfile = () => {
         });
         setIsEditing(false);
 
-        // Optional: If your AuthProvider doesn't auto-refresh dbUser,
-        // you might need a refresh function here or reload the page
-        // window.location.reload();
+
       }
     } catch (error) {
       console.error("Update failed:", error);
@@ -139,8 +143,8 @@ const MyProfile = () => {
   const inputClass = `w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent outline-none transition-all focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 disabled:bg-gray-50 dark:disabled:bg-gray-800 disabled:text-gray-400 dark:text-white`;
 
   return (
-    <motion.div
-      className="bg-white dark:bg-gray-800 p-6 md:p-10 rounded-2xl shadow-2xl border border-gray-100 dark:border-gray-700"
+    <Motion.div
+      className="min-w-0 [overflow-wrap:anywhere] bg-white dark:bg-gray-800 p-4 sm:p-6 md:p-10 rounded-2xl shadow-2xl border border-gray-100 dark:border-gray-700"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
     >
@@ -159,13 +163,14 @@ const MyProfile = () => {
           <div className="flex gap-2">
             <button
               type="submit"
+              disabled={isSubmitting}
               form="profile-form"
               className="bg-green-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-green-700 flex items-center gap-2"
             >
               <FaCheckCircle /> Save
             </button>
             <button
-              onClick={() => setIsEditing(false)}
+              onClick={() => { reset(); setIsEditing(false); }}
               className="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-bold hover:bg-gray-300 flex items-center gap-2"
             >
               <FaTimesCircle /> Cancel
@@ -295,6 +300,15 @@ const MyProfile = () => {
 
             {(dbUser?.role === "chef" || dbUser?.role === "admin") && (
               <div className="space-y-2">
+                {dbUser.role === "chef" && <>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label htmlFor="specialty" className="font-semibold dark:text-white">Kitchen specialty</label>
+                    <Link className="font-semibold text-orange-800 underline dark:text-orange-300" to={"/chefs/" + dbUser._id}>View storefront</Link>
+                  </div>
+                  <input id="specialty" {...register("specialty")} disabled={!isEditing} maxLength={100}
+                    placeholder="What do you cook best?" className={inputClass} />
+                  <p className="pb-3 text-sm text-gray-600 dark:text-gray-300">Your name, photo, specialty and bio appear on your public storefront.</p>
+                </>}
                 <label htmlFor="bio" className="text-xs font-black uppercase text-gray-600 dark:text-gray-300 ml-1 flex items-center gap-2">
                   <FaQuoteLeft className="text-[10px]" /> Professional Bio
                 </label>
@@ -310,7 +324,7 @@ const MyProfile = () => {
           </form>
         </div>
       </div>
-    </motion.div>
+    </Motion.div>
   );
 };
 
