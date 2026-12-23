@@ -8,11 +8,11 @@ export default function ChefOverview() {
   const [filter, setFilter] = useState("Active");
   const orders = query.data || [];
   const pending = orders.filter(order => order.status === "pending");
-  const accepted = orders.filter(order => order.status === "accepted");
+  const accepted = orders.filter(order => ["accepted", "processing", "out_for_delivery"].includes(order.status));
   const queues = {
     Active: [...pending, ...accepted],
     Pending: pending,
-    Accepted: accepted,
+    "In progress": accepted,
     Recent: orders,
   };
 
@@ -21,8 +21,8 @@ export default function ChefOverview() {
       action={["Manage requests", "order-requests"]}
       links={[["Add a meal", "create-meals"], ["My menu", "my-meals"]]}
       metrics={[
-        ["Awaiting response", pending.length, FaClock],
-        ["Accepted", accepted.length, FaUtensils],
+        ["Ready to accept", pending.filter(o => o.payment?.status === "paid").length, FaClock],
+        ["In progress", accepted.length, FaUtensils],
         ["Delivered", orders.filter(o => o.status === "delivered").length, FaCheckCircle],
       ]}
       heading="Order queue">

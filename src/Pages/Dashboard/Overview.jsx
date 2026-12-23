@@ -58,7 +58,7 @@ export function OrderRows({ orders, chef = false }) {
             {chef ? order.userName : new Date(order.createdAt).toLocaleDateString()} / Qty {order.quantity}
           </p>
         </div>
-        <span className="capitalize text-sm rounded-full px-3 py-1 bg-orange-50 text-orange-900">{order.status}</span>
+        <span className="capitalize text-sm rounded-full px-3 py-1 bg-orange-50 text-orange-900">{order.status?.replaceAll("_", " ")} / {order.payment?.status?.replaceAll("_", " ")}</span>
         <strong>{money(order.totalPrice)}</strong>
       </Link>
     </li>
