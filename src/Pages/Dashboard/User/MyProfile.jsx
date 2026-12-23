@@ -32,7 +32,7 @@ const MyProfile = () => {
   const {
     register,
     handleSubmit,
-    formState: { isSubmitting },
+    formState: { isSubmitting, errors },
     reset,
   } = useForm({
     defaultValues: {
@@ -67,12 +67,12 @@ const MyProfile = () => {
   const onSubmit = async (data) => {
     try {
       // 1. Update Firebase Auth Profile first
-      await updateUserProfile(data.name, data.photoURL);
+      await updateUserProfile(data.name.trim(), data.photoURL?.trim() || null);
 
       // 2. Update MongoDB Profile
       const saved = await saveUserToDb({
-        displayName: data.name,
-        photoURL: data.photoURL,
+        displayName: data.name.trim(),
+        photoURL: data.photoURL?.trim() || "",
         address: data.address,
         bio: data.bio || "",
         specialty: dbUser?.role === "chef" ? data.specialty || "" : undefined,
@@ -185,7 +185,7 @@ const MyProfile = () => {
           <div className="relative">
             <img
               src={
-                user?.photoURL ||
+                dbUser?.photoURL || user?.photoURL ||
                 "https://i.ibb.co/bc99vPX/user-placeholder.png"
               }
               alt="Profile"
@@ -195,7 +195,7 @@ const MyProfile = () => {
 
           <div className="mt-6 space-y-3 w-full">
             <h3 className="text-2xl font-black dark:text-white uppercase tracking-tight">
-              {user?.displayName}
+              {dbUser?.displayName || user?.displayName}
             </h3>
             <p className="text-gray-500 font-medium">{user?.email}</p>
 
@@ -263,18 +263,19 @@ const MyProfile = () => {
                 <label htmlFor="name" className="text-xs font-black uppercase text-gray-600 dark:text-gray-300 ml-1">
                   Full Name
                 </label>
+                {errors.name && <p role="alert" className="text-red-600 dark:text-red-300">Enter your full name.</p>}
                 <input id="name"
-                  {...register("name", { required: true })}
+                  {...register("name", { validate: value => !!value?.trim() })}
                   disabled={!isEditing}
                   className={inputClass}
                 />
               </div>
               <div className="space-y-2">
                 <label htmlFor="photoURL" className="text-xs font-black uppercase text-gray-600 dark:text-gray-300 ml-1">
-                  Photo URL
+                  Photo URL (optional)
                 </label>
                 <input id="photoURL"
-                  {...register("photoURL", { required: true })}
+                  {...register("photoURL")}
                   disabled={!isEditing}
                   className={inputClass}
                 />
@@ -283,14 +284,14 @@ const MyProfile = () => {
 
             <div className="space-y-2">
               <label htmlFor="address" className="text-xs font-black uppercase text-gray-600 dark:text-gray-300 ml-1">
-                Delivery Address
+                Delivery Address (optional)
               </label>
               <div className="relative flex items-center">
                 <div className="absolute left-4 pointer-events-none">
                   <FaMapMarkerAlt className="text-orange-500" />
                 </div>
                 <input id="address"
-                  {...register("address", { required: true })}
+                  {...register("address")}
                   disabled={!isEditing}
                   className={`${inputClass} pl-12`}
                   placeholder="Your current location..."
