@@ -1,3 +1,4 @@
+import { AddToCart } from "../Components/Shared/CartActions";
 import { MealGallery, MealLabels, MealPrice, MealTerms } from "../Components/Shared/MealOptions";
 import { Link, useParams } from "react-router";
 import { useForm } from "react-hook-form";
@@ -131,6 +132,7 @@ export default function MealDetails() {
           <MealLabels meal={meal} />
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-orange-50 p-4 dark:bg-gray-800">
             <span className="text-3xl"><MealPrice meal={meal} /></span>
+            {available && <AddToCart meal={meal} />}
             {available ? <Link to={"/order/" + id} state={{ meal }} className={action}>
               <FaShoppingBag aria-hidden /> Order now
             </Link> : <p>Currently unavailable</p>}

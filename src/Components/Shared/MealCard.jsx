@@ -1,3 +1,4 @@
+import { AddToCart } from "./CartActions";
 import { MealLabels, MealPrice, MealTerms } from "./MealOptions";
 import { Link } from "react-router";
 import { FaArrowRight } from "react-icons/fa";
@@ -28,6 +29,7 @@ export default function MealCard({ meal, horizontal = false }) {
         <div className="mt-auto pt-1"><MealFacts meal={meal} /><MealTerms meal={meal} /></div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-4 dark:border-gray-700">
           <span className="text-xl font-bold tabular-nums"><MealPrice meal={meal} /></span>
+          {available && <AddToCart meal={meal} />}
           <Link to={path} aria-label={"View details for " + meal.foodName}
             className="inline-flex items-center gap-2 rounded-xl bg-orange-700 px-4 py-3 text-sm font-semibold text-white hover:bg-orange-800">
             View details <FaArrowRight aria-hidden size={12} />

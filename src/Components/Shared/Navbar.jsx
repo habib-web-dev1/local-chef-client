@@ -1,3 +1,4 @@
+import { CartLink } from "./CartActions";
 import { useState, useRef, useEffect } from "react";
 import { Link, NavLink } from "react-router";
 import {
@@ -16,7 +17,7 @@ import {
   FaClipboardList,
   FaInfoCircle,
 } from "react-icons/fa";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import ThemeToggle from "./ThemeToggle";
 import useAuth from "../../Hooks/useAuth";
 import Button from "../UI/Button";
@@ -74,11 +75,11 @@ const Navbar = () => {
     <nav onKeyDown={event => { if (event.key === "Escape") { setIsOpen(false); setIsProfileDropdownOpen(false); } }} className="[overflow-wrap:anywhere] sticky top-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-100 dark:border-gray-800">
       <div className="max-w-7xl mx-auto px-4 h-20 flex justify-between items-center">
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-2 group">
+        <Link to="/" aria-label="Local Chef home" className="flex items-center gap-2 group">
           <div className="bg-orange-600 p-2 rounded-lg group-hover:rotate-12 transition-transform">
             <FaUtensils className="text-white text-xl" />
           </div>
-          <span className="text-xl sm:text-2xl font-black tracking-tighter dark:text-white">
+          <span className="hidden min-[380px]:inline text-xl sm:text-2xl font-black tracking-tighter dark:text-white">
             LOCAL<span className="text-orange-600">CHEF</span>
           </span>
         </Link>
@@ -93,7 +94,8 @@ const Navbar = () => {
         </div>
 
         {/* Action Area */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1 sm:gap-3">
+          <CartLink />
           <ThemeToggle />
 
           {user ? (
@@ -127,7 +129,7 @@ const Navbar = () => {
               {/* Dropdown Menu */}
               <AnimatePresence>
                 {isProfileDropdownOpen && (
-                  <motion.div
+                  <Motion.div
                     initial={{ opacity: 0, y: -10, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -10, scale: 0.95 }}
@@ -193,7 +195,7 @@ const Navbar = () => {
                         Sign Out
                       </button>
                     </div>
-                  </motion.div>
+                  </Motion.div>
                 )}
               </AnimatePresence>
             </div>
@@ -227,7 +229,7 @@ const Navbar = () => {
       {/* Mobile Menu Drawer */}
       <AnimatePresence>
         {isOpen && (
-          <motion.div
+          <Motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
@@ -294,7 +296,7 @@ const Navbar = () => {
                 </div>
               )}
             </div>
-          </motion.div>
+          </Motion.div>
         )}
       </AnimatePresence>
     </nav>

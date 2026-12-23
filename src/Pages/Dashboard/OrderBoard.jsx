@@ -65,10 +65,11 @@ export default function OrderBoard({ chef = false }) {
   async function act(order, status, label) {
     if (busy) return;
     const id = order._id;
-    if (status !== "pay") {
+    const shared = order.checkoutCount > 1 && order.payment?.status === "unpaid";
+    if (status !== "pay" || shared) {
       const confirmed = await Swal.fire({
         title: label + "?",
-        text: status === "cancelled" && order.payment?.status === "paid"
+        text: shared ? "This applies to all " + order.checkoutCount + " chef orders in this checkout." : status === "cancelled" && order.payment?.status === "paid"
           ? "This cancels the order and requests a full refund of " + money(order.totalPrice) + "."
           : order.mealName,
         showCancelButton: true, confirmButtonText: label, cancelButtonText: "Go back",
@@ -123,7 +124,7 @@ export default function OrderBoard({ chef = false }) {
           {order.mealImage && <img className="size-16 rounded-2xl object-cover" src={order.mealImage} alt="" />}
           <div className="min-w-0 flex-1 basis-40">
             <p className="text-xs text-gray-500 dark:text-gray-300">#{order._id.slice(-8)} / {date(order.createdAt)}</p>
-            <h2 className="text-lg font-bold">{order.mealName}</h2>
+            <h2 className="text-lg font-bold">{order.items?.length > 1 ? order.items.length + " dishes from " + order.chefName : order.mealName}</h2>
             <p className="text-sm">{chef ? order.userName || order.userEmail : order.chefName}</p>
           </div>
           <div>
@@ -135,19 +136,25 @@ export default function OrderBoard({ chef = false }) {
           </div>
         </header>
         <div className="flex flex-wrap gap-x-4 gap-y-1 rounded-xl bg-gray-50 p-3 text-sm dark:bg-gray-900">
-          <span>Qty {order.quantity}{order.unitPrice != null && " x " + money(order.unitPrice)}</span>
+          {order.items ? <ul className="w-full space-y-2">
+            {order.items.map(item => <li key={item.mealId} className="flex flex-wrap justify-between gap-2">
+              <span>{item.quantity} x {item.mealName} {item.discountPercent > 0 && "(" + item.discountPercent + "% off)"}</span>
+              <strong>{money(item.lineTotal)}</strong>
+            </li>)}
+          </ul> : <span>Qty {order.quantity}{order.unitPrice != null && " x " + money(order.unitPrice)}</span>}
           {order.discountPercent > 0 && <span>{order.discountPercent}% off included</span>}
           {order.deliveryFee != null && <span>Delivery {money(order.deliveryFee)}</span>}
         </div>
         <Timeline order={order} />
         {chef && <p className="text-sm">{order.userEmail}<br />{order.shippingAddress || "No delivery address"}</p>}
+        {order.checkoutCount > 1 && <p className="text-sm">Shared checkout #{order.checkoutId.slice(-8)}</p>}
         {active && payment === "unpaid" && <p>Awaiting payment</p>}
         {pending && payment === "paid" && <p>Awaiting chef acceptance</p>}
         {payment === "refund_failed" && <p role="alert">Refund failed. Contact support with your order ID {order._id}.</p>}
         <div className="flex flex-wrap items-center gap-3">
-          {!chef && active && payment === "unpaid" && action("pay", "Pay now")}
+          {!chef && active && payment === "unpaid" && action("pay", order.checkoutCount > 1 ? "Pay all " + money(order.checkoutTotal) : "Pay now")}
           {chef && active && payment === "paid" && action(stages[index + 1], actions[index])}
-          {pending && action("cancelled", chef ? "Decline order" : "Cancel order", secondary)}
+          {pending && !(chef && order.checkoutCount > 1 && payment === "unpaid") && action("cancelled", chef ? "Decline order" : order.checkoutCount > 1 && payment === "unpaid" ? "Cancel all" : "Cancel order", secondary)}
           {payment === "refund_pending" && action("cancelled", "Check refund", secondary)}
           {!chef && index === 4 && order.mealId && <Link className={secondary} to={"/meal/" + order.mealId}>Order again</Link>}
         </div>

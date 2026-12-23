@@ -1,0 +1,134 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { useQueries, useQueryClient } from "@tanstack/react-query";
+import { FaMinus, FaPlus, FaTrash } from "react-icons/fa";
+import useCart from "../Hooks/useCart";
+import useAuth from "../Hooks/useAuth";
+import useAxiosSecure from "../Hooks/useAxiosSecure";
+import useTitle from "../Hooks/useTitle";
+import { money } from "./Dashboard/useOverview";
+import { MealPrice } from "../Components/Shared/MealOptions";
+
+const panel = "rounded-3xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6 dark:border-gray-700 dark:bg-gray-900";
+const control = "grid size-11 place-items-center rounded-xl bg-gray-100 hover:bg-orange-100 disabled:opacity-40 dark:bg-gray-800 dark:hover:bg-gray-700";
+const field = "mt-2 block w-full rounded-xl border border-gray-300 bg-transparent p-3 dark:border-gray-600";
+const button = "flex w-full justify-center rounded-xl bg-orange-700 p-4 font-bold text-white hover:bg-orange-800 disabled:opacity-50";
+const cents = n => Math.round(n * 100);
+
+export default function Cart() {
+  useTitle("Shopping cart");
+  const { items, requestId, setQuantity, clear } = useCart();
+  const { user, loading } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
+  const api = useAxiosSecure();
+  const cache = useQueryClient();
+  const queries = useQueries({ queries: items.map(({ mealId }) => ({
+    queryKey: ["cartMeal", mealId], retry: 1, refetchOnWindowFocus: false,
+    queryFn: async ({ signal }) => (await api.get("/meals/" + mealId, { signal })).data,
+  })) });
+  const groups = new Map();
+  let subtotal = 0, savings = 0, blocked = false;
+  const lines = items.map(({ mealId, quantity }, index) => {
+    const { data: meal, isError, isPending } = queries[index];
+    const available = !isError && meal?.chef?.uid && (!meal.status || meal.status === "available") &&
+      Number.isFinite(meal.price) && (meal.stock == null || meal.stock >= quantity);
+    if (!available) blocked = true;
+    if (meal && !isError) {
+      const key = meal.chef?.uid;
+      const fee = cents(meal.deliveryFee ?? 0);
+      groups.set(key, { name: meal.chef?.name || "Local chef", fee: Math.max(groups.get(key)?.fee || 0, fee) });
+      subtotal += cents(meal.price) * quantity;
+      savings += (cents(meal.listPrice ?? meal.price) - cents(meal.price)) * quantity;
+    }
+    return { meal, quantity, mealId, available, isPending, isError };
+  });
+  const delivery = [...groups.values()].reduce((sum, g) => sum + g.fee, 0);
+  const total = (subtotal + delivery) / 100;
+
+  async function checkout(event) {
+    event.preventDefault();
+    if (!user || blocked || busy) return;
+    const form = new FormData(event.currentTarget);
+    const address = form.get("address").trim();
+    const phone = form.get("phone").trim();
+    if (!address || phone.replace(/\D/g, "").length < 7) return setError("Enter a delivery address and contact number.");
+    setBusy(true);
+    setError("");
+    try {
+      const { data } = await api.post("/orders", {
+        requestId, expectedTotal: total, shippingAddress: address + " | Phone: " + phone,
+        items: lines.map(({ mealId, meal, quantity }) => ({
+          mealId, quantity, price: meal.price, deliveryFee: meal.deliveryFee ?? 0, chefUid: meal.chef.uid,
+        })),
+      });
+      clear();
+      cache.invalidateQueries();
+      try {
+        const session = await api.post("/payment/create-checkout-session", { orderId: data.order._id });
+        if (!session.data.url) throw new Error();
+        window.location.assign(session.data.url);
+      } catch {
+        navigate("/dashboard/my-orders");
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || "Check My Orders before retrying.");
+      await Promise.all(queries.map(q => q.refetch()));
+      setBusy(false);
+    }
+  }
+
+  return <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 text-gray-950 dark:text-white sm:px-8 [overflow-wrap:anywhere]">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h1 className="text-3xl font-black sm:text-4xl">Your cart</h1>
+      <Link className="py-3 font-bold text-orange-800 underline dark:text-orange-300" to="/meals">Browse meals</Link>
+    </div>
+    {busy && <p role="status">Opening Stripe Checkout...</p>}
+    {!items.length ? !busy && <section className={panel}><h2 className="text-xl font-bold">Your cart is empty</h2>
+      <p className="mt-2">Add dishes from the menu to start your order.</p></section> :
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <section className="min-w-0 space-y-4" aria-label="Cart items">
+        {lines.map(({ meal, mealId, quantity, available, isPending, isError }, index) => (
+          <article key={mealId} className={panel}>
+            <div className="flex flex-wrap items-center gap-4">
+              {meal?.foodImage && <img className="size-20 rounded-2xl object-cover sm:size-24" src={meal.foodImage} alt="" />}
+              <div className="min-w-0 flex-1 basis-36">
+                <p className="text-sm opacity-75">{meal?.chef?.name}</p>
+                <h2 className="my-1 text-lg font-bold">{meal ? <Link to={"/meal/" + mealId}>{meal.foodName}</Link> : isPending ? "Checking availability..." : "Meal unavailable"}</h2>
+                {meal && <MealPrice meal={meal} />}
+              </div>
+              <button type="button" className={control} disabled={busy} aria-label={"Remove " + (meal?.foodName || "meal")} onClick={() => setQuantity(mealId, 0)}><FaTrash /></button>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-4">
+                <button className={control} aria-label={"Decrease " + meal?.foodName} disabled={busy || quantity <= 1} onClick={() => setQuantity(mealId, quantity - 1)}><FaMinus /></button>
+                <strong>{quantity}</strong>
+                <button className={control} aria-label={"Increase " + meal?.foodName} disabled={busy || !available || quantity >= Math.min(99, meal?.stock ?? 99)} onClick={() => setQuantity(mealId, quantity + 1)}><FaPlus /></button>
+              </div>
+              {meal && <strong>{money(cents(meal.price) * quantity / 100)}</strong>}
+            </div>
+            {!available && !isPending && <p role="alert" className="mt-3 text-red-700 dark:text-red-300">
+              {meal?.stock > 0 && meal.stock < quantity ? "Only " + meal.stock + " left. Reduce the quantity." : "Unavailable. Remove this item to continue."}
+              {isError && <button className="ml-2 underline" onClick={() => queries[index].refetch()}>Retry</button>}
+            </p>}
+          </article>
+        ))}
+      </section>
+      <form className={panel + " min-w-0 space-y-4"} onSubmit={checkout}>
+        <h2 className="text-xl font-bold">Order summary</h2>
+        <div className="flex justify-between gap-2"><span>Meals</span>{money((subtotal + savings) / 100)}</div>
+        {savings > 0 && <div className="flex justify-between gap-2 text-emerald-700 dark:text-emerald-300"><span>Discounts</span>-{money(savings / 100)}</div>}
+        {[...groups].map(([uid, g]) => <div className="flex justify-between gap-2" key={uid}><span>Delivery / {g.name}</span>{money(g.fee / 100)}</div>)}
+        <p className="text-sm opacity-75">Each chef delivers separately. Only the highest delivery fee per chef applies.</p>
+        <div aria-live="polite" className="flex justify-between gap-2 border-t border-gray-300 pt-4 text-xl font-bold"><span>Total</span>{blocked ? "Pending" : money(total)}</div>
+        {user ? <>
+          <label className="block">Delivery address<textarea required name="address" maxLength={480} autoComplete="street-address" className={field} /></label>
+          <label className="block">Contact phone<input required name="phone" type="tel" autoComplete="tel" maxLength={32} className={field} /></label>
+          {error && <p role="alert">{error} <Link className="underline" to="/dashboard/my-orders">My Orders</Link></p>}
+          <button disabled={blocked || busy || loading} className={button}>Checkout with Stripe</button>
+        </> : <Link className={button} state={{ from: { pathname: "/cart" } }} to="/login">Sign in to checkout</Link>}
+      </form>
+    </div>}
+  </main>;
+}
