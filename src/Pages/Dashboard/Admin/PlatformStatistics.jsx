@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { createElement } from "react";
+import { motion as Motion } from "framer-motion";
 import {
   FaChartBar,
   FaUser,
@@ -23,36 +23,16 @@ import {
   CartesianGrid,
 } from "recharts";
 import useTitle from "../../../Hooks/useTitle";
-import useAxiosSecure from "../../../Hooks/useAxiosSecure";
-import { useAuth } from "../../../context/AuthContext";
+import { money, useOverview } from "../useOverview";
 
 const PIE_COLORS = ["#10B981", "#F59E0B", "#EF4444", "#6366F1"];
 
 const PlatformStatistics = () => {
   useTitle("Platform Statistics");
 
-  const axiosSecure = useAxiosSecure();
-  const { user, loading: authLoading } = useAuth();
-  const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (!authLoading && user) {
-      const fetchStats = async () => {
-        try {
-          const res = await axiosSecure.get("/admin/stats");
-          setStats(res.data);
-        } catch (err) {
-          console.error("Stats fetch error:", err);
-        } finally {
-          setLoading(false);
-        }
-      };
-      fetchStats();
-    }
-  }, [authLoading, user, axiosSecure]);
-
-  if (authLoading || loading)
+  const { data: stats, isPending, isError, refetch, dataUpdatedAt, isFetching } = useOverview("/admin/stats");
+  if (isError && !stats) return <p role="alert">Statistics unavailable. <button className="underline" onClick={()=>refetch()}>Try again</button></p>;
+  if (isPending)
     return (
       <div className="flex h-96 items-center justify-center">
         <FaSpinner className="animate-spin text-5xl text-orange-500" />
@@ -60,19 +40,19 @@ const PlatformStatistics = () => {
     );
 
   return (
-    <motion.div
+    <Motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="p-6 space-y-8 bg-gray-50 dark:bg-gray-900 min-h-screen"
+      className="space-y-6 py-4"
     >
       {/* Header section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-6">
         <div>
           <h2 className="text-4xl font-black text-gray-900 dark:text-white tracking-tight flex items-center">
-            <FaChartBar className="mr-4 text-orange-600" /> Executive Summary
+            <FaChartBar className="mr-4 text-orange-600" /> Platform statistics
           </h2>
           <p className="text-gray-500 dark:text-gray-400 mt-2 italic">
-            Real-time platform performance metrics
+            Revenue and order activity
           </p>
         </div>
         <div className="bg-white dark:bg-gray-800 px-4 py-2 rounded-lg shadow-sm border border-gray-100 dark:border-gray-700">
@@ -80,8 +60,10 @@ const PlatformStatistics = () => {
             Last Updated:
           </span>
           <p className="text-sm font-mono dark:text-white">
-            {new Date().toLocaleTimeString()}
+            {new Date(dataUpdatedAt).toLocaleTimeString()}
           </p>
+          <button className="min-h-11 font-semibold underline" disabled={isFetching} onClick={()=>refetch()}>{isFetching ? "Refreshing..." : "Refresh"}</button>
+          {isError && <p role="alert">Refresh failed. Showing earlier totals.</p>}
         </div>
       </div>
 
@@ -95,7 +77,7 @@ const PlatformStatistics = () => {
           isCurrency
         />
         <StatCard
-          title="Active Users"
+          title="Total users"
           value={stats?.users}
           Icon={FaUser}
           color="from-blue-500 to-indigo-600"
@@ -107,7 +89,7 @@ const PlatformStatistics = () => {
           color="from-orange-500 to-amber-600"
         />
         <StatCard
-          title="Orders Pending"
+          title="Open orders"
           value={stats?.pending}
           Icon={FaTruckLoading}
           color="from-rose-500 to-pink-600"
@@ -118,11 +100,11 @@ const PlatformStatistics = () => {
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         {/* Revenue Bar Chart */}
         <ChartContainer
-          title="Revenue Growth"
+          title="Monthly revenue"
           Icon={FaChartBar}
           className="xl:col-span-2"
         >
-          {stats?.monthlyRevenue ? (
+          {stats?.monthlyRevenue?.length ? (
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={stats.monthlyRevenue}>
                 <CartesianGrid
@@ -146,15 +128,7 @@ const PlatformStatistics = () => {
                   radius={[6, 6, 0, 0]}
                   barSize={40}
                 />
-                <XAxis
-                  dataKey="month"
-                  tickFormatter={(tick) => {
-                    const date = new Date(tick);
-                    return date.toLocaleString("default", { month: "short" });
-                  }}
-                  axisLine={false}
-                  tickLine={false}
-                />
+
               </BarChart>
             </ResponsiveContainer>
           ) : (
@@ -166,13 +140,13 @@ const PlatformStatistics = () => {
 
         {/* Status Pie Chart */}
         <ChartContainer title="Order Distribution" Icon={FaChartPie}>
-          {stats?.orderStatusData ? (
+          {stats?.orderStatusData?.length ? (
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
-                  data={stats.orderStatusData}
-                  innerRadius={70}
-                  outerRadius={100}
+                  data={stats.orderStatusData.map(row => ({ ...row, name: row.name?.replaceAll("_"," ") || "Unknown" }))}
+                  innerRadius="45%"
+                  outerRadius="78%"
                   paddingAngle={5}
                   dataKey="value"
                 >
@@ -184,7 +158,7 @@ const PlatformStatistics = () => {
                   ))}
                 </Pie>
                 <Tooltip content={<CustomTooltip />} />
-                <Legend verticalAlign="bottom" height={36} />
+                <Legend verticalAlign="bottom" height={86} />
               </PieChart>
             </ResponsiveContainer>
           ) : (
@@ -194,14 +168,14 @@ const PlatformStatistics = () => {
           )}
         </ChartContainer>
       </div>
-    </motion.div>
+    </Motion.div>
   );
 };
 
 // --- SUB-COMPONENTS ---
 
 const StatCard = ({ title, value, Icon, color, isCurrency }) => (
-  <motion.div
+  <Motion.div
     whileHover={{ y: -5 }}
     className="relative overflow-hidden bg-white dark:bg-gray-800 min-w-0 p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700"
   >
@@ -212,7 +186,7 @@ const StatCard = ({ title, value, Icon, color, isCurrency }) => (
       <div
         className={`p-3 rounded-xl bg-gradient-to-br ${color} text-white shadow-lg`}
       >
-        <Icon size={24} />
+        {createElement(Icon, { size: 24 })}
       </div>
       <div>
         <p className="text-sm font-bold text-gray-400 uppercase tracking-tight">
@@ -220,21 +194,21 @@ const StatCard = ({ title, value, Icon, color, isCurrency }) => (
         </p>
         <h3 className="text-2xl font-black text-gray-900 dark:text-white">
           {isCurrency
-            ? `$${value?.toLocaleString() ?? 0}`
+            ? money(value)
             : value?.toLocaleString() ?? 0}
         </h3>
       </div>
     </div>
-  </motion.div>
+  </Motion.div>
 );
 
-const ChartContainer = ({ title, Icon, children, className }) => (
+const ChartContainer = ({ title, Icon, children, className = "" }) => (
   <div
     className={`bg-white dark:bg-gray-800 min-w-0 p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 h-[450px] flex flex-col ${className}`}
   >
     <div className="flex items-center gap-2 mb-8 shrink-0">
       <div className="p-2 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
-        <Icon className="text-orange-600" size={18} />
+        {createElement(Icon, { className: "text-orange-600", size: 18 })}
       </div>
       <h3 className="text-lg font-black text-gray-800 dark:text-white tracking-tight">
         {title}
@@ -250,7 +224,7 @@ const CustomTooltip = ({ active, payload, label, isCurrency }) => {
     return (
       <div className="bg-gray-900 text-white p-3 rounded-lg shadow-xl border border-gray-800">
         <p className="text-xs font-bold uppercase mb-1 opacity-60">
-          {label || "Stats"}
+          {label || payload[0].name || "Stats"}
         </p>
         <p className="text-lg font-black">
           {isCurrency

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import useAuth from "../../../Hooks/useAuth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion as Motion, AnimatePresence } from "framer-motion";
@@ -20,6 +21,8 @@ const ManageUsers = () => {
   const { user } = useAuth();
   const axiosSecure = useAxiosSecure();
   const queryClient = useQueryClient();
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
 
   const {
     data: users = [],
@@ -43,7 +46,7 @@ const ManageUsers = () => {
       return res.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["users", user.uid] });
+      queryClient.invalidateQueries();
       Swal.fire({
         title: "Success!",
         text: "User profile has been updated.",
@@ -52,8 +55,8 @@ const ManageUsers = () => {
         showConfirmButton: false,
       });
     },
-    onError: () => {
-      Swal.fire("Error", "Failed to update user permissions.", "error");
+    onError: error => {
+      Swal.fire("Error", error.response?.data?.message || "Failed to update user permissions.", "error");
     },
   });
 
@@ -114,6 +117,8 @@ const ManageUsers = () => {
     );
   }
 
+  const visible = users.filter(item => (!status || item.status === status) &&
+    [item.displayName, item.email, item.role].join(" ").toLowerCase().includes(search.trim().toLowerCase()));
   return (
     <Motion.div
       initial={{ opacity: 0, y: 10 }}
@@ -140,7 +145,19 @@ const ManageUsers = () => {
         </div>
       </div>
 
-      {/* Table Section */}
+      <div className="flex flex-wrap items-center gap-3 bg-white p-4 sm:px-6 dark:bg-gray-800">
+        <input aria-label="Search users" type="search" placeholder="Search name, email or role"
+          className="min-h-11 flex-1 basis-56 rounded-xl border border-gray-300 bg-transparent px-3 dark:border-gray-600 dark:text-white"
+          value={search} onChange={event=>setSearch(event.target.value)} />
+        <select aria-label="Filter by status" value={status} onChange={event=>setStatus(event.target.value)}
+          className="min-h-11 rounded-xl border border-gray-300 bg-white px-3 dark:border-gray-600 dark:bg-gray-900 dark:text-white">
+          <option value="">All statuses</option>
+          <option value="active">Active</option><option value="fraud">Suspended</option>
+        </select>
+        <span role="status" className="text-sm text-gray-600 dark:text-gray-300">{visible.length} of {users.length}</span>
+      </div>
+      {!visible.length && !!users.length && <p className="p-4">No matches. <button className="underline" onClick={()=>{setStatus("");setSearch("");}}>Clear filters</button></p>}
+
       <div className="bg-white dark:bg-gray-800 rounded-b-[2rem] shadow-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="account-table w-full text-left border-collapse">
@@ -162,7 +179,7 @@ const ManageUsers = () => {
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
               <AnimatePresence>
-                {users.map((user) => (
+                {visible.map((user) => (
                   <Motion.tr
                     key={user.uid}
                     layout
@@ -215,6 +232,7 @@ const ManageUsers = () => {
                         {user.role !== "admin" && (
                           <>
                             <ActionButton
+                              disabled={updateMutation.isPending || user.status === "fraud"}
                               icon={<FaUserShield />}
                               label="Admin"
                               onClick={() =>
@@ -230,7 +248,7 @@ const ManageUsers = () => {
                             <ActionButton
                               icon={<FaUtensils />}
                               label="Chef"
-                              disabled={user.role === "chef"}
+                              disabled={updateMutation.isPending || user.role === "chef" || user.status === "fraud"}
                               onClick={() =>
                                 handleAction(
                                   user.uid,
@@ -243,14 +261,14 @@ const ManageUsers = () => {
                             />
                             <ActionButton
                               icon={<FaLock />}
-                              label="Suspend"
-                              disabled={user.status === "fraud"}
+                              label={user.status === "fraud" ? "Restore" : "Suspend"}
+                              disabled={updateMutation.isPending}
                               onClick={() =>
                                 handleAction(
                                   user.uid,
                                   user.displayName,
-                                  { status: "fraud" },
-                                  "Suspend Account"
+                                  { status: user.status === "fraud" ? "active" : "fraud" },
+                                  user.status === "fraud" ? "Restore Account" : "Suspend Account"
                                 )
                               }
                               variant="gray"
@@ -259,7 +277,7 @@ const ManageUsers = () => {
                         )}
                         {user.role === "admin" && (
                           <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest italic">
-                            Root Admin
+                            Administrator
                           </span>
                         )}
                       </div>
@@ -286,7 +304,7 @@ const ActionButton = ({ icon, onClick, disabled, variant, label }) => {
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`p-2.5 rounded-xl transition-all duration-300 flex items-center gap-2 text-sm disabled:opacity-20 disabled:cursor-not-allowed ${variants[variant]}`}
+      className={`p-2.5 rounded-xl transition-all duration-300 flex items-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed ${variants[variant]}`}
       aria-label={label}
       title={label}
     >

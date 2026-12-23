@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import Swal from "sweetalert2";
@@ -22,6 +23,8 @@ const ManageRequests = () => {
   const { user, loading } = useAuth();
   const axiosSecure = useAxiosSecure();
   const queryClient = useQueryClient();
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
 
   const { data: requests = [], isLoading, isError, refetch } = useQuery({
     queryKey: ["admin-requests", user.uid],
@@ -43,8 +46,7 @@ const ManageRequests = () => {
       return res.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin-requests", user.uid] });
-      queryClient.invalidateQueries({ queryKey: ["users", user.uid] });
+      queryClient.invalidateQueries();
       Swal.fire({
         title: "Processed!",
         text: "The request has been successfully updated.",
@@ -53,10 +55,10 @@ const ManageRequests = () => {
         showConfirmButton: false,
       });
     },
-    onError: () => {
+    onError: error => {
       Swal.fire(
         "Error",
-        "Failed to process request. Please try again.",
+        error.response?.data?.message || "Failed to process request. Please try again.",
         "error"
       );
     },
@@ -109,6 +111,8 @@ const ManageRequests = () => {
     );
   }
 
+  const visible = requests.filter(item => (!status || item.status === status) &&
+    [item.userName, item.userEmail, item.requestType].join(" ").toLowerCase().includes(search.trim().toLowerCase()));
   return (
     <Motion.div
       initial={{ opacity: 0, scale: 0.98 }}
@@ -116,7 +120,7 @@ const ManageRequests = () => {
       className="max-w-7xl mx-auto"
     >
       {/* Header */}
-      <div className="bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-t-[2rem] border-b border-gray-100 dark:border-gray-700 flex flex-col md:flex-row justify-between items-center shadow-sm">
+      <div className="bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-t-[2rem] border-b border-gray-100 dark:border-gray-700 flex flex-col md:flex-row justify-between items-center gap-3 shadow-sm">
         <div>
           <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white flex items-center">
             <FaClipboardCheck className="mr-4 text-red-600" /> Role Requests
@@ -135,10 +139,22 @@ const ManageRequests = () => {
         )}
       </div>
 
-      {/* Table Section */}
+      <div className="flex flex-wrap items-center gap-3 bg-white p-4 sm:px-6 dark:bg-gray-800">
+        <input aria-label="Search requests" type="search" placeholder="Search name, email or role"
+          className="min-h-11 flex-1 basis-56 rounded-xl border border-gray-300 bg-transparent px-3 dark:border-gray-600 dark:text-white"
+          value={search} onChange={event=>setSearch(event.target.value)} />
+        <select aria-label="Filter by status" value={status} onChange={event=>setStatus(event.target.value)}
+          className="min-h-11 rounded-xl border border-gray-300 bg-white px-3 dark:border-gray-600 dark:bg-gray-900 dark:text-white">
+          <option value="">All statuses</option>
+          <option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option>
+        </select>
+        <span role="status" className="text-sm text-gray-600 dark:text-gray-300">{visible.length} of {requests.length}</span>
+      </div>
+      {!visible.length && !!requests.length && <p className="p-4">No matches. <button className="underline" onClick={()=>{setStatus("");setSearch("");}}>Clear filters</button></p>}
+
       <div className="bg-white dark:bg-gray-800 rounded-b-[2rem] shadow-2xl overflow-hidden">
         {requests.length === 0 ? (
-          <div className="p-20 text-center">
+          <div className="px-4 py-12 text-center">
             <div className="inline-flex p-6 bg-gray-50 dark:bg-gray-700 rounded-full mb-4 text-gray-300">
               <FaClipboardCheck className="text-5xl" />
             </div>
@@ -170,7 +186,7 @@ const ManageRequests = () => {
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
                 <AnimatePresence>
-                  {requests.map((request) => (
+                  {visible.map((request) => (
                     <Motion.tr
                       key={request._id}
                       layout
@@ -221,6 +237,7 @@ const ManageRequests = () => {
                           {request.status === "pending" ? (
                             <>
                               <button
+                                disabled={processMutation.isPending}
                                 onClick={() =>
                                   handleProcess(
                                     request._id,
@@ -234,6 +251,7 @@ const ManageRequests = () => {
                                 <FaCheck /> Approve
                               </button>
                               <button
+                                disabled={processMutation.isPending}
                                 onClick={() =>
                                   handleProcess(
                                     request._id,

@@ -11,7 +11,7 @@ export default function AdminOverview() {
   return (
     <Overview title="Platform activity" query={query}
       action={["Review requests", "manage-requests"]}
-      links={[["Manage users", "manage-users"], ["Platform statistics", "platform-stats"]]}
+      links={[["Moderate reviews", "moderation"], ["Manage users", "manage-users"], ["Platform statistics", "platform-stats"]]}
       metrics={[
         ["Users", stats?.users, FaUsers],
         ["Meals", stats?.meals, FaUtensils],
@@ -21,7 +21,7 @@ export default function AdminOverview() {
       {statuses.map(({ name, value }) => (
         <li key={name} className="py-4">
           <div className="flex justify-between items-center mb-2">
-            <span className="capitalize font-medium">{name || "Unknown"}</span>
+            <span className="capitalize font-medium">{name?.replaceAll("_", " ") || "Unknown"}</span>
             <span className="tabular-nums">{value} ({Math.round(100 * value / total)}%)</span>
           </div>
           <div className="h-2 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
