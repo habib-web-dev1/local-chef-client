@@ -125,6 +125,9 @@ const DashboardLayout = () => {
               <p className="px-4 pb-2 text-[10px] uppercase text-gray-500 font-bold tracking-widest border-t border-white/5 pt-4">
                 Administration
               </p>
+              <NavLink to="/dashboard/moderation" className={linkClass} onClick={() => setSidebarOpen(false)}>
+                <FaStar /> Review moderation
+              </NavLink>
               <NavLink
                 to="/dashboard/manage-users"
                 className={linkClass}
@@ -155,6 +158,9 @@ const DashboardLayout = () => {
               <p className="px-4 pb-2 text-[10px] uppercase text-gray-500 font-bold tracking-widest border-t border-white/5 pt-4">
                 Chef Kitchen
               </p>
+              <NavLink to="/dashboard/kitchen-reviews" className={linkClass} onClick={() => setSidebarOpen(false)}>
+                <FaStar /> Kitchen reviews
+              </NavLink>
               <NavLink
                 to="/dashboard/create-meals"
                 className={linkClass}
@@ -197,7 +203,7 @@ const DashboardLayout = () => {
                 className={linkClass}
                 onClick={() => setSidebarOpen(false)}
               >
-                <FaStar /> My Review
+                <FaStar /> My Reviews
               </NavLink>
               <NavLink
                 to="/dashboard/favorite-meals"

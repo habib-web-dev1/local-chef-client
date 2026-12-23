@@ -94,6 +94,8 @@ const router = createBrowserRouter([
       { path: "favorite-meals", element: <FavoriteMeals /> },
       { path: "my-reviews", element: <MyReviews /> },
 
+      { path: "kitchen-reviews", element: <ChefRoute><MyReviews mode="chef" /></ChefRoute> },
+      { path: "moderation", element: <AdminRoute><MyReviews mode="admin" /></AdminRoute> },
       // --- CHEF ROUTES (Only wrap in ChefRoute) ---
       {
         path: "create-meals",

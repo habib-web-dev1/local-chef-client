@@ -1,3 +1,4 @@
+import ReviewList from "../Components/Shared/ReviewList";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -77,7 +78,6 @@ function Directory({ chefs }) {
 }
 
 function Feedback({ chef }) {
-  const [limit, setLimit] = useState(6);
   if (!chef.reviewsCount) return <p>No reviews yet.</p>;
   return <section aria-label="Customer reviews" className="grid items-start gap-5 md:grid-cols-[15rem_minmax(0,1fr)]">
     <div className={panel + " space-y-3 p-5"}>
@@ -93,18 +93,7 @@ function Feedback({ chef }) {
         </div>;
       })}
     </div>
-    <div className="space-y-4">{chef.reviews.slice(0,limit).map(r => <article key={r._id} className={panel + " space-y-3 p-5"}>
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-bold">{r.reviewerName}</h3>
-        <span className="inline-flex items-center gap-1"><FaStar aria-hidden className="text-amber-500" /> {r.rating}/5</span>
-      </header>
-      <p className="whitespace-pre-wrap leading-relaxed">{r.comment}</p>
-      <footer className="flex flex-wrap justify-between gap-2 text-sm text-gray-600 dark:text-gray-300">
-        <span>{r.mealName}</span>
-        {r.createdAt && <time>{new Date(r.createdAt).toLocaleDateString(undefined, { dateStyle: "medium" })}</time>}
-      </footer>
-    </article>)}
-    {chef.reviews.length > limit && <button className={pill} onClick={() => setLimit(limit + 6)}>More reviews</button>}</div>
+    <ReviewList rows={chef.reviews}/>
   </section>;
 }
 

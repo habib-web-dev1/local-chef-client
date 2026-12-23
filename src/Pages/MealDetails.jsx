@@ -1,9 +1,11 @@
+import ReviewList from "../Components/Shared/ReviewList";
+import ReviewPhotos from "../Components/Shared/ReviewPhotos";
 import { AddToCart } from "../Components/Shared/CartActions";
 import { MealGallery, MealLabels, MealPrice, MealTerms } from "../Components/Shared/MealOptions";
 import { Link, useParams } from "react-router";
 import { useForm } from "react-hook-form";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { FaArrowLeft, FaShoppingBag, FaStar } from "react-icons/fa";
+import { FaArrowLeft, FaShoppingBag } from "react-icons/fa";
 import { useState } from "react";
 import axios from "axios";
 import useTitle from "../Hooks/useTitle";
@@ -20,6 +22,8 @@ function Reviews({ meal }) {
   const { dbUser } = useAuth();
   const api = useAxiosSecure();
   const cache = useQueryClient();
+  const [photos,setPhotos] = useState([]);
+  const [processing,setProcessing] = useState(false);
   const [notice, setNotice] = useState("");
   const { register, handleSubmit, reset, formState: { isSubmitting } } = useForm();
   const { data, isError, isPending, refetch } = useQuery({
@@ -31,20 +35,19 @@ function Reviews({ meal }) {
     if (!comment.trim()) return setNotice("Please write a review before submitting.");
     setNotice("");
     try {
-      await api.post("/reviews", { mealId: meal._id, rating: Number(rating), comment: comment.trim() });
+      await api.post("/reviews", { photos, mealId: meal._id, rating: Number(rating), comment: comment.trim() });
       reset();
+      setPhotos([]);
       setNotice("Thanks for sharing your review.");
-      const affected = ["dish", "meal-reviews", "menu", "discovery", "related", "recent-reviews",
-        "marketplace-summary", "top-chefs", "storefronts", "meal-favorites"];
-      await cache.invalidateQueries({ predicate: query => affected.includes(query.queryKey[0]) });
+      await cache.invalidateQueries();
     } catch (error) {
       setNotice(error.response?.data?.message || "Unable to post your review. Please try again.");
     }
   }
 
   return (
-    <section className="grid items-start gap-8 border-y border-gray-200 py-10 dark:border-gray-700 md:grid-cols-[2fr_3fr]">
-      <div className="rounded-3xl bg-orange-50 p-5 dark:bg-gray-800 sm:p-7">
+    <section className="grid items-start gap-8 border-y border-gray-200 py-10 dark:border-gray-700 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="min-w-0 rounded-3xl bg-orange-50 p-5 dark:bg-gray-800 sm:p-7">
         <h2 className="text-2xl">Write a review</h2>
         {dbUser?.status === "fraud" ? <p className="mt-4">Your account is restricted from posting reviews.</p> : (
           <form onSubmit={handleSubmit(submit)} className="mt-5 grid gap-4">
@@ -55,9 +58,10 @@ function Reviews({ meal }) {
               </select>
             </label>
             <label className="font-semibold">Your experience
-              <textarea required rows={4} className={field} placeholder="How was the food?" {...register("comment")} />
+              <textarea maxLength={2000} required rows={4} className={field} placeholder="How was the food?" {...register("comment")} />
             </label>
-            <button className={action} disabled={isSubmitting}>{isSubmitting ? "Posting..." : "Post review"}</button>
+            <ReviewPhotos photos={photos} setPhotos={setPhotos} busy={processing} setBusy={setProcessing}/>
+            <button className={action} disabled={isSubmitting || processing}>{isSubmitting ? "Posting..." : "Post review"}</button>
             {notice && <p role="status">{notice}</p>}
           </form>
         )}
@@ -67,20 +71,7 @@ function Reviews({ meal }) {
         {isError ? <button className="mt-4 underline" onClick={() => refetch()}>Retry loading reviews</button>
           : isPending ? <p role="status">Loading reviews...</p>
           : !data.length ? <p className="mt-4">No reviews yet. Be the first to share your experience.</p>
-          : <ul className="divide-y divide-gray-200 dark:divide-gray-700">
-            {data.map(review => (
-              <li key={review._id} className="py-5">
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="font-semibold">{review.reviewerName || "Anonymous"}</span>
-                  <span className="inline-flex items-center gap-1 text-sm"><FaStar className="text-amber-500" />{review.rating}/5</span>
-                  {review.createdAt && <time className="text-sm text-gray-600 dark:text-gray-300" dateTime={review.createdAt}>
-                    {new Date(review.createdAt).toLocaleDateString(undefined, { dateStyle: "medium" })}
-                  </time>}
-                </div>
-                <p className="mt-3 whitespace-pre-wrap leading-relaxed text-gray-700 dark:text-gray-200">{review.comment}</p>
-              </li>
-            ))}
-          </ul>}
+          : <ReviewList rows={data}/>}
       </div>
     </section>
   );

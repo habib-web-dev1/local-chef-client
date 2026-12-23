@@ -51,6 +51,7 @@ const ReviewCard = ({ review }) => {
           <div className="flex gap-0.5 mb-1">{ratingStars}</div>
           <p className="font-black text-gray-900 dark:text-white truncate">
             {review.reviewerName || "Anonymous User"}
+            {review.verified && <span className="block text-xs text-emerald-700 dark:text-emerald-300">Verified purchase</span>}
           </p>
           <p className="text-[10px] font-bold text-orange-600 uppercase tracking-widest truncate">
             {review.mealName || "General Feedback"}
