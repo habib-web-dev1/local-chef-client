@@ -16,9 +16,18 @@ const control = "grid size-11 place-items-center rounded-xl bg-gray-100 hover:bg
 const button = "flex w-full justify-center rounded-xl bg-orange-700 p-4 font-bold text-white hover:bg-orange-800 disabled:opacity-50";
 const cents = n => Math.round(n * 100);
 
-export default function Cart() {
-  useTitle("Shopping cart");
-  const { items, requestId, setQuantity, clear } = useCart();
+export default function Cart({ directId }) {
+  useTitle(directId ? "Checkout" : "Shopping cart");
+  const cart = useCart();
+  const [direct, setDirect] = useState(() => ({
+    items: [{mealId:directId,quantity:1}], requestId:crypto.randomUUID().replaceAll("-","").slice(0,24),
+  }));
+  const { items, requestId } = directId ? direct : cart;
+  const syncing = !directId && (cart.syncing || cart.failed);
+  function setQuantity(mealId, quantity) {
+    if (directId) setDirect({items:[{mealId,quantity}],requestId:crypto.randomUUID().replaceAll("-","").slice(0,24)});
+    else cart.setQuantity(mealId,quantity);
+  }
   const { user, loading } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -50,29 +59,29 @@ export default function Cart() {
 
   async function checkout(event) {
     event.preventDefault();
-    if (!user || blocked || busy) return;
+    if (!user || blocked || busy || syncing) return;
     const form = new FormData(event.currentTarget);
     if (!form.get("address")?.trim()) return setError("Enter a delivery address.");
     setBusy(true);
     setError("");
     try {
       const { data } = await api.post("/orders", {
-        requestId, expectedTotal: total, delivery: readDelivery(form),
+        requestId, syncedCart: !directId, expectedTotal: total, delivery: readDelivery(form),
         items: lines.map(({ mealId, meal, quantity }) => ({
           mealId, quantity, price: meal.price, deliveryFee: meal.deliveryFee ?? 0, chefUid: meal.chef.uid,
         })),
       });
-      clear();
       cache.invalidateQueries();
       try {
         const session = await api.post("/payment/create-checkout-session", { orderId: data.order._id });
         if (!session.data.url) throw new Error();
         window.location.assign(session.data.url);
       } catch {
-        navigate("/dashboard/my-orders");
+        navigate("/dashboard/my-orders?retry=true&focus="+data.order._id, { replace:true });
       }
     } catch (err) {
       setError(err.response?.data?.message || "Check My Orders before retrying.");
+      if (!directId) await cart.refresh();
       await Promise.all(queries.map(q => q.refetch()));
       setBusy(false);
     }
@@ -80,11 +89,16 @@ export default function Cart() {
 
   return <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 text-gray-950 dark:text-white sm:px-8 [overflow-wrap:anywhere]">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-3xl font-black sm:text-4xl">Your cart</h1>
+      <h1 className="text-3xl font-black sm:text-4xl">{directId ? "Checkout" : "Your cart"}</h1>
       <Link className="py-3 font-bold text-orange-800 underline dark:text-orange-300" to="/meals">Browse meals</Link>
     </div>
+    {!directId && user && <div className="text-sm" role="status">
+      {cart.failed ? <>Cart sync failed. <button className="underline" onClick={()=>cart.refresh()}>Retry</button></> :
+        cart.syncing ? "Syncing cart..." : "Saved to your account · Syncs every 15 seconds"}
+      {cart.overflow && <p>Some items exceeded the cart limit and are saved on this device. Free up space and <button className="underline" disabled={syncing} onClick={cart.restore}>restore items</button>.</p>}
+    </div>}
     {busy && <p role="status">Opening Stripe Checkout...</p>}
-    {!items.length ? !busy && <section className={panel}><h2 className="text-xl font-bold">Your cart is empty</h2>
+    {!items.length ? !busy && !syncing && <section className={panel}><h2 className="text-xl font-bold">Your cart is empty</h2>
       <p className="mt-2">Add dishes from the menu to start your order.</p></section> :
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
       <section className="min-w-0 space-y-4" aria-label="Cart items">
@@ -98,13 +112,13 @@ export default function Cart() {
                 {meal && <MealPrice meal={meal} />}
                 {!!meal?.deliveryZones?.length && <p className="mt-2 text-sm [overflow-wrap:anywhere]">Delivery areas · {meal.deliveryZones.join(", ")}</p>}
               </div>
-              <button type="button" className={control} disabled={busy} aria-label={"Remove " + (meal?.foodName || "meal")} onClick={() => setQuantity(mealId, 0)}><FaTrash /></button>
+              {!directId && <button type="button" className={control} disabled={busy || syncing} aria-label={"Remove " + (meal?.foodName || "meal")} onClick={() => setQuantity(mealId, 0)}><FaTrash /></button>}
             </div>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-4">
-                <button className={control} aria-label={"Decrease " + meal?.foodName} disabled={busy || quantity <= 1} onClick={() => setQuantity(mealId, quantity - 1)}><FaMinus /></button>
+                <button className={control} aria-label={"Decrease " + meal?.foodName} disabled={busy || syncing || quantity <= 1} onClick={() => setQuantity(mealId, quantity - 1)}><FaMinus /></button>
                 <strong>{quantity}</strong>
-                <button className={control} aria-label={"Increase " + meal?.foodName} disabled={busy || !available || quantity >= Math.min(99, meal?.stock ?? 99)} onClick={() => setQuantity(mealId, quantity + 1)}><FaPlus /></button>
+                <button className={control} aria-label={"Increase " + meal?.foodName} disabled={busy || syncing || !available || quantity >= Math.min(99, meal?.stock ?? 99)} onClick={() => setQuantity(mealId, quantity + 1)}><FaPlus /></button>
               </div>
               {meal && <strong>{money(cents(meal.price) * quantity / 100)}</strong>}
             </div>
@@ -123,10 +137,11 @@ export default function Cart() {
         {[...groups].map(([uid, g]) => <div className="flex justify-between gap-2" key={uid}><span>Delivery / {g.name}</span>{money(g.fee / 100)}</div>)}
         <p className="text-sm opacity-75">Each chef delivers separately. Only the highest delivery fee per chef applies.</p>
         <div aria-live="polite" className="flex justify-between gap-2 border-t border-gray-300 pt-4 text-xl font-bold"><span>Total</span>{blocked ? "Pending" : money(total)}</div>
+        <p className="text-sm">Stock is reserved for 15 minutes to start payment. Stripe Checkout has a separate expiration time.</p>
         {user ? <>
           <DeliveryFields key={user.uid} meals={lines.map(line=>line.meal)}/>
           {error && <p role="alert">{error} <Link className="underline" to="/dashboard/my-orders">My Orders</Link></p>}
-          <button disabled={blocked || busy || loading || sharedZones(lines.map(line=>line.meal))?.length===0} className={button}>Checkout with Stripe</button>
+          <button disabled={blocked || syncing || busy || loading || sharedZones(lines.map(line=>line.meal))?.length===0} className={button}>Checkout with Stripe</button>
         </> : <Link className={button} state={{ from: { pathname: "/cart" } }} to="/login">Sign in to checkout</Link>}
       </form>
     </div>}

@@ -1,3 +1,4 @@
+import ReceiptButton from "../../Components/Shared/ReceiptButton";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router";
@@ -65,7 +66,7 @@ export default function OrderBoard({ chef = false }) {
   };
 
   const matches = groups[filter].filter(order => [
-    order._id, order.mealName, order.chefName, ...(order.items || []).map(item => item.mealName),
+    order._id, order.checkoutId, order.mealName, order.chefName, ...(order.items || []).map(item => item.mealName),
     ...(chef ? [order.userName, order.userEmail] : []),
   ].join(" ").toLowerCase().includes(search.trim().toLowerCase()));
 
@@ -73,6 +74,23 @@ export default function OrderBoard({ chef = false }) {
     if (busy) return;
     const id = order._id;
     const shared = order.checkoutCount > 1 && order.payment?.status === "unpaid";
+    if (status === "recover") {
+      setBusy(id);
+      try {
+        const { data } = await api.post("/payment/recover", { orderId:id });
+        await cache.invalidateQueries();
+        const messages = {
+          paid:"Payment confirmed. Your order is paid.",
+          cancelled:"The reservation expired. Stock has been released.",
+          open:"Stripe Checkout is still open. Resume payment to finish.",
+          unpaid:"Payment has not started. You can pay now.",
+        };
+        await Swal.fire("Payment status",messages[data.status] || "Payment is being checked. Refresh your orders before trying again.","info");
+      } catch {
+        await Swal.fire("Verification unavailable","Check again before paying.","warning");
+      } finally { setBusy(""); }
+      return;
+    }
     if (status !== "pay" || shared) {
       const confirmed = await Swal.fire({
         title: label + "?",
@@ -113,6 +131,8 @@ export default function OrderBoard({ chef = false }) {
     <input type="search" aria-label="Search orders" placeholder={chef ? "Order ID, meal or customer" : "Order ID, meal or chef"}
       className="min-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 dark:border-gray-600 dark:bg-gray-800"
       value={search} onChange={event=>setSearch(event.target.value)} />
+    {!chef && (params.has("canceled") || params.has("retry")) && matches.some(order=>order.payment?.status==="unpaid" && order.status==="pending") &&
+      <p role="status" className="rounded-xl bg-amber-50 p-4 text-amber-950">Payment wasn’t confirmed. Check payment status before resuming checkout.</p>}
     {isError && <p role="alert">Showing saved results. Refresh for updates.</p>}
     <div className="flex flex-wrap gap-2">
       {Object.entries(groups).map(([name, items]) => <button key={name} onClick={() => setFilter(name)}
@@ -171,15 +191,21 @@ export default function OrderBoard({ chef = false }) {
           </> : <p>{order.shippingAddress || "No delivery address"}</p>}
         </section>
         {order.checkoutCount > 1 && <p className="text-sm">Shared checkout #{order.checkoutId?.slice(-8)}</p>}
-        {active && payment === "unpaid" && <p>Awaiting payment</p>}
+        {active && payment === "unpaid" && <p>Awaiting payment{order.holdUntil && " · Reserved until "+date(order.holdUntil)}</p>}
         {pending && payment === "paid" && <p>Awaiting chef acceptance</p>}
         {payment === "refund_failed" && <p role="alert">Refund failed. Contact support with your order ID {order._id}.</p>}
         <div className="flex flex-wrap items-center gap-3">
-          {!chef && active && payment === "unpaid" && action("pay", order.checkoutCount > 1 ? "Pay all " + money(order.checkoutTotal) : "Pay now")}
+          {!chef && active && payment === "unpaid" && action("pay", order.checkoutCount > 1 ? "Pay all " + money(order.checkoutTotal) : order.payment.checkoutSessionId ? "Resume payment" : "Pay now")}
+          {!chef && pending && payment === "unpaid" && action("recover","Check payment status",secondary)}
+          {!chef && ["paid","refunded","refund_pending","refund_failed"].includes(payment) &&
+            <ReceiptButton orderId={order.checkoutId || order._id}/>}
           {chef && active && payment === "paid" && action(stages[index + 1], actions[index])}
           {pending && !(chef && order.checkoutCount > 1 && payment === "unpaid") && action("cancelled", chef ? "Decline order" : order.checkoutCount > 1 && payment === "unpaid" ? "Cancel all" : "Cancel order", secondary)}
           {payment === "refund_pending" && action("cancelled", "Check refund", secondary)}
-          {!chef && index === 4 && order.mealId && <Link className={secondary} to={"/meal/" + order.mealId}>Order again</Link>}
+          {!chef && (index===4 || order.status==="cancelled") && (order.items || [order]).map(item=>item.mealId &&
+            <Link key={item.mealId} className={secondary+" inline-flex items-center"} to={"/meal/"+item.mealId}>
+              Order again{order.items?.length>1 ? " · "+item.mealName : ""}
+            </Link>)}
         </div>
       </article>;
     })}

@@ -1,3 +1,4 @@
+import ReceiptButton from "../../Components/Shared/ReceiptButton";
 import { useQuery } from "@tanstack/react-query";
 import useAuth from "../../Hooks/useAuth";
 import { motion as Motion } from "framer-motion";
@@ -100,6 +101,7 @@ const PaymentSuccess = () => {
           Payment received. Each chef accepts and delivers their part of your order separately.
         </Motion.p>
 
+        <div className="mb-5"><ReceiptButton orderId={orderId}/></div>
         {/* Display Order Details */}
         <Motion.div
           className="bg-green-50 dark:bg-green-900/30 p-4 rounded-lg text-left mb-8 space-y-2 text-gray-800 dark:text-gray-200"

@@ -1,4 +1,7 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
+import { useQuery, useMutation, useIsMutating, useQueryClient } from "@tanstack/react-query";
+import Swal from "sweetalert2";
+import { api } from "./useAxiosSecure";
 import useAuth from "./useAuth";
 
 const guest = "localChef.cart.guest";
@@ -27,38 +30,90 @@ function subscribe(fn) {
   };
 }
 
-export default function useCart() {
-  const { user } = useAuth();
-  const key = user ? "localChef.cart.user." + user.uid : guest;
-  const raw = useSyncExternalStore(subscribe, () => read(key));
-  const { items, requestId } = parse(raw);
-  useEffect(() => {
-    if (key === guest) return;
-    const pending = parse(read(guest)).items;
-    if (!pending.length) return;
-    const merged = parse(read(key)).items;
-    const remaining = [];
-    for (const item of pending) {
-      const existing = merged.find(i => i.mealId === item.mealId);
-      if (existing) existing.quantity = Math.min(99, existing.quantity + item.quantity);
-      else if (merged.length < 20) merged.push(item);
-      else remaining.push(item);
+// Import old per-user and guest carts only after the server acknowledges each batch.
+// Never silently overwrite a simultaneous edit from another browser.
+async function loadCart(uid, signal) {
+  let { data } = await api.get("/cart", { signal });
+  let overflow = false;
+  for (const key of ["localChef.cart.user." + uid, guest]) {
+    const raw = read(key);
+    const pending = parse(raw);
+    if (!pending.items.length) continue;
+    const response = await api.patch("/cart", {
+      requestId: data.requestId, importId: pending.requestId, items: pending.items,
+    }, { signal });
+    data = response.data;
+    if (read(key) === raw) {
+      if (data.remaining?.length) {
+        overflow = true;
+        localStorage.setItem("localChef.cart.user." + uid + ".overflow." + pending.requestId,
+          JSON.stringify({ items:data.remaining, requestId:crypto.randomUUID().replaceAll("-","").slice(0,24) }));
+      }
+      localStorage.removeItem(key);
     }
-    save(key, merged);
-    save(guest, remaining);
-  }, [key]);
+  }
+  return { ...data, overflow: overflow || !!overflowKey(uid) };
+}
+
+function overflowKey(uid) {
+  return Object.keys(localStorage).find(key => key.startsWith("localChef.cart.user." + uid + ".overflow."));
+}
+
+export default function useCart(poll = false) {
+  const { user } = useAuth();
+  const uid = user?.uid;
+  const cache = useQueryClient();
+  const key = ["cart", uid];
+  const raw = useSyncExternalStore(subscribe, () => read(guest));
+  const query = useQuery({
+    queryKey:key, enabled:!!uid, gcTime:0, retry:1, staleTime:5000,
+    refetchInterval:poll ? 15000 : false,
+    queryFn: ({signal})=>loadCart(uid,signal),
+  });
+  const { items, requestId, overflow } = uid ? (query.data || {items:[]}) : parse(raw);
+  const writing = useIsMutating({mutationKey:key}) > 0;
+  const mutation = useMutation({
+    mutationKey:key,
+    mutationFn: async change => {
+      await cache.cancelQueries({queryKey:key});
+      return (await api.patch("/cart", {requestId, ...change})).data;
+    },
+    onSuccess: async (data,change) => {
+      if (change.importId) {
+        const source = overflowKey(uid);
+        if (source && parse(read(source)).requestId === change.importId) {
+          if (data.remaining?.length) save(source,data.remaining);
+          else localStorage.removeItem(source);
+        }
+      }
+      await cache.cancelQueries({queryKey:key});
+      cache.setQueryData(key, {...data,overflow:!!overflowKey(uid)});
+    },
+    onError: error => {
+      cache.invalidateQueries({queryKey:key});
+      Swal.fire("Check your cart",error.response?.data?.message || "Could not sync your cart. Please refresh.","warning");
+    },
+  });
 
   function setQuantity(mealId, quantity) {
-    const current = parse(read(key)).items;
-    const remaining = current.filter(item => item.mealId !== mealId);
-    if (quantity && remaining.length >= 20) return;
-    if (!quantity) return save(key, remaining);
-    const item = current.find(i => i.mealId === mealId);
-    if (item) item.quantity = quantity;
-    else current.push({ mealId, quantity });
-    save(key, current);
+    if (writing) return;
+    const current = uid ? items : parse(read(guest)).items;
+    const next = current.filter(item => item.mealId !== mealId);
+    if (quantity && next.length >= 20) return;
+    if (quantity) {
+      const position = current.findIndex(item => item.mealId === mealId);
+      next.splice(position < 0 ? next.length : position,0,{mealId,quantity});
+    }
+    if (uid) mutation.mutate({items:next});
+    else save(guest,next);
   }
-  return { items, requestId, setQuantity, clear: () => {
-    if (read(key) === raw) save(key, []);
-  } };
+  function restore() {
+    const source = overflowKey(uid);
+    if (!source) return;
+    const pending = parse(read(source));
+    mutation.mutate({items:pending.items,importId:pending.requestId});
+  }
+  return { items, requestId, setQuantity, overflow, restore,
+    syncing: !!uid && (query.isPending || writing), failed: !!uid && query.isError,
+    refresh: query.refetch };
 }
