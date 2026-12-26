@@ -11,11 +11,11 @@ export default function AdminOverview() {
   return (
     <Overview title="Platform activity" query={query}
       action={["Review requests", "manage-requests"]}
-      links={[["Moderate reviews", "moderation"], ["Manage users", "manage-users"], ["Platform statistics", "platform-stats"]]}
+      links={[["Moderate reviews", "moderation"], ["Manage users", "manage-users"], ["Finance", "finance"], ["Platform statistics", "platform-stats"]]}
       metrics={[
         ["Users", stats?.users, FaUsers],
         ["Meals", stats?.meals, FaUtensils],
-        ["Revenue", money(stats?.revenue), FaWallet],
+        ["Paid orders (incl. tests)", money(stats?.revenue), FaWallet],
       ]}
       heading={"Order breakdown (" + total + ")"}>
       {statuses.map(({ name, value }) => (

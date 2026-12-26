@@ -60,7 +60,7 @@ const PlatformStatistics = () => {
             <FaChartBar className="mr-4 text-orange-600" /> Platform statistics
           </h2>
           <p className="text-gray-500 dark:text-gray-400 mt-2 italic">
-            Revenue and order activity
+            Gross payments include Stripe tests and earlier orders. See Finance for cash commissions.
           </p>
         </div>
         <div className="bg-white dark:bg-gray-800 px-4 py-2 rounded-lg shadow-sm border border-gray-100 dark:border-gray-700">
@@ -78,7 +78,7 @@ const PlatformStatistics = () => {
       {/* ---  Stat Cards --- */}
       <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-6">
         <StatCard
-          title="Total Revenue"
+          title="Gross payments"
           value={stats?.revenue}
           Icon={FaMoneyBillWave}
           color="from-emerald-500 to-teal-600"
@@ -108,7 +108,7 @@ const PlatformStatistics = () => {
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         {/* Revenue Bar Chart */}
         <ChartContainer
-          title="Monthly revenue"
+          title="Monthly gross payments"
           Icon={FaChartBar}
           className="xl:col-span-2"
         >
@@ -141,7 +141,7 @@ const PlatformStatistics = () => {
             </ResponsiveContainer>
           ) : (
             <div className="h-full flex items-center justify-center text-gray-400">
-              No Revenue Data
+              No payments recorded
             </div>
           )}
         </ChartContainer>

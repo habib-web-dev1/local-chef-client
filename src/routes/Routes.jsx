@@ -1,3 +1,4 @@
+import Finance from "../Pages/Dashboard/Finance";
 import Notifications from "../Components/Shared/Notifications";
 import { lazy } from "react";
 import { createBrowserRouter } from "react-router";
@@ -98,6 +99,8 @@ const router = createBrowserRouter([
       { path: "favorite-meals", element: <FavoriteMeals /> },
       { path: "my-reviews", element: <MyReviews /> },
 
+      { path: "earnings", element: <ChefRoute><Finance /></ChefRoute> },
+      { path: "finance", element: <AdminRoute><Finance admin /></AdminRoute> },
       { path: "kitchen-reviews", element: <ChefRoute><MyReviews mode="chef" /></ChefRoute> },
       { path: "moderation", element: <AdminRoute><MyReviews mode="admin" /></AdminRoute> },
       // --- CHEF ROUTES (Only wrap in ChefRoute) ---
