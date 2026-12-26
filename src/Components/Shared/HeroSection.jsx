@@ -1,5 +1,6 @@
-import { Form, Link } from "react-router";
-import { FaArrowRight, FaSearch, FaUtensils } from "react-icons/fa";
+import MealSearch from "./MealSearch";
+import { Link } from "react-router";
+import { FaArrowRight, FaUtensils } from "react-icons/fa";
 import { MealPhoto } from "./MealParts";
 
 export default function HeroSection({ featured }) {
@@ -15,13 +16,7 @@ export default function HeroSection({ featured }) {
         <p className="mt-4 max-w-sm leading-relaxed text-gray-700 dark:text-gray-200">
           Explore local menus and find your next meal, from breakfast to dinner.
         </p>
-        <Form action="/meals" role="search" className="mt-6 flex items-center gap-3 rounded-full border border-orange-100 bg-white p-1.5 pl-4 shadow-sm focus-within:ring-2 focus-within:ring-orange-600">
-          <FaSearch className="shrink-0 text-gray-500" aria-hidden />
-          <input type="search" name="search" aria-label="Search meals" placeholder="Search dishes" className="min-w-0 flex-1 text-gray-950 [color-scheme:light]" />
-          <button aria-label="Find meals" className="grid size-12 shrink-0 place-items-center rounded-full bg-orange-700 text-white hover:bg-orange-800">
-            <FaArrowRight />
-          </button>
-        </Form>
+        <MealSearch />
         <Link to="/meals" className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-orange-800 hover:underline dark:text-orange-300">
           Browse all meals <FaArrowRight size={12} />
         </Link>

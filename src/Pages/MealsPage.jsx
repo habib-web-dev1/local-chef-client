@@ -1,6 +1,7 @@
+import MealSearch from "../Components/Shared/MealSearch";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router";
-import { FaSearch, FaTimes } from "react-icons/fa";
+import { FaTimes } from "react-icons/fa";
 import axios from "axios";
 import useTitle from "../Hooks/useTitle";
 import MealCard from "../Components/Shared/MealCard";
@@ -15,6 +16,7 @@ const sorts = {
   name: ["Name: A to Z", "foodName", "asc"],
 };
 const labels = {
+  cuisine: value => value, diet: value => value, exclude: value => "Without " + value, deals: () => "Discounted",
   search: value => "Search: " + value,
   category: value => value.charAt(0).toUpperCase() + value.slice(1),
   chef: value => value,
@@ -77,15 +79,7 @@ export default function MealsPage() {
           <p className="mb-2 text-xs font-bold uppercase tracking-[.16em] text-orange-800 dark:text-orange-300">Local kitchens</p>
           <h1 className="text-3xl tracking-tight sm:text-4xl">Explore meals</h1>
         </div>
-        <form key={params.get("search") || ""} role="search" className="flex w-full max-w-lg items-center gap-2 rounded-full border border-gray-300 bg-white p-1.5 pl-4 text-gray-950 focus-within:ring-2 focus-within:ring-orange-600 md:flex-1"
-          onSubmit={event => {
-            event.preventDefault();
-            update("search", event.currentTarget.elements.search.value.trim());
-          }}>
-          <input type="search" name="search" aria-label="Search meals" placeholder="Search by dish name" defaultValue={params.get("search") || ""}
-            className="min-w-0 flex-1 [color-scheme:light]" />
-          <button aria-label="Search" className="grid size-11 shrink-0 place-items-center rounded-full bg-orange-700 text-white hover:bg-orange-800"><FaSearch /></button>
-        </form>
+        <MealSearch key={params.get("search") || ""} params={params} onSearch={value => update("search", value)} />
       </header>
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-5 lg:grid-rows-[max-content_1fr] lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-x-6">
         <MenuFilters params={params} data={data} apply={apply} />

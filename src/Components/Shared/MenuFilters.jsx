@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { FaSlidersH, FaTimes } from "react-icons/fa";
 
 const field = "mt-2 block min-h-11 w-full min-w-0 rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-normal text-gray-950 dark:border-gray-600 dark:bg-gray-900 dark:text-white";
-const keys = ["category", "chef", "minRating", "maxMinutes", "available", "minPrice", "maxPrice"];
+const keys = ["exclude", "deals", "diet", "cuisine", "category", "chef", "minRating", "maxMinutes", "available", "minPrice", "maxPrice"];
 
 function PriceRange({ params, bounds }) {
   const [min, setMin] = useState(params.get("minPrice") ?? "");
@@ -86,6 +86,18 @@ function FilterForm({ params, data, apply, close }) {
             </label>
           ))}
         </fieldset>
+        <label className="block">Exclude an ingredient
+          <input type="text" name="exclude" maxLength={120} placeholder="e.g. onion" defaultValue={params.get("exclude") || ""} className={field} />
+          <span className="mt-1 block text-xs font-normal">Checks listed ingredients only. Confirm allergies with the chef.</span>
+        </label>
+        {[["cuisine", "Cuisine", data?.cuisines], ["diet", "Dietary preference", data?.diets]].map(([key, label, values]) =>
+          (values?.length || params.has(key)) ? <label className="block" key={key}>{label}
+            <select name={key} className={field} defaultValue={params.get(key) || ""}>
+              <option value="">Any</option>
+              {[...new Set([...(values || []), params.get(key)].filter(Boolean))].map(value => <option key={value}>{value}</option>)}
+            </select>
+          </label> : null)}
+        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="deals" value="1" defaultChecked={params.has("deals")} className="size-5 accent-orange-700" />Discounted only</label>
         <PriceRange params={params} bounds={data?.priceRange} />
         <label className="block">Chef
           <select className={field} name="chef" defaultValue={params.get("chef") || ""}>
