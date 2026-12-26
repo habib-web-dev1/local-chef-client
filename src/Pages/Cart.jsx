@@ -29,6 +29,8 @@ export default function Cart({ directId }) {
     else cart.setQuantity(mealId,quantity);
   }
   const { user, loading } = useAuth();
+  const [method, setMethod] = useState("stripe");
+  const cash = method === "cod";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
@@ -48,7 +50,7 @@ export default function Cart({ directId }) {
     if (meal && !isError) {
       const key = meal.chef?.uid;
       const fee = cents(meal.deliveryFee ?? 0);
-      groups.set(key, { name: meal.chef?.name || "Local chef", fee: Math.max(groups.get(key)?.fee || 0, fee) });
+      groups.set(key, { subtotal: (groups.get(key)?.subtotal || 0) + cents(meal.price) * quantity, name: meal.chef?.name || "Local chef", fee: Math.max(groups.get(key)?.fee || 0, fee) });
       subtotal += cents(meal.price) * quantity;
       savings += (cents(meal.listPrice ?? meal.price) - cents(meal.price)) * quantity;
     }
@@ -66,12 +68,13 @@ export default function Cart({ directId }) {
     setError("");
     try {
       const { data } = await api.post("/orders", {
-        requestId, syncedCart: !directId, expectedTotal: total, delivery: readDelivery(form),
+        paymentMethod: method, requestId, syncedCart: !directId, expectedTotal: total, delivery: readDelivery(form),
         items: lines.map(({ mealId, meal, quantity }) => ({
           mealId, quantity, price: meal.price, deliveryFee: meal.deliveryFee ?? 0, chefUid: meal.chef.uid,
         })),
       });
       cache.invalidateQueries();
+      if (cash) return navigate("/dashboard/my-orders?cash=1&focus=" + data.order._id, { replace: true });
       try {
         const session = await api.post("/payment/create-checkout-session", { orderId: data.order._id });
         if (!session.data.url) throw new Error();
@@ -97,7 +100,7 @@ export default function Cart({ directId }) {
         cart.syncing ? "Syncing cart..." : "Saved to your account · Syncs every 15 seconds"}
       {cart.overflow && <p>Some items exceeded the cart limit and are saved on this device. Free up space and <button className="underline" disabled={syncing} onClick={cart.restore}>restore items</button>.</p>}
     </div>}
-    {busy && <p role="status">Opening Stripe Checkout...</p>}
+    {busy && <p role="status">{cash ? "Placing order..." : "Opening Stripe Checkout..."}</p>}
     {!items.length ? !busy && !syncing && <section className={panel}><h2 className="text-xl font-bold">Your cart is empty</h2>
       <p className="mt-2">Add dishes from the menu to start your order.</p></section> :
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
@@ -131,17 +134,27 @@ export default function Cart({ directId }) {
       </section>
       <form className={panel + " min-w-0 space-y-4"} onSubmit={checkout}>
         <h2 className="text-xl font-bold">Order summary</h2>
-        {groups.size > 1 && <p className="text-sm font-semibold">One payment for {groups.size} separate chef orders</p>}
+        {groups.size > 1 && <p className="text-sm font-semibold">{cash ? "Pay separately for" : "One payment for"} {groups.size} separate chef orders</p>}
         <div className="flex justify-between gap-2"><span>Meals</span>{money((subtotal + savings) / 100)}</div>
         {savings > 0 && <div className="flex justify-between gap-2 text-emerald-700 dark:text-emerald-300"><span>Discounts</span>-{money(savings / 100)}</div>}
         {[...groups].map(([uid, g]) => <div className="flex justify-between gap-2" key={uid}><span>Delivery / {g.name}</span>{money(g.fee / 100)}</div>)}
         <p className="text-sm opacity-75">Each chef delivers separately. Only the highest delivery fee per chef applies.</p>
         <div aria-live="polite" className="flex justify-between gap-2 border-t border-gray-300 pt-4 text-xl font-bold"><span>Total</span>{blocked ? "Pending" : money(total)}</div>
-        <p className="text-sm">Stock is reserved for 15 minutes to start payment. Stripe Checkout has a separate expiration time.</p>
+        <fieldset disabled={busy} className="space-y-2">
+          <legend className="mb-2 font-bold">Payment method</legend>
+          {[["stripe", "Card via Stripe", "Test mode only. Stock is held for 15 minutes to start payment."],
+            ["cod", "Cash on delivery", "Pay each kitchen separately when your food arrives."]].map(([id, label, hint]) =>
+            <label key={id} className={"flex cursor-pointer items-start gap-3 rounded-2xl border p-3 " + (method === id ? "border-orange-600 bg-orange-50 dark:bg-orange-950/40" : "border-gray-300 dark:border-gray-600")}>
+              <input className="mt-1 size-4 shrink-0 accent-orange-700" type="radio" name="payment" checked={method === id} onChange={() => setMethod(id)} />
+              <span><strong>{label}</strong><span className="block text-sm opacity-80">{hint}</span></span>
+            </label>)}
+        {cash && !blocked && groups.size > 1 && [...groups].map(([uid, group]) =>
+            <p key={uid} className="flex justify-between gap-2 text-sm"><span>Pay {group.name}</span><strong>{money((group.subtotal + group.fee) / 100)}</strong></p>)}
+        </fieldset>
         {user ? <>
           <DeliveryFields key={user.uid} meals={lines.map(line=>line.meal)}/>
           {error && <p role="alert">{error} <Link className="underline" to="/dashboard/my-orders">My Orders</Link></p>}
-          <button disabled={blocked || syncing || busy || loading || sharedZones(lines.map(line=>line.meal))?.length===0} className={button}>Checkout with Stripe</button>
+          <button disabled={blocked || syncing || busy || loading || sharedZones(lines.map(line=>line.meal))?.length===0} className={button}>{cash ? "Place cash order" : "Checkout with Stripe"}</button>
         </> : <Link className={button} state={{ from: { pathname: "/cart" } }} to="/login">Sign in to checkout</Link>}
       </form>
     </div>}

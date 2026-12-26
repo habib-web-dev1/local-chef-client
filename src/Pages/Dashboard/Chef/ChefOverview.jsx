@@ -23,7 +23,7 @@ export default function ChefOverview() {
       action={["Manage requests", "order-requests"]}
       links={[["Add a meal", "create-meals"], ["My menu", "my-meals"], ...(dbUser?._id ? [["View storefront", "/chefs/" + dbUser._id]] : [])]}
       metrics={[
-        ["Ready to accept", pending.filter(o => o.payment?.status === "paid").length, FaClock],
+        ["Ready to accept", pending.filter(o => ["cash_due", "paid"].includes(o.payment?.status)).length, FaClock],
         ["In progress", accepted.length, FaUtensils],
         ["Delivered", orders.filter(o => o.status === "delivered").length, FaCheckCircle],
       ]}

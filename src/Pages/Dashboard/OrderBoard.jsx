@@ -11,7 +11,7 @@ const stages = ["pending", "accepted", "processing", "out_for_delivery", "delive
 const labels = {
   pending: "Placed", accepted: "Accepted", processing: "Preparing",
   out_for_delivery: "Out for delivery", delivered: "Delivered", cancelled: "Cancelled",
-  paid: "Paid", unpaid: "Unpaid", refund_pending: "Refund pending",
+  cash_due: "Cash due", void: "No payment due", paid: "Paid", unpaid: "Unpaid", refund_pending: "Refund pending",
   refunded: "Refunded", refund_failed: "Refund failed",
 };
 const actions = ["Accept order", "Start preparing", "Send for delivery", "Mark delivered"];
@@ -73,6 +73,7 @@ export default function OrderBoard({ chef = false }) {
   async function act(order, status, label) {
     if (busy) return;
     const id = order._id;
+    const collecting = chef && status === "delivered" && order.payment?.status === "cash_due";
     const shared = order.checkoutCount > 1 && order.payment?.status === "unpaid";
     if (status === "recover") {
       setBusy(id);
@@ -94,7 +95,7 @@ export default function OrderBoard({ chef = false }) {
     if (status !== "pay" || shared) {
       const confirmed = await Swal.fire({
         title: label + "?",
-        text: shared ? "This applies to all " + order.checkoutCount + " chef orders in this checkout." : status === "cancelled" && order.payment?.status === "paid"
+        text: collecting ? "Only confirm once you have received " + money(order.totalPrice) + " in cash. This marks the order paid and delivered." : shared ? "This applies to all " + order.checkoutCount + " chef orders in this checkout." : status === "cancelled" && order.payment?.status === "paid"
           ? "This cancels the order and requests a full refund of " + money(order.totalPrice) + "."
           : order.mealName,
         showCancelButton: true, confirmButtonText: label, cancelButtonText: "Go back",
@@ -110,7 +111,7 @@ export default function OrderBoard({ chef = false }) {
         window.location.assign(data.url);
         return;
       }
-      await api.patch(chef ? "/orders/" + id + "/status" : "/orders/cancel/" + id, { status });
+      await api.patch(chef ? "/orders/" + id + "/status" : "/orders/cancel/" + id, { status, ...(collecting ? { cashCollected: true, amount: order.totalPrice } : {}) });
       await cache.invalidateQueries();
     } catch (error) {
       await refetch();
@@ -128,6 +129,8 @@ export default function OrderBoard({ chef = false }) {
       <h1 className="text-2xl font-black sm:text-3xl">{title}</h1>
       <button className={secondary} onClick={() => refetch()}>Refresh</button>
     </header>
+    {!chef && params.has("cash") && matches.some(o => o.payment?.status === "cash_due") &&
+      <p role="status" className="rounded-xl bg-emerald-50 p-4 text-emerald-950">Cash order placed. Pay the amount shown for each delivery when it arrives.</p>}
     <input type="search" aria-label="Search orders" placeholder={chef ? "Order ID, meal or customer" : "Order ID, meal or chef"}
       className="min-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 dark:border-gray-600 dark:bg-gray-800"
       value={search} onChange={event=>setSearch(event.target.value)} />
@@ -161,7 +164,7 @@ export default function OrderBoard({ chef = false }) {
             <strong className="block text-xl">{money(order.totalPrice)}</strong>
             <span className={"text-sm font-bold " + (["paid", "refunded"].includes(payment)
               ? "text-emerald-700 dark:text-emerald-300" : "text-orange-800 dark:text-orange-300")}>
-              {labels[payment] || "Payment unknown"}
+              {order.payment?.method === "cod" && "COD · "}{labels[payment] || "Payment unknown"}
             </span>
           </div>
         </header>
@@ -192,14 +195,15 @@ export default function OrderBoard({ chef = false }) {
         </section>
         {order.checkoutCount > 1 && <p className="text-sm">Shared checkout #{order.checkoutId?.slice(-8)}</p>}
         {active && payment === "unpaid" && <p>Awaiting payment{order.holdUntil && " · Reserved until "+date(order.holdUntil)}</p>}
-        {pending && payment === "paid" && <p>Awaiting chef acceptance</p>}
+        {payment === "cash_due" && <p className="font-semibold">{chef ? "Collect " : "Pay "}{money(order.totalPrice)} in cash on delivery.</p>}
+        {pending && ["cash_due", "paid"].includes(payment) && <p>Awaiting chef acceptance</p>}
         {payment === "refund_failed" && <p role="alert">Refund failed. Contact support with your order ID {order._id}.</p>}
         <div className="flex flex-wrap items-center gap-3">
           {!chef && active && payment === "unpaid" && action("pay", order.checkoutCount > 1 ? "Pay all " + money(order.checkoutTotal) : order.payment.checkoutSessionId ? "Resume payment" : "Pay now")}
           {!chef && pending && payment === "unpaid" && action("recover","Check payment status",secondary)}
           {!chef && ["paid","refunded","refund_pending","refund_failed"].includes(payment) &&
             <ReceiptButton orderId={order.checkoutId || order._id}/>}
-          {chef && active && payment === "paid" && action(stages[index + 1], actions[index])}
+          {chef && active && ["paid","cash_due"].includes(payment) && action(stages[index + 1], payment === "cash_due" && index === 3 ? "Confirm cash & delivery" : actions[index])}
           {pending && !(chef && order.checkoutCount > 1 && payment === "unpaid") && action("cancelled", chef ? "Decline order" : order.checkoutCount > 1 && payment === "unpaid" ? "Cancel all" : "Cancel order", secondary)}
           {payment === "refund_pending" && action("cancelled", "Check refund", secondary)}
           {!chef && (index===4 || order.status==="cancelled") && (order.items || [order]).map(item=>item.mealId &&
