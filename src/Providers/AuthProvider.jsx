@@ -1,3 +1,4 @@
+import { disablePush } from "../Hooks/browserPush";
 import { useState, useEffect, useRef } from "react";
 import {
   createUserWithEmailAndPassword,
@@ -67,7 +68,10 @@ const AuthProvider = ({ children }) => {
     });
   };
 
-  const logOut = () => signOut(auth);
+  const logOut = async () => {
+    try { await disablePush(); } catch { /* Sign-out must work offline. */ }
+    await signOut(auth);
+  };
   const updateUserProfile = (displayName, photoURL) =>
     updateProfile(auth.currentUser, { displayName, photoURL });
 

@@ -1,3 +1,4 @@
+import PushSettings from "./PushSettings";
 import { createElement, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate, useSearchParams } from "react-router";
@@ -10,6 +11,8 @@ import { api } from "../../Hooks/useAxiosSecure";
 const center = "/dashboard/notifications";
 const control = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold hover:bg-gray-100 focus-visible:outline-2 disabled:opacity-50 dark:hover:bg-gray-700";
 const categories = {
+  messages: ["Messages", FaRegEnvelope, "bg-emerald-100 text-emerald-800"],
+  support: ["Support", FaRegEnvelope, "bg-sky-100 text-sky-800"],
   orders: ["Orders", FaClipboardList, "bg-orange-100 text-orange-800"],
   payments: ["Payments", FaCreditCard, "bg-emerald-100 text-emerald-800"],
   reviews: ["Reviews", FaStar, "bg-amber-100 text-amber-900"],
@@ -62,7 +65,7 @@ function Messages({ inbox, close, compact = false }) {
     </div>}
     <ul className="divide-y divide-gray-200 dark:divide-gray-700">
       {data?.items.map(item=>{
-        const [name,icon,colors] = categories[item.category];
+        const [name,icon,colors] = categories[item.category] || categories.account;
         const toggle = item.read ? "Mark unread" : "Mark read";
         return <li key={item._id} className={"flex flex-wrap items-center gap-x-2 px-3 py-2 sm:px-5 " +
           (!item.read ? "bg-orange-50/70 dark:bg-orange-950/25" : "")}>
@@ -144,11 +147,12 @@ export default function Notifications() {
       <div>
         <h1 className="text-2xl font-bold sm:text-3xl">Notifications</h1>
         <p className="mt-1 text-sm text-gray-600 dark:text-gray-300" role="status">
-          {data ? data.unread+" unread" : "Inbox"} · Updates every 30 seconds
+          {data ? data.unread+" unread" : "Inbox"} · Automatic updates
         </p>
       </div>
       <ReadAll inbox={inbox}/>
     </header>
+    <PushSettings />
     <details className="rounded-2xl border border-gray-200 bg-white px-4 dark:border-gray-700 dark:bg-gray-800">
       <summary className="cursor-pointer py-4 font-semibold">Notification preferences</summary>
       <p className="text-sm text-gray-600 dark:text-gray-300">Order, payment and account alerts stay on. Changes apply to future alerts.</p>
