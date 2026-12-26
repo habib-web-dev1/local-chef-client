@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import HeroSection from "../Components/Shared/HeroSection";
 import CategoryNav from "../Components/Shared/CategoryNav";
+import { PersonalMenu, Trends } from "../Components/Shared/Discovery";
 import DailyMeals from "../Components/Shared/DailyMeals";
 import StatisticsSection from "../Components/Shared/StatisticsSection";
 import CustomerReviews from "../Components/Shared/CustomerReviews";
@@ -42,6 +43,8 @@ export default function Home() {
           <HeroSection featured={featured} />
           {isError && <p role="status" className="text-center">Could not load featured meals. <button className="underline" onClick={() => refetch()}>Retry</button></p>}
           <CategoryNav categories={data?.categories} />
+          <PersonalMenu />
+          {data && <Trends meals={data.trending || []} />}
           <DailyMeals data={data} loading={isPending} />
         </div>
         <TopChefs />

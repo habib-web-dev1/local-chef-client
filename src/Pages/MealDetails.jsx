@@ -6,7 +6,8 @@ import { Link, useParams } from "react-router";
 import { useForm } from "react-hook-form";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { FaArrowLeft, FaShoppingBag } from "react-icons/fa";
-import { useState } from "react";
+import { remember } from "../Hooks/recent";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import useTitle from "../Hooks/useTitle";
 import useAuth from "../Hooks/useAuth";
@@ -85,6 +86,10 @@ export default function MealDetails() {
     retry: 1,
   });
   useTitle(meal?.foodName || "Meal details");
+  const { user, loading } = useAuth();
+  useEffect(() => {
+    if (!loading && meal?._id === id) remember(user?.uid, id);
+  }, [id, loading, meal?._id, user?.uid]);
   const category = meal?.category;
   const { data: related = [] } = useQuery({
     queryKey: ["related", id, category],

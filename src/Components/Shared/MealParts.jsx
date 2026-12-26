@@ -31,7 +31,7 @@ export function FavoriteButton({ meal }) {
   const saved = favorites.data?.some(item => item._id === meal._id) ?? false;
   const toggle = useMutation({
     mutationFn: () => saved ? api.delete("/favorites/" + meal._id) : api.post("/favorites", { mealId: meal._id }),
-    onSettled: () => cache.invalidateQueries({ queryKey }),
+    onSettled: () => Promise.all([cache.invalidateQueries({ queryKey }), cache.invalidateQueries({ queryKey: ["suggested", user?.uid] }), cache.invalidateQueries({ queryKey: ["discovery"] })]),
     onError: error => Swal.fire("Favorites", error.response?.data?.message || "Please try again.", "info"),
   });
   return (
