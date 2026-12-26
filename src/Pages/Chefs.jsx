@@ -110,6 +110,7 @@ function Kitchen({ chef }) {
         <Portrait chef={chef} />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-3xl font-black tracking-tight sm:text-4xl">{chef.displayName}</h1>
+            <Link to={"/dashboard/messages?store=" + chef._id} className="inline-flex min-h-11 items-center rounded-xl bg-orange-700 px-4 font-semibold text-white">Message chef</Link>
           <Rating chef={chef} />
         </div>
         {chef.specialty && <p className={accent}>{chef.specialty}</p>}

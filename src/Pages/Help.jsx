@@ -45,6 +45,7 @@ export default function Help() {
             <Link className="inline-block py-4 font-semibold underline text-orange-700 dark:text-orange-400" to={path}>{action}</Link>
           </details>
         ))}
+        <Link to="/dashboard/support?new=1" className="mr-5 inline-block mt-5 rounded-xl bg-orange-700 px-4 py-3 font-bold text-white">Open a support ticket</Link>
         <Link to="/contact" className="inline-block mt-5 py-3 underline">Still need help? Contact support</Link>
       </div>
     </main>

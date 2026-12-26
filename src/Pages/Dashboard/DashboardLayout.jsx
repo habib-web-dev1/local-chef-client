@@ -1,3 +1,4 @@
+import useLive from "../../Hooks/useLive";
 import { NotificationBell } from "../../Components/Shared/Notifications";
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router";
@@ -14,7 +15,7 @@ import {
   FaBars,
   FaTimes,
   FaHeart,
-  FaGift,
+  FaGift, FaRegComments, FaHeadset,
   FaBell,
   FaMapMarkerAlt,
   FaStar,
@@ -25,6 +26,7 @@ import { motion as Motion, AnimatePresence } from "framer-motion";
 import ThemeToggle from "../../Components/Shared/ThemeToggle";
 
 const DashboardLayout = () => {
+  useLive();
   const { dbUser, logOut, loading } = useAuth();
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const navigate = useNavigate();
@@ -123,6 +125,12 @@ const DashboardLayout = () => {
             <FaUser /> My Profile
           </NavLink>
 
+          <NavLink to="/dashboard/messages" className={linkClass} onClick={() => setSidebarOpen(false)}>
+            <FaRegComments /> Messages
+          </NavLink>
+          <NavLink to="/dashboard/support" className={linkClass} onClick={() => setSidebarOpen(false)}>
+            <FaHeadset /> My tickets
+          </NavLink>
           <NavLink to="/dashboard/rewards" className={linkClass} onClick={() => setSidebarOpen(false)}>
             <FaGift /> My rewards
           </NavLink>
@@ -139,6 +147,9 @@ const DashboardLayout = () => {
               <p className="px-4 pb-2 text-[10px] uppercase text-gray-500 font-bold tracking-widest border-t border-white/5 pt-4">
                 Administration
               </p>
+              <NavLink to="/dashboard/support-desk" className={linkClass} onClick={() => setSidebarOpen(false)}>
+                <FaHeadset /> Support desk
+              </NavLink>
               <NavLink to="/dashboard/promotions" className={linkClass} onClick={() => setSidebarOpen(false)}>
                 <FaGift /> Promotions
               </NavLink>

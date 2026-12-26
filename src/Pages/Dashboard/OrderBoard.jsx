@@ -201,6 +201,10 @@ export default function OrderBoard({ chef = false }) {
         {pending && ["cash_due", "paid"].includes(payment) && <p>Awaiting chef acceptance</p>}
         {payment === "refund_failed" && <p role="alert">Refund failed. Contact support with your order ID {order._id}.</p>}
         <div className="flex flex-wrap items-center gap-3">
+          {!chef && <>
+            <Link className={secondary + " inline-flex items-center"} to={"/dashboard/messages?order=" + order._id}>Message chef</Link>
+            <Link className={secondary + " inline-flex items-center"} to={"/dashboard/support?order=" + order._id}>Get help</Link>
+          </>}
           {!chef && active && payment === "unpaid" && action("pay", order.checkoutCount > 1 ? "Pay all " + money(order.checkoutTotal) : order.payment.checkoutSessionId ? "Resume payment" : "Pay now")}
           {!chef && pending && payment === "unpaid" && action("recover","Check payment status",secondary)}
           {!chef && ["paid","refunded","refund_pending","refund_failed"].includes(payment) &&

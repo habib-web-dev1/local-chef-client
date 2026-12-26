@@ -124,6 +124,7 @@ export default function MealDetails() {
           {category && <Link className="inline-block rounded-full bg-orange-100 px-4 py-2 text-sm font-semibold capitalize text-orange-900" to={"/meals?category=" + encodeURIComponent(category)}>{category}</Link>}
           <h1 className="text-3xl tracking-tight sm:text-4xl xl:text-5xl">{meal.foodName}</h1>
           {chef && <p>Prepared by <Link className="font-semibold underline underline-offset-4" to={meal.storeId ? "/chefs/" + meal.storeId : "/meals?chef=" + encodeURIComponent(chef)}>{chef}</Link></p>}
+          {meal.storeId && <Link className="inline-flex min-h-11 items-center font-semibold underline" to={"/dashboard/messages?store=" + meal.storeId}>Message chef</Link>}
           <MealFacts meal={meal} />
           <MealTerms meal={meal} />
           {!!meal.deliveryZones?.length && <p className="text-sm [overflow-wrap:anywhere]"><strong>Delivery areas</strong> {meal.deliveryZones.join(", ")}</p>}

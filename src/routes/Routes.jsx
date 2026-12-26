@@ -1,3 +1,4 @@
+import Inbox from "../Pages/Dashboard/Inbox";
 import Rewards from "../Pages/Dashboard/Rewards";
 import Finance from "../Pages/Dashboard/Finance";
 import Notifications from "../Components/Shared/Notifications";
@@ -96,6 +97,9 @@ const router = createBrowserRouter([
       { path: "favorite-meals", element: <FavoriteMeals /> },
       { path: "my-reviews", element: <MyReviews /> },
 
+      { path: "messages", element: <Inbox box="chats" /> },
+      { path: "support", element: <Inbox box="tickets" /> },
+      { path: "support-desk", element: <AdminRoute><Inbox box="desk" /></AdminRoute> },
       { path: "rewards", element: <Rewards /> },
       { path: "promotions", element: <AdminRoute><Rewards admin /></AdminRoute> },
       { path: "earnings", element: <ChefRoute><Finance /></ChefRoute> },
