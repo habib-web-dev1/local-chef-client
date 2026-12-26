@@ -176,6 +176,8 @@ export default function OrderBoard({ chef = false }) {
             </li>)}
           </ul> : <span>Qty {order.quantity}{order.unitPrice != null && " x " + money(order.unitPrice)}</span>}
           {order.discountPercent > 0 && <span>{order.discountPercent}% off included</span>}
+          {order.rewards?.discount > 0 && <span>{order.rewards.coupon || "First order"} −{money(order.rewards.discount / 100)}</span>}
+          {order.rewards?.points > 0 && <span>Points −{money(order.rewards.points / 100)}</span>}
           {order.deliveryFee != null && <span>Delivery {money(order.deliveryFee)}</span>}
         </div>
         <Timeline order={order} />

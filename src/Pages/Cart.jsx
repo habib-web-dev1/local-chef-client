@@ -1,8 +1,9 @@
+import CheckoutRewards from "../Components/Shared/CheckoutRewards";
 import DeliveryFields from "../Components/Shared/DeliveryFields";
 import { readDelivery, sharedZones } from "../Components/Shared/delivery";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { useQueries, useQueryClient } from "@tanstack/react-query";
+import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FaMinus, FaPlus, FaTrash } from "react-icons/fa";
 import useCart from "../Hooks/useCart";
 import useAuth from "../Hooks/useAuth";
@@ -57,18 +58,31 @@ export default function Cart({ directId }) {
     return { meal, quantity, mealId, available, isPending, isError };
   });
   const delivery = [...groups.values()].reduce((sum, g) => sum + g.fee, 0);
-  const total = (subtotal + delivery) / 100;
+  const [draft, setDraft] = useState({ coupon: "", referral: "" });
+  const [rewards, setRewards] = useState({ coupon: "", referral: "", redeem: false });
+  const dirty = draft.coupon !== rewards.coupon || draft.referral !== rewards.referral;
+  const quoteItems = items.map(({mealId, quantity}) => ({mealId, quantity}));
+  const preview = useQuery({
+    queryKey: ["reward-quote", user?.uid, quoteItems, method, subtotal, delivery, rewards],
+    enabled: !!user && !!items.length && !blocked && !busy,
+    retry: false, gcTime: 0, refetchOnWindowFocus: false,
+    queryFn: async ({ signal }) => (await api.post("/rewards/quote", {
+      paymentMethod: method, items: quoteItems, rewards,
+    }, { signal })).data,
+  });
+  const ready = !dirty && !!preview.data && !preview.isFetching && !preview.isError;
+  const total = user ? preview.data?.total : (subtotal + delivery) / 100;
 
   async function checkout(event) {
     event.preventDefault();
-    if (!user || blocked || busy || syncing) return;
+    if (!user || !ready || blocked || busy || syncing) return;
     const form = new FormData(event.currentTarget);
     if (!form.get("address")?.trim()) return setError("Enter a delivery address.");
     setBusy(true);
     setError("");
     try {
       const { data } = await api.post("/orders", {
-        paymentMethod: method, requestId, syncedCart: !directId, expectedTotal: total, delivery: readDelivery(form),
+        rewards, paymentMethod: method, requestId, syncedCart: !directId, expectedTotal: total, delivery: readDelivery(form),
         items: lines.map(({ mealId, meal, quantity }) => ({
           mealId, quantity, price: meal.price, deliveryFee: meal.deliveryFee ?? 0, chefUid: meal.chef.uid,
         })),
@@ -84,6 +98,7 @@ export default function Cart({ directId }) {
       }
     } catch (err) {
       setError(err.response?.data?.message || "Check My Orders before retrying.");
+      await preview.refetch();
       if (!directId) await cart.refresh();
       await Promise.all(queries.map(q => q.refetch()));
       setBusy(false);
@@ -139,22 +154,28 @@ export default function Cart({ directId }) {
         {savings > 0 && <div className="flex justify-between gap-2 text-emerald-700 dark:text-emerald-300"><span>Discounts</span>-{money(savings / 100)}</div>}
         {[...groups].map(([uid, g]) => <div className="flex justify-between gap-2" key={uid}><span>Delivery / {g.name}</span>{money(g.fee / 100)}</div>)}
         <p className="text-sm opacity-75">Each chef delivers separately. Only the highest delivery fee per chef applies.</p>
-        <div aria-live="polite" className="flex justify-between gap-2 border-t border-gray-300 pt-4 text-xl font-bold"><span>Total</span>{blocked ? "Pending" : money(total)}</div>
+        {user && !blocked && <CheckoutRewards cash={cash} query={preview} busy={busy} applied={rewards}
+          apply={setRewards} draft={draft} setDraft={setDraft} />}
+        <div aria-live="polite" className="flex justify-between gap-2 border-t border-gray-300 pt-4 text-xl font-bold"><span>Total</span>{blocked || (user && !ready) ? "Pending" : money(total)}</div>
         <fieldset disabled={busy} className="space-y-2">
           <legend className="mb-2 font-bold">Payment method</legend>
           {[["stripe", "Card via Stripe", "Test mode only. Stock is held for 15 minutes to start payment."],
             ["cod", "Cash on delivery", "Pay each kitchen separately when your food arrives."]].map(([id, label, hint]) =>
             <label key={id} className={"flex cursor-pointer items-start gap-3 rounded-2xl border p-3 " + (method === id ? "border-orange-600 bg-orange-50 dark:bg-orange-950/40" : "border-gray-300 dark:border-gray-600")}>
-              <input className="mt-1 size-4 shrink-0 accent-orange-700" type="radio" name="payment" checked={method === id} onChange={() => setMethod(id)} />
+              <input className="mt-1 size-4 shrink-0 accent-orange-700" type="radio" name="payment" checked={method === id} onChange={() => {
+                setMethod(id);
+                setDraft({ coupon: draft.coupon, referral: "" });
+                setRewards({ coupon: rewards.coupon, referral: "", redeem: false });
+              }} />
               <span><strong>{label}</strong><span className="block text-sm opacity-80">{hint}</span></span>
             </label>)}
-        {cash && !blocked && groups.size > 1 && [...groups].map(([uid, group]) =>
-            <p key={uid} className="flex justify-between gap-2 text-sm"><span>Pay {group.name}</span><strong>{money((group.subtotal + group.fee) / 100)}</strong></p>)}
+        {cash && ready && !blocked && groups.size > 1 && [...groups].map(([uid, group]) =>
+            <p key={uid} className="flex justify-between gap-2 text-sm"><span>Pay {group.name}</span><strong>{money(preview.data.parts.find(p => p.chefUid === uid)?.total)}</strong></p>)}
         </fieldset>
         {user ? <>
           <DeliveryFields key={user.uid} meals={lines.map(line=>line.meal)}/>
           {error && <p role="alert">{error} <Link className="underline" to="/dashboard/my-orders">My Orders</Link></p>}
-          <button disabled={blocked || syncing || busy || loading || sharedZones(lines.map(line=>line.meal))?.length===0} className={button}>{cash ? "Place cash order" : "Checkout with Stripe"}</button>
+          <button disabled={!ready || blocked || syncing || busy || loading || sharedZones(lines.map(line=>line.meal))?.length===0} className={button}>{cash ? "Place cash order" : "Checkout with Stripe"}</button>
         </> : <Link className={button} state={{ from: { pathname: "/cart" } }} to="/login">Sign in to checkout</Link>}
       </form>
     </div>}
