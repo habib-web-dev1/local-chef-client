@@ -60,11 +60,7 @@ const router = createBrowserRouter([
       { path: "/meals", element: <MealsPage /> },
       {
         path: "/meal/:id",
-        element: (
-          <PrivateRoute>
-            <MealDetails />
-          </PrivateRoute>
-        ),
+        element: <MealDetails />,
       },
       {
         path: "/order/:id",

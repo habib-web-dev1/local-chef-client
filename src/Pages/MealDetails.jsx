@@ -20,7 +20,7 @@ const action = "inline-flex items-center justify-center gap-3 rounded-xl bg-oran
 const field = "mt-2 block w-full rounded-xl border border-gray-300 bg-white p-3 font-normal dark:border-gray-600 dark:bg-gray-900";
 
 function Reviews({ meal }) {
-  const { dbUser } = useAuth();
+  const { user, dbUser } = useAuth();
   const api = useAxiosSecure();
   const cache = useQueryClient();
   const [photos,setPhotos] = useState([]);
@@ -50,7 +50,9 @@ function Reviews({ meal }) {
     <section className="grid items-start gap-8 border-y border-gray-200 py-10 dark:border-gray-700 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div className="min-w-0 rounded-3xl bg-orange-50 p-5 dark:bg-gray-800 sm:p-7">
         <h2 className="text-2xl">Write a review</h2>
-        {dbUser?.status === "fraud" ? <p className="mt-4">Your account is restricted from posting reviews.</p> : (
+        {!user ? <Link to="/login" state={{ from: { pathname: "/meal/" + meal._id } }} className={action + " mt-4"}>
+          Sign in to review
+        </Link> : dbUser?.status === "fraud" ? <p className="mt-4">Your account is restricted from posting reviews.</p> : (
           <form onSubmit={handleSubmit(submit)} className="mt-5 grid gap-4">
             <label className="font-semibold">Rating
               <select required defaultValue="" className={field} {...register("rating")}>
