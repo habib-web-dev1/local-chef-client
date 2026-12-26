@@ -14,6 +14,7 @@ import {
   FaBars,
   FaTimes,
   FaHeart,
+  FaGift,
   FaBell,
   FaMapMarkerAlt,
   FaStar,
@@ -122,6 +123,9 @@ const DashboardLayout = () => {
             <FaUser /> My Profile
           </NavLink>
 
+          <NavLink to="/dashboard/rewards" className={linkClass} onClick={() => setSidebarOpen(false)}>
+            <FaGift /> My rewards
+          </NavLink>
           <NavLink to="/dashboard/addresses" className={linkClass} onClick={() => setSidebarOpen(false)}>
             <FaMapMarkerAlt /> Saved addresses
           </NavLink>
@@ -135,6 +139,9 @@ const DashboardLayout = () => {
               <p className="px-4 pb-2 text-[10px] uppercase text-gray-500 font-bold tracking-widest border-t border-white/5 pt-4">
                 Administration
               </p>
+              <NavLink to="/dashboard/promotions" className={linkClass} onClick={() => setSidebarOpen(false)}>
+                <FaGift /> Promotions
+              </NavLink>
               <NavLink to="/dashboard/finance" className={linkClass} onClick={() => setSidebarOpen(false)}>
                 <FaChartPie /> Finance
               </NavLink>

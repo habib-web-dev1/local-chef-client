@@ -11,7 +11,7 @@ export default function CustomerOverview() {
   return (
     <Overview title={name ? "Welcome, " + name : "Your orders"} query={query}
       action={["Explore meals", "/meals"]}
-      links={[["My orders", "my-orders"], ["Favorites", "favorite-meals"], ["Reviews", "my-reviews"]]}
+      links={[["My rewards", "rewards"], ["My orders", "my-orders"], ["Favorites", "favorite-meals"], ["Reviews", "my-reviews"]]}
       metrics={[
         ["Total orders", orders.length, FaClipboardList],
         ["In progress", orders.filter(o => !["delivered", "cancelled"].includes(o.status)).length, FaClock],
