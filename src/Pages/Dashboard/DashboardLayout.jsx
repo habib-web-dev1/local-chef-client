@@ -147,6 +147,9 @@ const DashboardLayout = () => {
               <p className="px-4 pb-2 text-[10px] uppercase text-gray-500 font-bold tracking-widest border-t border-white/5 pt-4">
                 Administration
               </p>
+              <NavLink to="/dashboard/verification-review" className={linkClass} onClick={() => setSidebarOpen(false)}>
+                <FaClipboardList /> Credential reviews
+              </NavLink>
               <NavLink to="/dashboard/disputes" className={linkClass} onClick={() => setSidebarOpen(false)}>
                 <FaClipboardList /> Order disputes
               </NavLink>
@@ -200,6 +203,9 @@ const DashboardLayout = () => {
               </p>
               <NavLink to="/dashboard/earnings" className={linkClass} onClick={() => setSidebarOpen(false)}>
                 <FaChartPie /> My earnings
+              </NavLink>
+              <NavLink to="/dashboard/verification" className={linkClass} onClick={() => setSidebarOpen(false)}>
+                <FaClipboardList /> Chef verification
               </NavLink>
               <NavLink to="/dashboard/schedule" className={linkClass} onClick={() => setSidebarOpen(false)}>
                 <FaClipboardList /> Kitchen schedule

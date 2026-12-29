@@ -24,6 +24,16 @@ const PrivacyPolicy = () => {
       ],
     },
     {
+      id: "chef-verification",
+      title: "Optional Chef Verification",
+      icon: FaShieldAlt,
+      content: [
+        "Administrators review a food safety certificate or kitchen permit. Remove unrelated personal details before uploading.",
+        "We delete the private image after a decision or withdrawal. Unreviewed images expire after 30 days and are scheduled for deletion.",
+        "We keep the application status, chef name, document type, review note and decision details. Only the badge and its validity date appear publicly alongside your kitchen.",
+      ],
+    },
+    {
       id: "information-use",
       title: "How We Use Your Information",
       icon: FaUserShield,

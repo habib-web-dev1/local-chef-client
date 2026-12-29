@@ -13,7 +13,7 @@ export function useOverview(path) {
     queryKey: ["overview", user.uid, path],
     queryFn: async ({ signal }) => (await api.get(path, { signal })).data,
     retry: 1,
-    refetchInterval: path.startsWith("/orders/") || path==="/disputes" ? 15000 : path.startsWith("/kitchens/") ? 30000 : false,
+    refetchInterval: path.startsWith("/orders/") || path==="/disputes" ? 15000 : (path.startsWith("/kitchens/") || path.startsWith("/verification")) ? 30000 : false,
     gcTime: 0,
   });
 }
