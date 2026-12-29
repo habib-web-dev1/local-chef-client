@@ -24,3 +24,8 @@ dist-ssr
 *.sw?
 
 .vercel
+
+# Keep local and deployment environment files private
+.env
+.env.*
+!.env.example

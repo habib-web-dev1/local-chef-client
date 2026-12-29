@@ -1,179 +1,133 @@
 <div align="center">
 
-# 🍽️ LocalChef Bazaar — Client
+<img src="public/icon-192.png" width="88" alt="LocalChef Bazaar">
 
-### _Discover fresh, affordable, home-cooked food made by local chefs in your neighborhood._
+# LocalChef Bazaar
 
-[![Live Site](https://img.shields.io/badge/🌐_Live_Site-Visit_Now-orange?style=for-the-badge)](https://local-chef-client.vercel.app)
-[![Client Repo](https://img.shields.io/badge/GitHub-Client_Repo-181717?style=for-the-badge&logo=github)](https://github.com/habib-web-dev1/local-chef-client)
-[![Server Repo](https://img.shields.io/badge/GitHub-Server_Repo-181717?style=for-the-badge&logo=github)](https://github.com/habib-web-dev1/local-chef-server)
+**Explore local kitchens. Build one cart. Follow every delivery.**
 
-![React](https://img.shields.io/badge/React_19-61DAFB?style=flat-square&logo=react&logoColor=black)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
-![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS_v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=flat-square&logo=firebase&logoColor=black)
-![Stripe](https://img.shields.io/badge/Stripe-008CDD?style=flat-square&logo=stripe&logoColor=white)
+[![Open marketplace](https://img.shields.io/badge/Open_marketplace-103E33?style=for-the-badge&logo=vercel)](https://local-chef-client.vercel.app/)
+[![Server repository](https://img.shields.io/badge/Server_repository-24292f?style=for-the-badge&logo=github)](https://github.com/habib-web-dev1/local-chef-server)
+[![Stripe test mode](https://img.shields.io/badge/Stripe-test_mode-635BFF?style=for-the-badge&logo=stripe&logoColor=white)](https://local-chef-client.vercel.app/terms)
+
+[Explore meals](https://local-chef-client.vercel.app/meals) · [Meet the chefs](https://local-chef-client.vercel.app/chefs) · [Run locally](#run-locally) · [Verification](#chef-verification)
 
 </div>
 
 ---
 
-## ✨ About The Project
+LocalChef Bazaar connects customers with home cooks. A customer can order lunch from one kitchen and dessert from another, choose a delivery time that works for both, and follow each order separately. Chefs manage their own menus and capacity. Administrators review credentials, handle disputes and track the marketplace.
 
-**LocalChef Bazaar** is a full-stack web platform that connects food lovers with talented local chefs. Customers can browse homemade meals, place orders, leave reviews, and manage their food experience — all in one place. Chefs get a dedicated dashboard to manage their menu and orders, while admins oversee the entire platform.
+**React 19** · **Vite 7** · **Tailwind CSS 4** · **React Router 7** · **TanStack Query 5** · **Firebase Authentication**
 
----
+## Explore the marketplace
 
-## 🚀 Live Demo
+| Start here | What you can do |
+| --- | --- |
+| [Home](https://local-chef-client.vercel.app/) | Explore categories, new dishes, trending meals, recent views and personalized suggestions. |
+| [All meals](https://local-chef-client.vercel.app/meals) | Combine price, cuisine, dietary, ingredient, rating and availability filters. Compare photos, discounts and delivery fees. |
+| [Chef directory](https://local-chef-client.vercel.app/chefs) | Find a kitchen, filter for verified chefs, read customer feedback and message the chef. |
+| [Cart](https://local-chef-client.vercel.app/cart) | Mix kitchens, set quantities, apply rewards, select an address and see the final price before ordering. |
+| [My orders](https://local-chef-client.vercel.app/dashboard/my-orders) | Track each kitchen, resume checkout, download receipts, reorder or open a case. Sign-in is required. |
 
-🔗 **[https://local-chef-client.vercel.app](https://local-chef-client.vercel.app)**
+### One cart, two kitchens
 
----
-
-## 📸 Features at a Glance
-
-### 🏠 Home Page
-
-- Animated **Hero Section** with call-to-action
-- **Features Section** — Why choose LocalChef
-- **How It Works** — Step-by-step guide
-- **Daily Meals** — Featured meals of the day
-- **Statistics** — Platform impact numbers
-- **Customer Reviews & Testimonials**
-- **Top Chefs Showcase**
-- **FAQ Section**
-- **Newsletter Signup**
-
-### 🍱 Meals
-
-- Browse all available meals with filters and search
-- Detailed **Meal Details** page (protected route)
-- Place orders with **Stripe payment integration**
-
-### 🔐 Authentication
-
-- Email/password login and registration
-- **Firebase Authentication**
-- JWT-secured protected routes
-
-### 📊 Role-Based Dashboard
-
-| Role      | Features                                                 |
-| --------- | -------------------------------------------------------- |
-| **User**  | Profile, Order history, Favorite meals, My reviews       |
-| **Chef**  | Create/Update/Delete meals, View & manage order requests |
-| **Admin** | Platform statistics, Manage users, Manage all requests   |
-
-### 🎨 UI & UX
-
-- **Dark / Light mode** toggle
-- Fully **responsive** design (mobile-first)
-- Smooth animations via **Framer Motion**
-- Skeleton loaders for better loading experience
-- Toast notifications & SweetAlert2 dialogs
-- Reusable design system with custom UI components
-
----
-
-## 🛠️ Tech Stack
-
-| Category       | Technology                   |
-| -------------- | ---------------------------- |
-| Framework      | React 19 + Vite 7            |
-| Styling        | Tailwind CSS v4 + DaisyUI    |
-| Routing        | React Router v7              |
-| Data Fetching  | TanStack Query v5 + Axios    |
-| Authentication | Firebase v12                 |
-| Payments       | Stripe (react-stripe-js)     |
-| Animations     | Framer Motion                |
-| Charts         | Recharts                     |
-| Forms          | React Hook Form              |
-| Notifications  | React Toastify + SweetAlert2 |
-| SEO            | React Helmet Async           |
-| Icons          | React Icons + Lucide         |
-
----
-
-## 📁 Project Structure
-
-```
-src/
-├── assets/              # Static assets
-├── Components/
-│   ├── Shared/          # Navbar, Footer, HeroSection, MealCard...
-│   └── UI/              # Button, Card, Input, Select, FormField...
-├── context/             # AuthContext, DesignSystemContext
-├── Firebase/            # Firebase config
-├── Hooks/               # useAuth, useAxiosSecure, useTitle
-├── Layouts/             # MainLayout
-├── Pages/
-│   ├── Auth/            # Login, Register
-│   ├── Dashboard/
-│   │   ├── Admin/       # ManageUsers, ManageRequests, PlatformStatistics
-│   │   ├── Chef/        # CreateMeal, MyMeals, OrderRequests, UpdateMeal
-│   │   └── User/        # MyProfile, MyOrders, FavoriteMeals, MyReviews
-│   └── Shared/          # ErrorPage, PaymentSuccess
-└── routes/              # Router config, PrivateRoute, AdminRoute, ChefRoute
+```mermaid
+flowchart LR
+    A[Meal + dessert] --> B[Synced cart]
+    B --> C{Shared delivery slot}
+    C -->|Available| D[Stripe test or cash]
+    C -->|No match| E[Adjust cart or split orders]
+    D --> F[Kitchen A]
+    D --> G[Kitchen B]
+    F --> H[My orders]
+    G --> H
 ```
 
----
+The server checks prices, stock, delivery zones and kitchen capacity again when the order is submitted. A scheduled kitchen offers half-hour slots for the next seven days. Kitchens with flexible delivery keep their existing checkout options.
 
-## ⚙️ Getting Started
+> [!IMPORTANT]
+> Stripe checkout runs in **test mode**. Cash on delivery creates an order that a chef can fulfill. Use a development database for demonstrations that create orders or change kitchen settings.
 
-### Prerequisites
+## Three dashboard experiences
 
-- Node.js v18+
-- npm or yarn
-- A Firebase project
-- A Stripe account
+| Customer | Chef | Administrator |
+| --- | --- | --- |
+| Saved addresses and favorites | Meal photos, stock and discounts | User roles and chef applications |
+| Coupons, points and referrals | Weekly hours and closed dates | Kitchen activity and overdue orders |
+| Scheduled deliveries and receipts | Accept, prepare and deliver orders | Commissions and cash reconciliation |
+| Photo reviews and helpful votes | Review replies and customer chat | Moderation and support tickets |
+| Order disputes and refund requests | Earnings and dispute responses | Refund decisions and error monitoring |
+| Verified chef discovery | Private credential submission | Credential review and revocation |
 
-### Installation
+### Chef verification
+
+1. An active chef opens **Dashboard → Chef verification** and submits a food safety certificate or kitchen permit. Use a redacted JPEG or PNG up to 3 MB.
+2. An administrator opens **Dashboard → Credential reviews**, inspects the image and adds a decision note. Approval requires an expiry date within one year.
+3. The public directory, storefront and meal listings show a **Verified chef** badge while the credential is current and the public name matches. A chef can withdraw a pending submission or reapply after a rejection, revocation or expiry.
+
+The badge records an administrator’s document review. It does not guarantee food quality or allergen safety. A **verified purchase** label on a review describes a different check against order records. Read the [privacy policy](https://local-chef-client.vercel.app/privacy) for image retention.
+
+### Cancellations and support
+
+Customers can cancel before chef acceptance. Unpaid shared checkouts cancel together. After delivery, customers can submit one case per paid kitchen order. The chef can reply and an administrator can approve a full refund, decline the request or resolve the issue without a refund. Cash returns are recorded separately after the customer receives the money. See the [order terms](https://local-chef-client.vercel.app/terms).
+
+## Run locally
+
+Use Node.js 22.12+ or 24 LTS, npm and a Firebase web app. Start the [API](https://github.com/habib-web-dev1/local-chef-server#run-locally) on port 5000 first.
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/habib-web-dev1/local-chef-client.git
 cd local-chef-client
-
-# 2. Install dependencies
-npm install
-
-# 3. Create environment variables
-cp .env.local.example .env.local
+npm ci
 ```
 
-### Environment Variables
+Copy [`.env.example`](.env.example) to `.env.local`. Use `cp .env.example .env.local` in a Unix shell or `Copy-Item .env.example .env.local` in PowerShell.
 
-Create a `.env.local` file in the root with the following:
+| Public setting | Where to get it |
+| --- | --- |
+| `VITE_SERVER_URL` | API origin, normally `http://localhost:5000`, without a trailing slash |
+| `VITE_API_KEY`, `VITE_AUTH_DOMAIN`, `VITE_PROJECT_ID` | Firebase web app configuration for the same project as the API |
+| `VITE_STORAGE_BUCKET`, `VITE_MESSAGING_SENDER_ID`, `VITE_APP_ID` | Remaining values from the same Firebase web app |
+| `VITE_EMAIL_URL` | Optional alternate email API origin. Leave empty to use the main API. |
 
-```env
-VITE_apiKey=your_firebase_api_key
-VITE_authDomain=your_firebase_auth_domain
-VITE_projectId=your_firebase_project_id
-VITE_storageBucket=your_firebase_storage_bucket
-VITE_messagingSenderId=your_firebase_messaging_sender_id
-VITE_appId=your_firebase_app_id
+Enable email/password and Google sign-in in Firebase and authorize the local and deployed hosts. Start the app with `npm run dev` and open [localhost:5173](http://localhost:5173). Restart Vite after editing the environment.
 
-VITE_SERVER_URL=http://localhost:5000
-VITE_STRIPE_PUBLISHABLE_KEY=your_stripe_publishable_key
-```
+> [!WARNING]
+> Every `VITE_` value can be included in browser code. Keep database credentials, Stripe secrets, image hosting keys, email credentials and private push keys on the server.
 
-### Run Locally
+## Development and release
 
-```bash
-npm run dev
-```
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start Vite with hot reload |
+| `node --test credential.test.js platform.test.js recent.test.js` | Run badge expiry, platform and recent-view checks |
+| `npm run lint` | Check the repository with ESLint |
+| `npm run build` | Compile the app and generate metadata and a sitemap in `dist/` |
+| `npm run preview` | Serve the production build locally |
 
-The app will be running at `http://localhost:5173`
+**Deploy on Vercel.** Import the client repository, configure the public environment values, use the Vite build command `npm run build` and publish `dist`. Set the backend’s `CLIENT_URL` to the deployed origin. For a fork, update [canonical URLs](src/seo.js), [robots.txt](public/robots.txt) and the API origin in [the security policy](vercel.json). The [metadata generator](seo-build.mjs) reads the API during the build. Rebuild to refresh the catalog sitemap.
+
+**Install and accessibility.** Use **Install LocalChef** in the footer. The [service worker](public/push-sw.js) handles push events, static assets and an offline fallback. Checkout and private dashboards require connectivity. Keyboard users can skip navigation and move through labeled controls. The interface supports reduced motion and mobile filter drawers.
+
+## Code map
+
+| Area | Entry point |
+| --- | --- |
+| Navigation and role boundaries | [Routes](src/routes/Routes.jsx) |
+| API authentication | [Axios interceptor](src/Hooks/useAxiosSecure.js) |
+| Checkout and delivery | [Cart](src/Pages/Cart.jsx) · [Availability](src/Components/Shared/Availability.jsx) |
+| Shared order views | [Order board](src/Pages/Dashboard/OrderBoard.jsx) · [Cases](src/Pages/Dashboard/OrderCase.jsx) |
+| Kitchen management | [Schedules](src/Pages/Dashboard/Kitchens.jsx) · [Verification](src/Pages/Dashboard/Verification.jsx) |
+| Marketplace trust | [Chef directory](src/Pages/Chefs.jsx) · [Badge](src/Components/Shared/ChefBadge.jsx) |
+
+## Troubleshooting
+
+- **Empty menu** — Check `VITE_SERVER_URL`, API connectivity and the development database. The catalog uses real records.
+- **Sign-in works but the dashboard is denied** — Check that the API uses the same Firebase project and the account has an active role.
+- **No shared time** — Check delivery zones and kitchen schedules. Try separate orders when the kitchens have no overlapping slots.
+- **No verified kitchens** — The filter only includes current approvals. Existing kitchens start without a badge.
 
 ---
 
-## 🔗 Related
-
-- 🖥️ **Server Repository:** [local-chef-server](https://github.com/habib-web-dev1/local-chef-server)
-- 🌐 **Live Site:** [local-chef-client.vercel.app](https://local-chef-client.vercel.app)
-
----
-
-<div align="center">
-  Made with ❤️ by <a href="https://github.com/habib-web-dev1">habib-web-dev1</a>
-</div>
+Built by [habib-web-dev1](https://github.com/habib-web-dev1) · [Server documentation](https://github.com/habib-web-dev1/local-chef-server#readme) · [Help center](https://local-chef-client.vercel.app/help)
