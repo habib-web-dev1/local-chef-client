@@ -1,18 +1,19 @@
-import Inbox from "../Pages/Dashboard/Inbox";
-import Rewards from "../Pages/Dashboard/Rewards";
-import Finance from "../Pages/Dashboard/Finance";
 import Notifications from "../Components/Shared/Notifications";
 import { lazy } from "react";
 import { createBrowserRouter } from "react-router";
 
 import ErrorPage from "../Pages/Shared/ErrorPage";
-import NewsletterSection from "../Components/Shared/NewsletterSection";
 import Home from "../Pages/Home";
 import AdminRoute from "./AdminRoute";
 import ChefRoute from "./ChefRoute";
 import PrivateRoute from "./PrivateRoute";
 import MainLayout from "../Layouts/MainLayout";
 
+const Operations = lazy(() => import("../Pages/Dashboard/Operations"));
+const Finance = lazy(() => import("../Pages/Dashboard/Finance"));
+const Rewards = lazy(() => import("../Pages/Dashboard/Rewards"));
+const Inbox = lazy(() => import("../Pages/Dashboard/Inbox"));
+const NewsletterSection = lazy(() => import("../Components/Shared/NewsletterSection"));
 const Chefs = lazy(() => import("../Pages/Chefs"));
 const Cart = lazy(() => import("../Pages/Cart"));
 const About = lazy(() => import("../Pages/About"));
@@ -99,6 +100,7 @@ const router = createBrowserRouter([
 
       { path: "messages", element: <Inbox box="chats" /> },
       { path: "support", element: <Inbox box="tickets" /> },
+      { path: "monitoring", element: <AdminRoute><Operations /></AdminRoute> },
       { path: "support-desk", element: <AdminRoute><Inbox box="desk" /></AdminRoute> },
       { path: "rewards", element: <Rewards /> },
       { path: "promotions", element: <AdminRoute><Rewards admin /></AdminRoute> },

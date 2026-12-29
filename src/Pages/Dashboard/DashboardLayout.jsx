@@ -77,7 +77,7 @@ const DashboardLayout = () => {
 
   return (
     <div className="flex min-h-screen bg-gray-50 dark:bg-gray-950 transition-colors duration-300">
-      {/* --- Mobile Sidebar Overlay --- */}
+      <a className="skip-content" href="#main-content">Skip to content</a>
       <AnimatePresence>
         {isSidebarOpen && (
           <Motion.div
@@ -147,6 +147,9 @@ const DashboardLayout = () => {
               <p className="px-4 pb-2 text-[10px] uppercase text-gray-500 font-bold tracking-widest border-t border-white/5 pt-4">
                 Administration
               </p>
+              <NavLink to="/dashboard/monitoring" className={linkClass} onClick={() => setSidebarOpen(false)}>
+                <FaChartPie /> Error monitoring
+              </NavLink>
               <NavLink to="/dashboard/support-desk" className={linkClass} onClick={() => setSidebarOpen(false)}>
                 <FaHeadset /> Support desk
               </NavLink>
@@ -317,7 +320,7 @@ const DashboardLayout = () => {
         </header>
 
         {/* Page Content Rendered Here */}
-        <main className="dashboard-content p-3 sm:p-6 xl:p-8 flex-1 text-gray-900 dark:text-gray-100">
+        <main id="main-content" tabIndex={-1} className="dashboard-content p-3 sm:p-6 xl:p-8 flex-1 text-gray-900 dark:text-gray-100">
           <Motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
