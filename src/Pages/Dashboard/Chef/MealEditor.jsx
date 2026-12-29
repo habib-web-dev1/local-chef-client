@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
-import axios from "axios";
+import { preparePhoto, uploadPhoto } from "../../../Hooks/photo";
 import Swal from "sweetalert2";
 import useAuth from "../../../Hooks/useAuth";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
@@ -13,15 +13,7 @@ const list = value => [...new Set(value.split(",").map(item => item.trim()).filt
 
 async function upload(photo) {
   if (photo.url) return photo.url;
-  const key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
-  if (!key) throw new Error("Photo uploads are unavailable. Please try again later.");
-  const body = new FormData();
-  body.append("image", photo.file);
-  const { data } = await axios.post("https://api.imgbb.com/1/upload", body, {
-    params: { key }, timeout: 45000,
-  });
-  if (!data.success || !data.data?.display_url) throw new Error("Could not upload the photo.");
-  return data.data.display_url;
+  return uploadPhoto(await preparePhoto(photo.file));
 }
 
 export default function MealEditor({ meal }) {

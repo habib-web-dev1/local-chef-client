@@ -17,11 +17,17 @@ import {
 import useTitle from "../../Hooks/useTitle";
 import { useAuth } from "../../context/AuthContext";
 import Swal from "sweetalert2";
-import { motion } from "framer-motion";
-import axios from "axios";
+import { motion as Motion } from "framer-motion";
+import { preparePhoto, uploadPhoto } from "../../Hooks/photo";
 
-const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
-const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
+const InputWrapper = ({ icon: Icon, children }) => (
+    <div className="relative flex items-center group">
+      <div className="absolute left-4 text-gray-400 group-focus-within:text-orange-500 transition-colors">
+        {React.createElement(Icon, { "aria-hidden": true })}
+      </div>
+      {children}
+    </div>
+  );
 
 const Register = () => {
   useTitle("Create Account");
@@ -33,7 +39,6 @@ const Register = () => {
     register,
     handleSubmit,
     formState: { errors },
-    watch,
   } = useForm();
   const { createUser, updateUserProfile, saveUserToDb, loading } = useAuth();
   const navigate = useNavigate();
@@ -47,61 +52,36 @@ const Register = () => {
 
   const onSubmit = async (data) => {
     setIsSubmitting(true);
+    let created = false;
     try {
-      const formData = new FormData();
-      formData.append("image", data.photoURL[0]);
-      const imgRes = await axios.post(image_hosting_api, formData);
-
-      if (imgRes.data.success) {
-        const uploadedImageUrl = imgRes.data.data.display_url;
-        const result = await createUser(data.email, data.password);
-        await updateUserProfile(data.name, uploadedImageUrl);
-
-        const userInfo = {
-          uid: result.user.uid,
-          email: data.email,
-          displayName: data.name,
-          photoURL: uploadedImageUrl,
-          address: data.address,
-          role: "user",
-          createdAt: new Date().toISOString(),
-        };
-        await saveUserToDb(userInfo);
-
-        Swal.fire({
-          icon: "success",
-          title: "Welcome!",
-          text: "Your account is ready.",
-          showConfirmButton: false,
-          timer: 2000,
-        });
-        navigate("/");
-      }
+      const image = await preparePhoto(data.photoURL[0]);
+      await createUser(data.email, data.password);
+      created = true;
+      await saveUserToDb({ displayName: data.name, address: data.address });
+      const photoURL = await uploadPhoto(image);
+      await updateUserProfile(data.name, photoURL);
+      await saveUserToDb({ photoURL });
+      Swal.fire({ icon: "success", title: "Welcome!", text: "Your account is ready.", timer: 2000 });
+      navigate("/");
     } catch (error) {
-      Swal.fire("Registration Failed", error.message, "error");
+      if (created) {
+        Swal.fire("Account created", "Profile setup was interrupted. Check your profile before continuing.", "warning");
+        navigate("/dashboard/profile");
+      } else Swal.fire("Registration failed", error.message, "error");
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const InputWrapper = ({ icon: Icon, children }) => (
-    <div className="relative flex items-center group">
-      <div className="absolute left-4 text-gray-400 group-focus-within:text-orange-500 transition-colors">
-        <Icon />
-      </div>
-      {children}
-    </div>
-  );
-
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] dark:bg-gray-950 p-3 sm:p-6 transition-colors duration-300">
-      <motion.div
+      <Motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-4xl bg-white dark:bg-gray-900 rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden flex flex-col md:flex-row border border-gray-100 dark:border-gray-800"
       >
         {/* Left Info Panel */}
-        <div className="md:w-[40%] bg-orange-600 p-6 lg:p-10 text-white flex flex-col justify-between relative overflow-hidden">
+        <div className="md:w-[40%] bg-orange-700 p-6 lg:p-10 text-white flex flex-col justify-between relative overflow-hidden">
           <div className="z-10">
             <div className="w-12 h-12 bg-white/20 backdrop-blur-md rounded-xl flex items-center justify-center mb-8">
               <FaUtensils className="text-2xl" />
@@ -157,10 +137,9 @@ const Register = () => {
                 </div>
                 <input
                   type="file"
-                  aria-label="Profile picture" {...register("photoURL", { required: "Photo is required" })}
-                  onChange={handleImageChange}
+                  aria-label="Profile picture" {...register("photoURL", { required: "Photo is required", onChange: handleImageChange })}
                   className="absolute inset-0 opacity-0 cursor-pointer z-10"
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/webp"
                 />
               </div>
               <p className="text-[10px] uppercase font-black tracking-widest text-gray-400 mt-3">
@@ -237,7 +216,7 @@ const Register = () => {
             </Link>
           </p>
         </div>
-      </motion.div>
+      </Motion.div>
     </div>
   );
 };
