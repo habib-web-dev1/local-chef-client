@@ -1,3 +1,4 @@
+import ChefBadge from "../Components/Shared/ChefBadge";
 import { Availability } from "../Components/Shared/Availability";
 import ReviewList from "../Components/Shared/ReviewList";
 import ReviewPhotos from "../Components/Shared/ReviewPhotos";
@@ -124,6 +125,7 @@ export default function MealDetails() {
         <div className="min-w-0 space-y-5 lg:py-4">
           {category && <Link className="inline-block rounded-full bg-orange-100 px-4 py-2 text-sm font-semibold capitalize text-orange-900" to={"/meals?category=" + encodeURIComponent(category)}>{category}</Link>}
           <h1 className="text-3xl tracking-tight sm:text-4xl xl:text-5xl">{meal.foodName}</h1>
+          <ChefBadge until={meal.verifiedUntil} detail/>
           <Availability id={meal.storeId}/>
           {chef && <p>Prepared by <Link className="font-semibold underline underline-offset-4" to={meal.storeId ? "/chefs/" + meal.storeId : "/meals?chef=" + encodeURIComponent(chef)}>{chef}</Link></p>}
           {meal.storeId && <Link className="inline-flex min-h-11 items-center font-semibold underline" to={"/dashboard/messages?store=" + meal.storeId}>Message chef</Link>}

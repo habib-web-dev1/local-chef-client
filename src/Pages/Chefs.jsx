@@ -1,3 +1,5 @@
+import ChefBadge from "../Components/Shared/ChefBadge";
+import { currentCredential } from "../Components/Shared/credential";
 import ReviewList from "../Components/Shared/ReviewList";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
@@ -43,7 +45,8 @@ function Rating({ chef }) {
 function Directory({ chefs }) {
   const [term, setTerm] = useState("");
   const [order, setOrder] = useState("rating");
-  const visible = chefs.filter(c => [c.displayName, c.specialty, ...c.tags].join(" ").toLowerCase().includes(term.trim().toLowerCase()));
+  const [verified,setVerified]=useState(false);
+  const visible = chefs.filter(c=>!verified || currentCredential(c.verifiedUntil)).filter(c => [c.displayName, c.specialty, ...c.tags].join(" ").toLowerCase().includes(term.trim().toLowerCase()));
   if (order === "meals") visible.sort((a, b) => b.totalMeals - a.totalMeals);
   if (order === "name") visible.sort((a, b) => a.displayName.localeCompare(b.displayName));
   return <main className={shell}>
@@ -60,6 +63,11 @@ function Directory({ chefs }) {
         <option value="rating">Highest rated</option><option value="meals">Most meals</option><option value="name">Name A to Z</option>
       </select>
     </div>
+    <div className="mb-5 rounded-2xl bg-emerald-50 px-4 py-3 text-emerald-950">
+      <label className="flex min-h-11 items-center gap-3 font-bold"><input type="checkbox" className="size-5 accent-emerald-700" checked={verified} onChange={e=>setVerified(e.target.checked)}/>Verified chefs only</label>
+      <p className="text-sm">A badge means LocalChef reviewed a food safety certificate or kitchen permit. It does not guarantee food quality or allergen safety. Ask the chef about your needs before ordering.</p>
+    </div>
+    {!visible.length && verified && <button className={accent+" min-h-11"} onClick={()=>setVerified(false)}>Show all chefs</button>}
     <p className="mb-4 font-semibold" role="status">{plural(visible.length, "chef")}</p>
     {!visible.length && term && <button className={accent} onClick={() => setTerm("")}>Clear search</button>}
     <div className={grid}>{visible.map(chef => <Link key={chef._id} to={"/chefs/" + chef._id}
@@ -67,7 +75,7 @@ function Directory({ chefs }) {
       <Cover chef={chef} />
       <div className="flex flex-1 flex-col gap-3 px-5 pb-5">
         <Portrait chef={chef} />
-        <h2 className="text-2xl font-bold tracking-tight">{chef.displayName}</h2><Availability id={chef._id}/>
+        <h2 className="text-2xl font-bold tracking-tight">{chef.displayName}</h2><ChefBadge until={chef.verifiedUntil}/><Availability id={chef._id}/>
         <Rating chef={chef} />
         <p className="mb-2 capitalize">{chef.specialty || chef.tags.join(" / ")}</p>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 pt-4 dark:border-gray-700">
@@ -114,6 +122,7 @@ function Kitchen({ chef }) {
             <Link to={"/dashboard/messages?store=" + chef._id} className="inline-flex min-h-11 items-center rounded-xl bg-orange-700 px-4 font-semibold text-white">Message chef</Link>
           <Rating chef={chef} />
         </div>
+        <ChefBadge until={chef.verifiedUntil} detail/>
         {chef.specialty && <p className={accent}>{chef.specialty}</p>}
         {chef.bio && <p className="max-w-3xl whitespace-pre-wrap leading-relaxed">{chef.bio}</p>}
         <div className="flex flex-wrap gap-2">{chef.tags.map(tag => <span key={tag} className="rounded-full bg-orange-50 px-3 py-1 text-sm font-semibold capitalize text-orange-900">{tag}</span>)}</div>
@@ -127,7 +136,7 @@ function Kitchen({ chef }) {
       {categories.length > 1 && <div className="flex flex-wrap gap-2">
         {["", ...categories].map(c => <button key={c} aria-pressed={category === c} className={pill} onClick={() => setCategory(c)}>{c || "All meals"}</button>)}
       </div>}
-      {dishes.length ? <div className={grid}>{dishes.map(meal => <MealCard key={meal._id} meal={{...meal,storeId:chef._id}} />)}</div>
+      {dishes.length ? <div className={grid}>{dishes.map(meal => <MealCard key={meal._id} meal={{...meal,storeId:chef._id,verifiedUntil:chef.verifiedUntil}} />)}</div>
         : <p>No meals available right now. <Link to="/chefs" className={accent}>Explore other kitchens</Link></p>}
     </>}
   </main>;
@@ -139,7 +148,7 @@ export default function Chefs() {
     queryKey: ["storefronts", id || "directory"],
     queryFn: async ({ signal }) => (await axios.get(import.meta.env.VITE_SERVER_URL + "/users/chefs" + (id ? "/" + encodeURIComponent(id) : ""), { signal })).data,
     retry: (count, err) => err.response?.status !== 404 && count < 1,
-    refetchInterval: id ? 60000 : false,
+    refetchInterval: 60000,
   });
   useTitle(data?.displayName || "Local chefs");
   if (isPending) return <main className={shell} role="status">Loading kitchens...</main>;
