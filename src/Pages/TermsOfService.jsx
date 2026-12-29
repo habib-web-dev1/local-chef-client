@@ -54,9 +54,10 @@ const TermsOfService = () => {
       content: [
         "All orders are subject to acceptance by the respective chef",
         "Prices are clearly displayed and include applicable taxes and fees",
-        "Payment is required at the time of order placement",
-        "We use secure third-party payment processors for all transactions",
-        "Refunds are processed according to our refund policy",
+        "Pay through Stripe test checkout or in cash on delivery.",
+        "Cancel in My orders before the chef accepts. Unpaid shared checkouts cancel together. Paid cancellations request a full refund for the cancelled kitchen order. No cash is due on cancelled cash orders.",
+        "After acceptance, contact support for help. For paid, delivered orders, submit one dispute or full refund request per kitchen order in My orders.",
+        "The chef can respond. An administrator reviews the case and explains the decision. Approved refunds cover the amount paid for that kitchen, including delivery. Stripe refunds return to the original payment method. Cash returns are arranged offline and recorded separately.",
       ],
     },
     {

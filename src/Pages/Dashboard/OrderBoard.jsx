@@ -1,3 +1,4 @@
+import OrderCase from "./OrderCase";
 import ReceiptButton from "../../Components/Shared/ReceiptButton";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -63,6 +64,7 @@ export default function OrderBoard({ chef = false }) {
     Active: orders.filter(o => !["cancelled", "delivered"].includes(o.status)),
     Scheduled: orders.filter(o => o.delivery?.scheduledFor && !["cancelled","delivered"].includes(o.status))
       .sort((a,b)=>Date.parse(a.delivery.scheduledFor)-Date.parse(b.delivery.scheduledFor)),
+    Cases: orders.filter(o=>o.dispute),
     Delivered: orders.filter(o => o.status === "delivered"),
     Cancelled: orders.filter(o => o.status === "cancelled"),
   };
@@ -198,6 +200,8 @@ export default function OrderBoard({ chef = false }) {
           </> : <p>{order.shippingAddress || "No delivery address"}</p>}
         </section>
         {order.checkoutCount > 1 && <p className="text-sm">Shared checkout #{order.checkoutId?.slice(-8)}</p>}
+        <OrderCase order={order} chef={chef} refresh={refetch}/>
+        {pending && !chef && <p className="text-sm">Cancel before the chef accepts. Paid cancellations request a full refund. Unpaid shared checkouts cancel together.</p>}
         {active && payment === "unpaid" && <p>Awaiting payment{order.holdUntil && " · Reserved until "+date(order.holdUntil)}</p>}
         {payment === "cash_due" && <p className="font-semibold">{chef ? "Collect " : "Pay "}{money(order.totalPrice)} in cash on delivery.</p>}
         {pending && ["cash_due", "paid"].includes(payment) && <p>Awaiting chef acceptance</p>}
@@ -213,7 +217,7 @@ export default function OrderBoard({ chef = false }) {
             <ReceiptButton orderId={order.checkoutId || order._id}/>}
           {chef && active && ["paid","cash_due"].includes(payment) && action(stages[index + 1], payment === "cash_due" && index === 3 ? "Confirm cash & delivery" : actions[index])}
           {pending && !(chef && order.checkoutCount > 1 && payment === "unpaid") && action("cancelled", chef ? "Decline order" : order.checkoutCount > 1 && payment === "unpaid" ? "Cancel all" : "Cancel order", secondary)}
-          {payment === "refund_pending" && action("cancelled", "Check refund", secondary)}
+          {payment === "refund_pending" && order.status==="cancelled" && action("cancelled", "Check refund", secondary)}
           {!chef && (index===4 || order.status==="cancelled") && (order.items || [order]).map(item=>item.mealId &&
             <Link key={item.mealId} className={secondary+" inline-flex items-center"} to={"/meal/"+item.mealId}>
               Order again{order.items?.length>1 ? " · "+item.mealName : ""}

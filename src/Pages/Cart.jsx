@@ -176,6 +176,10 @@ export default function Cart({ directId }) {
         {user ? <>
           <DeliveryFields key={user.uid} meals={lines.map(line=>line.meal)}/>
           {error && <p role="alert">{error} <Link className="underline" to="/dashboard/my-orders">My Orders</Link></p>}
+          <details className="text-sm">
+            <summary className="cursor-pointer py-3 font-semibold">Cancel before chef acceptance · Refund policy</summary>
+            <p>Unpaid shared checkouts cancel together. Paid cancellations request a full refund for that kitchen. After acceptance, contact support. After delivery, request a review or full refund in My orders. Cash returns are handled offline.</p>
+          </details>
           <button disabled={!ready || blocked || syncing || busy || loading || sharedZones(lines.map(line=>line.meal))?.length===0} className={button}>{cash ? "Place cash order" : "Checkout with Stripe"}</button>
         </> : <Link className={button} state={{ from: { pathname: "/cart" } }} to="/login">Sign in to checkout</Link>}
       </form>
