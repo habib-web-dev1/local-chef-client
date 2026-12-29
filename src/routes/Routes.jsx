@@ -9,6 +9,7 @@ import ChefRoute from "./ChefRoute";
 import PrivateRoute from "./PrivateRoute";
 import MainLayout from "../Layouts/MainLayout";
 
+const Kitchens = lazy(() => import("../Pages/Dashboard/Kitchens"));
 const Operations = lazy(() => import("../Pages/Dashboard/Operations"));
 const Finance = lazy(() => import("../Pages/Dashboard/Finance"));
 const Rewards = lazy(() => import("../Pages/Dashboard/Rewards"));
@@ -100,6 +101,8 @@ const router = createBrowserRouter([
 
       { path: "messages", element: <Inbox box="chats" /> },
       { path: "support", element: <Inbox box="tickets" /> },
+      { path: "kitchen-activity", element: <AdminRoute><Kitchens admin /></AdminRoute> },
+      { path: "schedule", element: <ChefRoute><Kitchens /></ChefRoute> },
       { path: "monitoring", element: <AdminRoute><Operations /></AdminRoute> },
       { path: "support-desk", element: <AdminRoute><Inbox box="desk" /></AdminRoute> },
       { path: "rewards", element: <Rewards /> },

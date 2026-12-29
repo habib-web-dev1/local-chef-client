@@ -61,6 +61,8 @@ export default function OrderBoard({ chef = false }) {
   const groups = {
     All: orders,
     Active: orders.filter(o => !["cancelled", "delivered"].includes(o.status)),
+    Scheduled: orders.filter(o => o.delivery?.scheduledFor && !["cancelled","delivered"].includes(o.status))
+      .sort((a,b)=>Date.parse(a.delivery.scheduledFor)-Date.parse(b.delivery.scheduledFor)),
     Delivered: orders.filter(o => o.status === "delivered"),
     Cancelled: orders.filter(o => o.status === "cancelled"),
   };
@@ -186,7 +188,7 @@ export default function OrderBoard({ chef = false }) {
           {chef && <p>{order.userEmail}</p>}
           {order.delivery ? <>
             <p className="font-semibold">{order.delivery.scheduledFor
-              ? "Requested arrival · " + new Date(order.delivery.scheduledFor).toLocaleString(undefined,
+              ?  "Scheduled arrival · " + new Date(order.delivery.scheduledFor).toLocaleString(undefined,
                 { month:"short", day:"numeric", year:"numeric", hour:"numeric", minute:"2-digit", timeZoneName:"short" })
               : "As soon as possible"}</p>
             <p className="whitespace-pre-line">{order.delivery.address}</p>

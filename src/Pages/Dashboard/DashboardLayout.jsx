@@ -147,6 +147,9 @@ const DashboardLayout = () => {
               <p className="px-4 pb-2 text-[10px] uppercase text-gray-500 font-bold tracking-widest border-t border-white/5 pt-4">
                 Administration
               </p>
+              <NavLink to="/dashboard/kitchen-activity" className={linkClass} onClick={() => setSidebarOpen(false)}>
+                <FaClipboardList /> Kitchen activity
+              </NavLink>
               <NavLink to="/dashboard/monitoring" className={linkClass} onClick={() => setSidebarOpen(false)}>
                 <FaChartPie /> Error monitoring
               </NavLink>
@@ -194,6 +197,9 @@ const DashboardLayout = () => {
               </p>
               <NavLink to="/dashboard/earnings" className={linkClass} onClick={() => setSidebarOpen(false)}>
                 <FaChartPie /> My earnings
+              </NavLink>
+              <NavLink to="/dashboard/schedule" className={linkClass} onClick={() => setSidebarOpen(false)}>
+                <FaClipboardList /> Kitchen schedule
               </NavLink>
               <NavLink to="/dashboard/kitchen-reviews" className={linkClass} onClick={() => setSidebarOpen(false)}>
                 <FaStar /> Kitchen reviews
