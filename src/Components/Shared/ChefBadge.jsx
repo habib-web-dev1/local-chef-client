@@ -1,8 +1,11 @@
 import { FaCheckCircle } from "react-icons/fa";
 
-import { currentCredential } from "./credential";
+import useKitchen from "./useKitchen";
+import { currentCredential, liveCredential } from "./credential";
 
-export default function ChefBadge({until,detail=false}){
+export default function ChefBadge({id,until:initial,detail=false}){
+  const availability=useKitchen(id && "availability");
+  const until=liveCredential(availability,id,initial);
   if(!currentCredential(until))return null;
   const date=new Date(until).toLocaleDateString(undefined,{timeZone:"UTC",dateStyle:"medium"});
   return <span className="inline-flex max-w-full flex-col items-start gap-2 text-sm">

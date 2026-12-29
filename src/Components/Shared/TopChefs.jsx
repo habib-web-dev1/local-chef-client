@@ -24,7 +24,7 @@ export default function TopChefs() {
                   {chef.photoURL ? <img className="size-full object-cover" src={chef.photoURL} loading="lazy" alt="" /> : <FaUser />}
                 </div>
                 <h3 className="text-xl [overflow-wrap:anywhere]">{chef.displayName}</h3>
-                <ChefBadge until={chef.verifiedUntil}/>
+                <ChefBadge id={chef._id} until={chef.verifiedUntil}/>
                 <p className="flex flex-wrap items-center justify-center gap-2 text-sm">
                   {chef.totalMeals} {chef.totalMeals === 1 ? "meal" : "meals"}
                   {chef.reviewsCount ? <><FaStar className="text-amber-500" />{chef.rating.toFixed(1)} ({chef.reviewsCount})</> : " / Not yet rated"}

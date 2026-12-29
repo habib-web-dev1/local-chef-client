@@ -1,5 +1,6 @@
 import ChefBadge from "../Components/Shared/ChefBadge";
-import { currentCredential } from "../Components/Shared/credential";
+import useKitchen from "../Components/Shared/useKitchen";
+import { currentCredential, liveCredential } from "../Components/Shared/credential";
 import ReviewList from "../Components/Shared/ReviewList";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
@@ -46,7 +47,8 @@ function Directory({ chefs }) {
   const [term, setTerm] = useState("");
   const [order, setOrder] = useState("rating");
   const [verified,setVerified]=useState(false);
-  const visible = chefs.filter(c=>!verified || currentCredential(c.verifiedUntil)).filter(c => [c.displayName, c.specialty, ...c.tags].join(" ").toLowerCase().includes(term.trim().toLowerCase()));
+  const availability=useKitchen("availability");
+  const visible = chefs.filter(c=>!verified || currentCredential(liveCredential(availability,c._id,c.verifiedUntil))).filter(c => [c.displayName, c.specialty, ...c.tags].join(" ").toLowerCase().includes(term.trim().toLowerCase()));
   if (order === "meals") visible.sort((a, b) => b.totalMeals - a.totalMeals);
   if (order === "name") visible.sort((a, b) => a.displayName.localeCompare(b.displayName));
   return <main className={shell}>
@@ -75,7 +77,7 @@ function Directory({ chefs }) {
       <Cover chef={chef} />
       <div className="flex flex-1 flex-col gap-3 px-5 pb-5">
         <Portrait chef={chef} />
-        <h2 className="text-2xl font-bold tracking-tight">{chef.displayName}</h2><ChefBadge until={chef.verifiedUntil}/><Availability id={chef._id}/>
+        <h2 className="text-2xl font-bold tracking-tight">{chef.displayName}</h2><ChefBadge id={chef._id} until={chef.verifiedUntil}/><Availability id={chef._id}/>
         <Rating chef={chef} />
         <p className="mb-2 capitalize">{chef.specialty || chef.tags.join(" / ")}</p>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 pt-4 dark:border-gray-700">
@@ -122,7 +124,7 @@ function Kitchen({ chef }) {
             <Link to={"/dashboard/messages?store=" + chef._id} className="inline-flex min-h-11 items-center rounded-xl bg-orange-700 px-4 font-semibold text-white">Message chef</Link>
           <Rating chef={chef} />
         </div>
-        <ChefBadge until={chef.verifiedUntil} detail/>
+        <ChefBadge id={chef._id} until={chef.verifiedUntil} detail/>
         {chef.specialty && <p className={accent}>{chef.specialty}</p>}
         {chef.bio && <p className="max-w-3xl whitespace-pre-wrap leading-relaxed">{chef.bio}</p>}
         <div className="flex flex-wrap gap-2">{chef.tags.map(tag => <span key={tag} className="rounded-full bg-orange-50 px-3 py-1 text-sm font-semibold capitalize text-orange-900">{tag}</span>)}</div>

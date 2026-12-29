@@ -1,16 +1,8 @@
-import axios from "axios";
-import { useQuery } from "@tanstack/react-query";
+import useKitchen from "./useKitchen";
 import { useState } from "react";
 
 const date = t => new Date(t).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
 const time = t => new Date(t).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",timeZoneName:"short"});
-function useKitchen(path) {
-  return useQuery({
-    queryKey:["kitchens",path], enabled:!!path, staleTime:20000, refetchInterval:30000,retry:1,
-    queryFn:async({signal})=>(await axios.get(import.meta.env.VITE_SERVER_URL+"/kitchens/"+path,{signal})).data,
-  });
-}
-
 export function Availability({id}) {
   const {data}=useKitchen(id && "availability");
   const row=data?.find(k=>k.id===id);
