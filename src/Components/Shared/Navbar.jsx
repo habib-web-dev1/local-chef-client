@@ -30,6 +30,8 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const mobileButton = useRef(null);
+  const profileButton = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -75,7 +77,13 @@ const Navbar = () => {
   };
 
   return (
-    <nav onKeyDown={event => { if (event.key === "Escape") { setIsOpen(false); setIsProfileDropdownOpen(false); } }} className="[overflow-wrap:anywhere] sticky top-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-100 dark:border-gray-800">
+    <nav aria-label="Main" onKeyDown={event => {
+      if (event.key !== "Escape") return;
+      if (isProfileDropdownOpen) profileButton.current?.focus();
+      else if (isOpen) mobileButton.current?.focus();
+      setIsOpen(false);
+      setIsProfileDropdownOpen(false);
+    }} className="[overflow-wrap:anywhere] sticky top-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-100 dark:border-gray-800">
       <div className="max-w-7xl mx-auto px-4 h-20 flex justify-between items-center">
         {/* Logo */}
         <Link to="/" aria-label="Local Chef home" className="flex items-center gap-2 group">
@@ -106,7 +114,7 @@ const Navbar = () => {
             /* Advanced Profile Dropdown Menu */
             <div className="hidden md:block relative" ref={dropdownRef}>
               <button
-                aria-label="Account menu" aria-expanded={isProfileDropdownOpen}
+                ref={profileButton} aria-label="Account menu" aria-expanded={isProfileDropdownOpen}
                 onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
                 className={`flex items-center gap-3 px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 ${patterns.transition} ${patterns.focusRing}`}
               >
@@ -221,7 +229,7 @@ const Navbar = () => {
 
           {/* Mobile Toggle */}
           <button
-            aria-label={isOpen ? "Close navigation" : "Open navigation"} aria-expanded={isOpen}
+            ref={mobileButton} aria-label={isOpen ? "Close navigation" : "Open navigation"} aria-expanded={isOpen}
             onClick={() => setIsOpen(!isOpen)}
             className={`xl:hidden p-3 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg ${patterns.transition} ${patterns.focusRing}`}
           >

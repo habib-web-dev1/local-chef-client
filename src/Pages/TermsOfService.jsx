@@ -1,5 +1,4 @@
-import { Helmet } from "react-helmet-async";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 import {
   FaGavel,
   FaUserCheck,
@@ -100,19 +99,12 @@ const TermsOfService = () => {
 
   return (
     <>
-      <Helmet>
-        <title>Terms of Service | LocalChefBazaar - Platform Guidelines</title>
-        <meta
-          name="description"
-          content="Read LocalChefBazaar's Terms of Service to understand your rights and responsibilities when using our platform to connect with local chefs."
-        />
-      </Helmet>
 
       <main className="min-h-screen [overflow-wrap:anywhere] bg-gray-50 dark:bg-gray-900">
         {/* Hero Section */}
         <section className="py-20 bg-gradient-to-br from-green-50 via-white to-emerald-50 dark:from-gray-800 dark:via-gray-900 dark:to-gray-800">
           <div className="max-w-4xl mx-auto px-4 text-center">
-            <motion.div
+            <Motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8 }}
@@ -138,14 +130,14 @@ const TermsOfService = () => {
                   <strong>Effective Date:</strong> January 1, 2026
                 </p>
               </div>
-            </motion.div>
+            </Motion.div>
           </div>
         </section>
 
         {/* Introduction */}
         <section className="py-12 bg-white dark:bg-gray-900">
           <div className="max-w-4xl mx-auto px-4">
-            <motion.div
+            <Motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -168,7 +160,7 @@ const TermsOfService = () => {
                   with any part of these terms, you may not access the service.
                 </Card.Description>
               </Card>
-            </motion.div>
+            </Motion.div>
           </div>
         </section>
 
@@ -177,7 +169,7 @@ const TermsOfService = () => {
           <div className="max-w-4xl mx-auto px-4">
             <div className="space-y-8">
               {sections.map((section, index) => (
-                <motion.div
+                <Motion.div
                   key={section.id}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
@@ -207,7 +199,7 @@ const TermsOfService = () => {
                       </div>
                     </div>
                   </Card>
-                </motion.div>
+                </Motion.div>
               ))}
             </div>
           </div>
@@ -216,7 +208,7 @@ const TermsOfService = () => {
         {/* Important Notice */}
         <section className="py-12 bg-white dark:bg-gray-900">
           <div className="max-w-4xl mx-auto px-4">
-            <motion.div
+            <Motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -243,14 +235,14 @@ const TermsOfService = () => {
                   </div>
                 </div>
               </Card>
-            </motion.div>
+            </Motion.div>
           </div>
         </section>
 
         {/* Contact Section */}
         <section className="py-20 bg-gradient-to-r from-green-600 to-emerald-600">
           <div className="max-w-4xl mx-auto px-4 text-center text-white">
-            <motion.div
+            <Motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -277,7 +269,7 @@ const TermsOfService = () => {
                   legal@localchefbazaar.com
                 </a>
               </div>
-            </motion.div>
+            </Motion.div>
           </div>
         </section>
       </main>

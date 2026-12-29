@@ -13,7 +13,7 @@ export function MealPhoto({ meal, eager = false }) {
       <FaUtensils aria-hidden className="mx-auto text-3xl" />Photo unavailable
     </div>;
   }
-  return <img src={meal.foodImage} alt={meal.foodName} loading={eager ? "eager" : "lazy"}
+  return <img src={meal.foodImage} alt={meal.foodName} fetchPriority={eager ? "high" : "auto"} decoding="async" loading={eager ? "eager" : "lazy"}
     onError={() => setFailed(meal.foodImage)}
     className="size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105" />;
 }

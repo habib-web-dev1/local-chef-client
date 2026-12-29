@@ -1,7 +1,6 @@
 import useEmail from "../Hooks/useEmail";
 import { useState } from "react";
 import { motion as Motion } from "framer-motion";
-import { Helmet } from "react-helmet-async";
 import {
   FaEnvelope,
   FaPaperPlane,
@@ -72,13 +71,6 @@ const Contact = () => {
 
   return (
     <>
-      <Helmet>
-        <title>Contact Us | LocalChefBazaar - Get in Touch</title>
-        <meta
-          name="description"
-          content="Contact LocalChefBazaar for support, questions, or feedback. We're here to help with orders, chef applications, and more."
-        />
-      </Helmet>
 
       <main className="min-h-screen">
         {/* Hero Section */}

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /order/
+Disallow: /cart
+Disallow: /newsletter/
+Sitemap: https://local-chef-client.vercel.app/sitemap.xml

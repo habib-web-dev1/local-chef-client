@@ -1,4 +1,4 @@
-import React from "react";
+import Install from "./Install";
 import { Link } from "react-router";
 import {
   FaFacebookF,
@@ -8,7 +8,7 @@ import {
   FaEnvelope,
   FaMapMarkerAlt,
 } from "react-icons/fa";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 
 const Footer = () => {
   // Data for easy content management
@@ -41,7 +41,7 @@ const Footer = () => {
   ];
 
   return (
-    <motion.footer
+    <Motion.footer
       className="bg-gray-800 dark:bg-gray-900 text-gray-300 border-t border-orange-600/30 pt-10 pb-4 transition-colors duration-300"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -74,7 +74,7 @@ const Footer = () => {
               {socialLinks.map((link, index) => {
                 const Icon = link.icon;
                 return (
-                  <motion.a
+                  <Motion.a
                     key={index}
                     aria-label={new URL(link.url).hostname.split(".")[0]}
                     href={link.url}
@@ -85,7 +85,7 @@ const Footer = () => {
                     whileTap={{ scale: 0.9 }}
                   >
                     <Icon className="text-lg sm:text-xl" />
-                  </motion.a>
+                  </Motion.a>
                 );
               })}
             </div>
@@ -208,8 +208,8 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* Copyright Information */}
-        <div className="pt-4 text-center text-sm text-gray-500 dark:text-gray-400">
+        <Install />
+        <div className="pt-4 text-center text-sm text-gray-300 dark:text-gray-300">
           <p>
             &copy; {new Date().getFullYear()} LocalChefBazaar. All rights
             reserved.
@@ -217,7 +217,7 @@ const Footer = () => {
           <p className="mt-1 text-xs">Developed for the MERN Stack Project.</p>
         </div>
       </div>
-    </motion.footer>
+    </Motion.footer>
   );
 };
 

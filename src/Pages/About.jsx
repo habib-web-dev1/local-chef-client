@@ -1,6 +1,5 @@
 import StatisticsSection from "../Components/Shared/StatisticsSection";
-import { Helmet } from "react-helmet-async";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 import {
   FaHeart,
   FaUsers,
@@ -79,19 +78,12 @@ const About = () => {
 
   return (
     <>
-      <Helmet>
-        <title>About Us | LocalChefBazaar - Our Story & Mission</title>
-        <meta
-          name="description"
-          content="Learn about LocalChefBazaar's mission to connect communities through homemade food. Meet our team and discover our values."
-        />
-      </Helmet>
 
       <main className="min-h-screen">
         {/* Hero Section */}
         <section className="py-20 bg-linear-to-br from-orange-50 via-white to-amber-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
           <div className="max-w-6xl mx-auto px-4">
-            <motion.div
+            <Motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8 }}
@@ -106,7 +98,7 @@ const About = () => {
                 connecting passionate home cooks with neighbors who crave
                 authentic, homemade food.
               </p>
-            </motion.div>
+            </Motion.div>
 
             <StatisticsSection />
           </div>
@@ -116,7 +108,7 @@ const About = () => {
         <section className="py-20 bg-white dark:bg-gray-900">
           <div className="max-w-6xl mx-auto px-4">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-              <motion.div
+              <Motion.div
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -140,9 +132,9 @@ const About = () => {
                   economies, and building stronger, more connected communities
                   one meal at a time.
                 </p>
-              </motion.div>
+              </Motion.div>
 
-              <motion.div
+              <Motion.div
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -155,7 +147,7 @@ const About = () => {
                   className="rounded-3xl shadow-2xl"
                 />
 
-              </motion.div>
+              </Motion.div>
             </div>
           </div>
         </section>
@@ -163,7 +155,7 @@ const About = () => {
         {/* Values Section */}
         <section className="py-20 bg-gray-50 dark:bg-gray-800">
           <div className="max-w-6xl mx-auto px-4">
-            <motion.div
+            <Motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -177,11 +169,11 @@ const About = () => {
                 These core values guide everything we do and shape the LocalChef
                 experience.
               </p>
-            </motion.div>
+            </Motion.div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {values.map((value, index) => (
-                <motion.div
+                <Motion.div
                   key={index}
                   initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
@@ -201,7 +193,7 @@ const About = () => {
                       {value.description}
                     </Card.Description>
                   </Card>
-                </motion.div>
+                </Motion.div>
               ))}
             </div>
           </div>
@@ -210,7 +202,7 @@ const About = () => {
         {/* Team Section */}
         <section className="py-20 bg-white dark:bg-gray-900">
           <div className="max-w-6xl mx-auto px-4">
-            <motion.div
+            <Motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -224,11 +216,11 @@ const About = () => {
                 The passionate people behind LocalChef who work every day to
                 bring communities together through amazing food.
               </p>
-            </motion.div>
+            </Motion.div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
               {team.map((member, index) => (
-                <motion.div
+                <Motion.div
                   key={index}
                   initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
@@ -257,7 +249,7 @@ const About = () => {
                       {member.bio}
                     </Card.Description>
                   </Card>
-                </motion.div>
+                </Motion.div>
               ))}
             </div>
           </div>
@@ -266,7 +258,7 @@ const About = () => {
         {/* CTA Section */}
         <section className="py-20 bg-linear-to-r from-orange-600 to-amber-500">
           <div className="max-w-4xl mx-auto px-4 text-center text-white">
-            <motion.div
+            <Motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -298,7 +290,7 @@ const About = () => {
                   Become a Chef
                 </Button>
               </div>
-            </motion.div>
+            </Motion.div>
           </div>
         </section>
       </main>

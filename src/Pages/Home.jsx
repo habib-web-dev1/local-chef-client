@@ -1,17 +1,26 @@
-import { Helmet } from "react-helmet-async";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import HeroSection from "../Components/Shared/HeroSection";
 import CategoryNav from "../Components/Shared/CategoryNav";
 import { PersonalMenu, Trends } from "../Components/Shared/Discovery";
 import DailyMeals from "../Components/Shared/DailyMeals";
-import StatisticsSection from "../Components/Shared/StatisticsSection";
-import CustomerReviews from "../Components/Shared/CustomerReviews";
-import TopChefs from "../Components/Shared/TopChefs";
-import HowItWorks from "../Components/Shared/HowItWorks";
-import FAQSection from "../Components/Shared/FAQSection";
-import NewsletterSection from "../Components/Shared/NewsletterSection";
-import CTASection from "../Components/Shared/CTASection";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+
+const Extras = lazy(() => import("./HomeExtras"));
+function More() {
+  const marker = useRef(null);
+  const [ready, setReady] = useState(() => !("IntersectionObserver" in window));
+  useEffect(() => {
+    if (ready) return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) setReady(true);
+    }, { rootMargin: "900px" });
+    observer.observe(marker.current);
+    const fallback = setTimeout(() => setReady(true), 5000);
+    return () => { observer.disconnect(); clearTimeout(fallback); };
+  }, [ready]);
+  return <div ref={marker}>{ready && <Suspense fallback={<p role="status">Loading more…</p>}><Extras /></Suspense>}</div>;
+}
 
 export default function Home() {
   const { data, isError, isPending, refetch } = useQuery({
@@ -34,10 +43,6 @@ export default function Home() {
 
   return (
     <>
-      <Helmet>
-        <title>LocalChef Bazaar | Discover home-cooked meals</title>
-        <meta name="description" content="Browse local chefs, explore popular meals and discover new dishes for breakfast, lunch and dinner." />
-      </Helmet>
       <main className="min-h-screen dark:text-white">
         <div className="space-y-9 px-4 pt-5 sm:px-8 sm:pt-7 lg:space-y-12">
           <HeroSection featured={featured} />
@@ -47,13 +52,7 @@ export default function Home() {
           {data && <Trends meals={data.trending || []} />}
           <DailyMeals data={data} loading={isPending} />
         </div>
-        <TopChefs />
-        <StatisticsSection />
-        <CustomerReviews />
-        <HowItWorks />
-        <FAQSection />
-        <NewsletterSection />
-        <CTASection />
+        <More />
       </main>
     </>
   );

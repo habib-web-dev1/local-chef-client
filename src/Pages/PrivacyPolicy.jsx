@@ -1,5 +1,4 @@
-import { Helmet } from "react-helmet-async";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 import {
   FaShieldAlt,
   FaUserShield,
@@ -88,19 +87,12 @@ const PrivacyPolicy = () => {
 
   return (
     <>
-      <Helmet>
-        <title>Privacy Policy | LocalChefBazaar - Your Data Protection</title>
-        <meta
-          name="description"
-          content="Learn how LocalChefBazaar protects your privacy and handles your personal information. Transparent data practices for your peace of mind."
-        />
-      </Helmet>
 
       <main className="min-h-screen bg-gray-50 dark:bg-gray-900">
         {/* Hero Section */}
         <section className="py-20 bg-gradient-to-br from-blue-50 via-white to-indigo-50 dark:from-gray-800 dark:via-gray-900 dark:to-gray-800">
           <div className="max-w-4xl mx-auto px-4 text-center">
-            <motion.div
+            <Motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8 }}
@@ -126,14 +118,14 @@ const PrivacyPolicy = () => {
                   <strong>Effective Date:</strong> January 1, 2026
                 </p>
               </div>
-            </motion.div>
+            </Motion.div>
           </div>
         </section>
 
         {/* Introduction */}
         <section className="py-12 bg-white dark:bg-gray-900">
           <div className="max-w-4xl mx-auto px-4">
-            <motion.div
+            <Motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -157,7 +149,7 @@ const PrivacyPolicy = () => {
                   questions.
                 </Card.Description>
               </Card>
-            </motion.div>
+            </Motion.div>
           </div>
         </section>
 
@@ -166,7 +158,7 @@ const PrivacyPolicy = () => {
           <div className="max-w-4xl mx-auto px-4">
             <div className="space-y-8">
               {sections.map((section, index) => (
-                <motion.div
+                <Motion.div
                   key={section.id}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
@@ -196,7 +188,7 @@ const PrivacyPolicy = () => {
                       </div>
                     </div>
                   </Card>
-                </motion.div>
+                </Motion.div>
               ))}
             </div>
           </div>
@@ -205,7 +197,7 @@ const PrivacyPolicy = () => {
         {/* Contact Section */}
         <section className="py-20 bg-gradient-to-r from-blue-600 to-indigo-600">
           <div className="max-w-4xl mx-auto px-4 text-center text-white">
-            <motion.div
+            <Motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -232,7 +224,7 @@ const PrivacyPolicy = () => {
                   privacy@localchefbazaar.com
                 </a>
               </div>
-            </motion.div>
+            </Motion.div>
           </div>
         </section>
       </main>
