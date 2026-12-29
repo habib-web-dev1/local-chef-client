@@ -1,3 +1,4 @@
+import { DeliverySlots } from "./Availability";
 import { useState } from "react";
 import { Link } from "react-router";
 import useAddressBook from "../../Hooks/useAddressBook";
@@ -110,6 +111,6 @@ export default function DeliveryFields({ meals }) {
       {notice && <p role="status">{notice}</p>}
       {book.update.error?.response?.status===409 && <button className={link} type="button" onClick={()=>{book.refetch();book.update.reset();setNotice("");}}>Refresh addresses</button>}
     </div>
-    <Schedule/>
+    <DeliverySlots meals={meals}><Schedule/></DeliverySlots>
   </div>;
 }

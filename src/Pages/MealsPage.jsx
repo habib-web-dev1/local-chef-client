@@ -24,6 +24,7 @@ const labels = {
   maxPrice: value => "Up to $" + value,
   minRating: value => value + "+ stars",
   maxMinutes: value => "Within " + value + " min",
+  open: () => "Accepting orders now",
   available: () => "Available only",
 };
 const action = "rounded-xl bg-orange-700 px-4 py-3 font-semibold text-white hover:bg-orange-800";
@@ -47,6 +48,7 @@ export default function MealsPage() {
     },
     placeholderData: previous => previous,
     retry: 1,
+    refetchInterval: params.has("open") ? 30000 : false,
     staleTime: 30000,
   });
   const loading = isPending || isPlaceholderData;

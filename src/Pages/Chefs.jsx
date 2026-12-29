@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { FaArrowLeft, FaArrowRight, FaSearch, FaStar, FaUtensils } from "react-icons/fa";
 import useTitle from "../Hooks/useTitle";
+import { Availability } from "../Components/Shared/Availability";
 import MealCard from "../Components/Shared/MealCard";
 
 const shell = "mx-auto w-full max-w-7xl px-4 py-8 text-gray-950 dark:text-white sm:px-8 lg:px-12 [overflow-wrap:anywhere]";
@@ -66,7 +67,7 @@ function Directory({ chefs }) {
       <Cover chef={chef} />
       <div className="flex flex-1 flex-col gap-3 px-5 pb-5">
         <Portrait chef={chef} />
-        <h2 className="text-2xl font-bold tracking-tight">{chef.displayName}</h2>
+        <h2 className="text-2xl font-bold tracking-tight">{chef.displayName}</h2><Availability id={chef._id}/>
         <Rating chef={chef} />
         <p className="mb-2 capitalize">{chef.specialty || chef.tags.join(" / ")}</p>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 pt-4 dark:border-gray-700">
@@ -109,7 +110,7 @@ function Kitchen({ chef }) {
       <div className="space-y-3 px-5 pb-6 sm:px-8">
         <Portrait chef={chef} />
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-3xl font-black tracking-tight sm:text-4xl">{chef.displayName}</h1>
+          <h1 className="text-3xl font-black tracking-tight sm:text-4xl">{chef.displayName}</h1><Availability id={chef._id}/>
             <Link to={"/dashboard/messages?store=" + chef._id} className="inline-flex min-h-11 items-center rounded-xl bg-orange-700 px-4 font-semibold text-white">Message chef</Link>
           <Rating chef={chef} />
         </div>
@@ -126,7 +127,7 @@ function Kitchen({ chef }) {
       {categories.length > 1 && <div className="flex flex-wrap gap-2">
         {["", ...categories].map(c => <button key={c} aria-pressed={category === c} className={pill} onClick={() => setCategory(c)}>{c || "All meals"}</button>)}
       </div>}
-      {dishes.length ? <div className={grid}>{dishes.map(meal => <MealCard key={meal._id} meal={meal} />)}</div>
+      {dishes.length ? <div className={grid}>{dishes.map(meal => <MealCard key={meal._id} meal={{...meal,storeId:chef._id}} />)}</div>
         : <p>No meals available right now. <Link to="/chefs" className={accent}>Explore other kitchens</Link></p>}
     </>}
   </main>;

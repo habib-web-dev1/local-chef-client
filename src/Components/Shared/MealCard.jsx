@@ -1,3 +1,4 @@
+import { Availability } from "./Availability";
 import { AddToCart } from "./CartActions";
 import { MealLabels, MealPrice, MealTerms } from "./MealOptions";
 import { Link } from "react-router";
@@ -24,6 +25,7 @@ export default function MealCard({ meal, horizontal = false }) {
           <h3 className="text-xl tracking-tight"><Link className="line-clamp-2 hover:underline" title={meal.foodName} to={path}>{meal.foodName}</Link></h3>
           {chef && <p className="mt-1 truncate text-sm text-gray-600 dark:text-gray-300" title={chef}>By {meal.storeId ? <Link className="underline underline-offset-2" to={"/chefs/" + meal.storeId}>{chef}</Link> : chef}</p>}
         </div>
+        {available && <Availability id={meal.storeId} />}
         <MealLabels meal={meal} compact />
         {meal.description && <p className="line-clamp-2 text-sm leading-relaxed text-gray-600 dark:text-gray-300">{meal.description}</p>}
         <div className="mt-auto pt-1"><MealFacts meal={meal} /><MealTerms meal={meal} /></div>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { FaSlidersH, FaTimes } from "react-icons/fa";
 
 const field = "mt-2 block min-h-11 w-full min-w-0 rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-normal text-gray-950 dark:border-gray-600 dark:bg-gray-900 dark:text-white";
-const keys = ["exclude", "deals", "diet", "cuisine", "category", "chef", "minRating", "maxMinutes", "available", "minPrice", "maxPrice"];
+const keys = ["open", "exclude", "deals", "diet", "cuisine", "category", "chef", "minRating", "maxMinutes", "available", "minPrice", "maxPrice"];
 
 function PriceRange({ params, bounds }) {
   const [min, setMin] = useState(params.get("minPrice") ?? "");
@@ -97,6 +97,7 @@ function FilterForm({ params, data, apply, close }) {
               {[...new Set([...(values || []), params.get(key)].filter(Boolean))].map(value => <option key={value}>{value}</option>)}
             </select>
           </label> : null)}
+        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="open" value="1" defaultChecked={params.has("open")} className="size-5 accent-orange-700" />Accepting orders now</label>
         <label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="deals" value="1" defaultChecked={params.has("deals")} className="size-5 accent-orange-700" />Discounted only</label>
         <PriceRange params={params} bounds={data?.priceRange} />
         <label className="block">Chef

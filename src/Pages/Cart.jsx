@@ -98,6 +98,7 @@ export default function Cart({ directId }) {
       }
     } catch (err) {
       setError(err.response?.data?.message || "Check My Orders before retrying.");
+      cache.invalidateQueries({queryKey:["kitchens"]});
       await preview.refetch();
       if (!directId) await cart.refresh();
       await Promise.all(queries.map(q => q.refetch()));
