@@ -84,7 +84,7 @@ export default function Finance({ admin = false }) {
       <input className={field + " max-w-full"} type="search" aria-label="Search orders" placeholder="Order, meal or kitchen" value={search} onChange={e => setSearch(e.target.value)} />
       <select className={field} aria-label="Filter transactions" value={filter} onChange={e => setFilter(e.target.value)}>
         <option value="all">All records</option><option value="earned">Earned</option>
-        {cash ? <><option value="due">Commission due</option><option value="cash_due">Cash due</option><option value="void">Voided</option></> :
+        {cash ? <><option value="due">Commission due</option><option value="cash_due">Cash due</option><option value="void">Voided</option><option value="refund_pending">Return pending</option><option value="refunded">Cash returned</option></> :
           <><option value="unpaid">Unpaid</option><option value="refunded">Refunded</option><option value="refund_pending">Refund pending</option><option value="refund_failed">Refund failed</option></>}
       </select>
     </div>
@@ -104,6 +104,7 @@ export default function Finance({ admin = false }) {
         {admin && <button className={button} disabled={busy} onClick={() => save("settle/" + row.id, { cents: row.fee },
           "Confirm receipt of " + usd(row.fee) + " from " + row.kitchen + " for #" + row.id.slice(-8) + "?")}>Record commission received</button>}
       </div>}
+      {row.credit>0 && <p className="mt-3 font-semibold">Reconcile {usd(row.credit)} of previously paid commission offline.</p>}
       {row.settledAt && <p className="mt-3 text-sm font-semibold">Commission received · {new Date(row.settledAt).toLocaleDateString()}</p>}
     </article>)}
   </section>;
